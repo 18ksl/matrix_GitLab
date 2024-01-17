@@ -1,0 +1,9 @@
+<library path="registration_cpp">
+    <class name="registration_cpp/FrankaRegistrationController"
+           type="franka_registration_controllers::FrankaRegistrationController" base_class_type="controller_interface::ControllerInterface">
+        <description>
+            This controller moves the robot arm along a predetermined trajectory in order to determine the transform from the motion capture space to the robot
+        </description>
+    </class>
+    
+</library>
