@@ -1,7 +1,10 @@
 #include <registration_cpp/franka_registration_controller.hpp>
-
 #include <Eigen/Eigen>
 #include <unistd.h>
+#include <cassert>
+#include <cmath>
+#include <exception>
+#include <controller_interface/controller_interface.hpp>
 
 namespace franka_registration_controllers
 {
@@ -36,16 +39,8 @@ namespace franka_registration_controllers
         const rclcpp::Time & /*time*/,
         const rclcpp::Duration & /*period*/)
     {
-        updateJointStates();
-        auto trajectory_time = this->get_node()->now() - start_time_;
-        Vector7d q_pos1_;
-        Vector7d q_pos2_;
-        Vector7d q_pos3_;
-
-        q_pos1_ << 0, 0.25 * M_PI_4 + -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
-        q_pos2_ << 0, M_PI_4, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
-        q_pos3_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
-
+        // updateJointStates();
+        // auto trajectory_time = this->get_node()->now() - start_time_;
         // auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
         // Vector7d q_desired = motion_generator_output.first;
         // bool finished = motion_generator_output.second;
@@ -67,84 +62,47 @@ namespace franka_registration_controllers
         //         command_interface.set_value(0);
         //     }
         // }
+        // return controller_interface::return_type::OK;
+        updateJointStates();
+        auto trajectory_time = this->get_node()->now() - start_time_;
+        Vector7d q_pos1_;
+        Vector7d q_pos2_;
+        Vector7d q_pos3_;
+
+        q_pos1_ << 0.5 * M_PI_4, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
+        q_pos2_ << -0.5 * M_PI_4, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
+        q_pos3_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
 
         switch (reg_pos)
         {
         case 1:
             if (motion_set == false)
             {
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos1_);
                 motion_set = true;
+                motion_generator_ = std::make_unique<MotionGenerator>(0.2, q_, q_pos1_);
             }
-            auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
-            Vector7d q_desired = motion_generator_output.first;
-            bool finished = motion_generator_output.second;
-            if (not finished)
-            {
-                const double kAlpha = 0.99;
-                dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
-                Vector7d tau_d_calculated =
-                    k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
-                for (int i = 0; i < 7; ++i)
-                {
-                    command_interfaces_[i].set_value(tau_d_calculated(i));
-                }
-            }
-            else
-            {
-                for (auto &command_interface : command_interfaces_)
-                {
-                    command_interface.set_value(0);
-                }
-                // this->get_node()->set_parameter({"process_finished", true});
-                sleep(5);
-                reg_pos = 2;
-                start_time_ = this->get_node()->now();
-                motion_set = false;
-            }
-
+            break;
         case 2:
             if (motion_set == false)
             {
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos2_);
                 motion_set = true;
+                motion_generator_ = std::make_unique<MotionGenerator>(0.2, q_, q_pos2_);
             }
-            auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
-            Vector7d q_desired = motion_generator_output.first;
-            bool finished = motion_generator_output.second;
-            if (not finished)
-            {
-                const double kAlpha = 0.99;
-                dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
-                Vector7d tau_d_calculated =
-                    k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
-                for (int i = 0; i < 7; ++i)
-                {
-                    command_interfaces_[i].set_value(tau_d_calculated(i));
-                }
-            }
-            else
-            {
-                for (auto &command_interface : command_interfaces_)
-                {
-                    command_interface.set_value(0);
-                }
-                // this->get_node()->set_parameter({"process_finished", true});
-                sleep(5);
-                reg_pos = 3;
-                start_time_ = this->get_node()->now();
-                motion_set = false;
-            }
-        }
+            break;
         case 3:
             if (motion_set == false)
             {
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos3_);
                 motion_set = true;
+                motion_generator_ = std::make_unique<MotionGenerator>(0.2, q_, q_pos3_);
             }
+            break;
+        }
+        if (wait == false)
+        {
             auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
             Vector7d q_desired = motion_generator_output.first;
             bool finished = motion_generator_output.second;
+
             if (not finished)
             {
                 const double kAlpha = 0.99;
@@ -162,22 +120,111 @@ namespace franka_registration_controllers
                 {
                     command_interface.set_value(0);
                 }
-                // this->get_node()->set_parameter({"process_finished", true});
-                sleep(5);
-                reg_pos = 1;
-                start_time_ = this->get_node()->now();
                 motion_set = false;
-            }
+                wait = true;
+                start_time_ = this->get_node()->now();
+                wait_time_ = this->get_node()->now();
+                // if (reg_pos >= 4)
+                // {
+                //     reg_pos = 1;
+                // }
+            } 
         }
 
-        return controller_interface::return_type::OK;
+        else if ((this->get_node()->now() - wait_time_) >= rclcpp::Duration::from_seconds(2.0))
+        {
+            for (auto &command_interface : command_interfaces_)
+            {
+                command_interface.set_value(0);
+            }
+            wait = false;
+            reg_pos++;
+            if (reg_pos >= 4)
+            {
+                reg_pos = 1;
+            }
+            start_time_ = this->get_node()->now();
+        }
+
+        // return controller_interface::return_type::OK;
+        // }
+        // else if (reg_pos == 2)
+        // {
+        //     if (motion_set == false)
+        //     {
+        //         motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos2_);
+        //         motion_set = true;
+        //     }
+        //     auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
+        //     Vector7d q_desired = motion_generator_output.first;
+        //     bool finished = motion_generator_output.second;
+        //     if (not finished)
+        //     {
+        //         const double kAlpha = 0.99;
+        //         dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
+        //         Vector7d tau_d_calculated =
+        //             k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
+        //         for (int i = 0; i < 7; ++i)
+        //         {
+        //             command_interfaces_[i].set_value(tau_d_calculated(i));
+        //         }
+        //     }
+        //     else
+        //     {
+        //         for (auto &command_interface : command_interfaces_)
+        //         {
+        //             command_interface.set_value(0);
+        //         }
+        //         // this->get_node()->set_parameter({"process_finished", true});
+        //         sleep(5);
+        //         reg_pos = 3;
+        //         start_time_ = this->get_node()->now();
+        //         motion_set = false;
+        //     }
+        // }
+        // else if (reg_pos == 3)
+        // {
+        //     if (motion_set == false)
+        //     {
+        //         motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos3_);
+        //         motion_set = true;
+        //     }
+        //     auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
+        //     Vector7d q_desired = motion_generator_output.first;
+        //     bool finished = motion_generator_output.second;
+        //     if (not finished)
+        //     {
+        //         const double kAlpha = 0.99;
+        //         dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
+        //         Vector7d tau_d_calculated =
+        //             k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
+        //         for (int i = 0; i < 7; ++i)
+        //         {
+        //             command_interfaces_[i].set_value(tau_d_calculated(i));
+        //         }
+        //     }
+        //     else
+        //     {
+        //         for (auto &command_interface : command_interfaces_)
+        //         {
+        //             command_interface.set_value(0);
+        //         }
+        //         // this->get_node()->set_parameter({"process_finished", true});
+        //         sleep(5);
+        //         reg_pos = 1;
+        //         start_time_ = this->get_node()->now();
+        //         motion_set = false;
+        //     }
+        // }
     }
 
     CallbackReturn FrankaRegistrationController::on_init()
     {
         // q_pos1_ << 0, 0.25 * M_PI_4 + -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
         // q_pos2_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
+
         q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
+
         try
         {
             auto_declare<bool>("process_finished", false);
@@ -253,8 +300,8 @@ namespace franka_registration_controllers
             dq_(i) = velocity_interface.get_value();
         }
     }
-
 }
+
 #include "pluginlib/class_list_macros.hpp"
 // NOLINTNEXTLINE
 PLUGINLIB_EXPORT_CLASS(franka_registration_controllers::FrankaRegistrationController,
