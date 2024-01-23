@@ -49,7 +49,6 @@ namespace franka_registration_controllers
 
         updateJointStates();
         auto trajectory_time = this->get_node()->now() - start_time_;
-        // RCLCPP_INFO(get_node()->get_logger(), std::to_string(trajectory_time.seconds()));
         Vector7d q_pos1_;
         Vector7d q_pos2_;
         Vector7d q_pos3_;
@@ -65,7 +64,7 @@ namespace franka_registration_controllers
             case 1:
 
                 motion_set = true;
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos1_);
+                motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_pos1_);
                 q_goal_ = q_pos1_;
                 start_time_ = this->get_node()->now();
                 RCLCPP_INFO(get_node()->get_logger(), "Pose 1 Set.");
@@ -74,7 +73,7 @@ namespace franka_registration_controllers
             case 2:
 
                 motion_set = true;
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos2_);
+                motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_pos2_);
                 q_goal_ = q_pos2_;
                 start_time_ = this->get_node()->now();
                 RCLCPP_INFO(get_node()->get_logger(), "Pose 2 Set.");
@@ -83,7 +82,7 @@ namespace franka_registration_controllers
             case 3:
 
                 motion_set = true;
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_pos3_);
+                motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_pos3_);
                 q_goal_ = q_pos3_;
                 start_time_ = this->get_node()->now();
                 RCLCPP_INFO(get_node()->get_logger(), "Pose 3 Set.");
@@ -113,7 +112,7 @@ namespace franka_registration_controllers
             else
             {
                 RCLCPP_INFO(get_node()->get_logger(), "Motion Finished.");
-                motion_generator_ = std::make_unique<MotionGenerator>(0.1, q_, q_goal_);
+                motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_goal_);
                 const double kAlpha = 0.99;
                 dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
                 tau_d_calculated =
@@ -122,7 +121,6 @@ namespace franka_registration_controllers
                 {
                     command_interfaces_[i].set_value(tau_d_calculated(i));
                 }
-                // motion_set = false;
                 wait = true;
                 start_time_ = this->get_node()->now(); // reset start time to be the time at which the motion is finished
             }
@@ -148,12 +146,10 @@ namespace franka_registration_controllers
         else if (wait)
         {
             RCLCPP_INFO(get_node()->get_logger(), "Waiting.");
-            // auto trajectory_time = this->get_node()->now() - start_time_;
             auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
             Vector7d q_desired = motion_generator_output.first;
             bool finished = motion_generator_output.second;
-            if (not finished)
-            {
+            
                 const double kAlpha = 0.99;
                 dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
                 tau_d_calculated =
@@ -162,15 +158,9 @@ namespace franka_registration_controllers
                 {
                     command_interfaces_[i].set_value(tau_d_calculated(i));
                 }
-            }
-            else
-            {
-                for (int i = 0; i < 7; ++i)
-                {
-                    command_interfaces_[i].set_value(tau_d_calculated(i));
-                }
-            }
+            
         }
+        return controller_interface::return_type::OK;
     }
 
     CallbackReturn FrankaRegistrationController::on_init()
@@ -250,22 +240,22 @@ namespace franka_registration_controllers
     void FrankaRegistrationController::subscribe_to_vicon_topic()
     {
         // set QoS to transient local to get messages that have already been published
-        //(if robot state publisher starts before controller manager)
-        // vicon_topic_subscription_ = create_subscription<messages_cpp::msg::Objectros>(
-        //     "/ViconSystem", rclcpp::QoS(1).transient_local(),
-        //     std::bind(&FrankaRegistrationController::vicon_callback, this, std::placeholders::_1));
-        // RCLCPP_INFO(
-        //     get_logger(), "Subscribing to '%s' topic for robot description.",
-        //     vicon_topic_subscription_->get_topic_name());
+        // (if robot state publisher starts before controller manager)
+        vicon_topic_subscription_ = get_node()->create_subscription<messages_cpp::msg::Objectros>(
+            "/ViconSystem", rclcpp::QoS(1).transient_local(),
+            std::bind(&FrankaRegistrationController::vicon_callback, this, std::placeholders::_1));
+        RCLCPP_INFO(
+            get_node()->get_logger(), "Subscribing to '%s' topic for robot description.",
+            vicon_topic_subscription_->get_topic_name());
     }
     void FrankaRegistrationController::vicon_callback(const messages_cpp::msg::Objectros &robot)
     {
-        // RCLCPP_INFO(get_logger(), "Received robot description from topic.");
+        RCLCPP_INFO(get_node()->get_logger(), "Received robot description from topic.");
 
-        // if (robot.name == "FEPEE")
-        // {
-        //     viconRawData << msg.x, msg.y, msg.z, msg.qx, msg.qy, msg.qz, msg.qw;
-        // }
+        if (robot.name == "FEPEE")
+        {
+            viconRawData << robot.x, robot.y, robot.z;
+        }
     }
     void FrankaRegistrationController::recordTransform()
     {
