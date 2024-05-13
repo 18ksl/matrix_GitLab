@@ -6,6 +6,47 @@
 #define NARVAL "narval.alliancecan.ca"
 #define ODPOK  "jchisholm.ooguy.com"
 
+int ssh_auth(ssh_session session, const char **uname){
+    int rc;
+
+    // Attempt Public key Authentication
+    rc = ssh_userauth_publickey_auto(session, *uname, NULL);
+    if(rc != SSH_AUTH_SUCCESS){
+        fprintf(stderr, "Error authenticating with public key: %s\n",
+                ssh_get_error(session));
+    }
+    else{
+        return rc;
+    }
+    
+    // Attempt keyboard authentication on public key failure
+    rc = ssh_userauth_kbdint(session, *uname, NULL);
+
+    // Retrieve the number of prompts given from the server
+    int nprompts = ssh_userauth_kbdint_getnprompts(session);
+    
+    // printf("Server responded with %d prompts\n", nprompts);
+
+    // Retrieve the 0th prompt given by the server
+    const char *prompt = ssh_userauth_kbdint_getprompt(session, 0, NULL);
+    // Print out the prompt
+    printf("%s\n", prompt);
+    // Attempt to answer 1 to the prompt (Select Phone Authentication)
+    rc = ssh_userauth_kbdint_setanswer(session, 0, "1\r\n");
+    // Get the number of answers sent to the server
+    int nanswers = ssh_userauth_kbdint_getnanswers(session);
+    // Print out the answer sent to the server for continuity
+    const char *answer = ssh_userauth_kbdint_getanswer(session, 0);
+    printf("Client sent %d answers\n", nanswers);
+    printf("%s\n", answer);
+    
+    // See if the authentication was successfull
+    rc = ssh_userauth_kbdint(session, *uname, NULL);
+    while(rc != SSH_AUTH_SUCCESS)
+        rc = ssh_userauth_kbdint(session, *uname, NULL);
+    return rc;
+}
+
 int main() {
     ssh_session session;
     int rc;
@@ -41,48 +82,9 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
-    // char *password = getpass("Password: ");
-    // rc = ssh_userauth_password(session, NULL, password);
-    rc = ssh_userauth_publickey_auto(session, username, NULL);
-    if(rc != SSH_AUTH_SUCCESS){
-        fprintf(stderr, "Error authenticating with public key: %s\n",
-                ssh_get_error(session));
-        // fprintf(stderr, "Authenticate with keyboard:\n");
-    }
-    else{
-        goto AUTH_OK;
-    }
+    ssh_auth(session, &username);
     
-    rc = ssh_userauth_kbdint(session, username, NULL);
 
-
-    int nprompts = ssh_userauth_kbdint_getnprompts(session);
-    
-    printf("Server responded with %d prompts\n", nprompts);
-    const char *prompt = ssh_userauth_kbdint_getprompt(session, 0, NULL);
-    printf("%s\n", prompt);
-    rc = ssh_userauth_kbdint_setanswer(session, 0, "1\r\n");
-    int nanswers = ssh_userauth_kbdint_getnanswers(session);
-    const char *answer = ssh_userauth_kbdint_getanswer(session, 0);
-    printf("Client sent %d answers\n", nanswers);
-    printf("%s\n", answer);
-    // nprompts = ssh_userauth_kbdint_getnprompts(session);
-    // printf("Server responded with %d prompts\n", nprompts);
-    // prompt = ssh_userauth_kbdint_getprompt(session, 0, NULL);
-    // printf("%s\n", prompt);
-    rc = ssh_userauth_kbdint(session, username, NULL);
-    // while(rc != SSH_AUTH_SUCCESS);
-    while(rc != SSH_AUTH_SUCCESS)
-        rc = ssh_userauth_kbdint(session, username, NULL);
-    if(rc != SSH_AUTH_SUCCESS){
-        // fprintf(stderr, "Error authenticating with keyboard: %s\n",
-        //         ssh_get_error(session));
-        printf("Failed KBD Auth\n");
-        ssh_disconnect(session);
-        ssh_free(session);
-        exit(EXIT_FAILURE);
-    }
-AUTH_OK:
     ssh_channel channel = ssh_channel_new(session);
     while(channel == NULL){
         channel = ssh_channel_new(session);
@@ -122,6 +124,7 @@ AUTH_OK:
     nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
     printf("%s\n", buffer);
 
+    printf("Done\n");
     ssh_channel_close(channel);
     ssh_channel_free(channel);
     ssh_disconnect(session);
