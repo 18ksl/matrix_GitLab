@@ -3,12 +3,14 @@
 #include <string.h>
 #include <libssh/libssh.h>
 
+#define NARVAL "narval.alliancecan.ca"
+#define ODPOK  "jchisholm.ooguy.com"
 
 int main() {
     ssh_session session;
     int rc;
     char buf[256];
-    const char *username = "jc204";
+    const char *username = "jacob";
 
     // Create a new SSH session
     session = ssh_new();
@@ -20,7 +22,7 @@ int main() {
     // Set options
     int verbosity = SSH_LOG_INFO;
     ssh_options_set(session, SSH_OPTIONS_LOG_VERBOSITY, &verbosity);
-    ssh_options_set(session, SSH_OPTIONS_HOST, "narval.alliancecan.ca");
+    ssh_options_set(session, SSH_OPTIONS_HOST, ODPOK);
     // ssh_options_set(my_ssh_session, SSH_OPTIONS_PORT, PORT);
     // ssh_options_set(my_ssh_session, SSH_OPTIONS_USER, USER);
 
@@ -46,6 +48,9 @@ int main() {
         fprintf(stderr, "Error authenticating with public key: %s\n",
                 ssh_get_error(session));
         // fprintf(stderr, "Authenticate with keyboard:\n");
+    }
+    else{
+        goto AUTH_OK;
     }
     
     rc = ssh_userauth_kbdint(session, username, NULL);
@@ -77,7 +82,7 @@ int main() {
         ssh_free(session);
         exit(EXIT_FAILURE);
     }
-
+AUTH_OK:
     ssh_channel channel = ssh_channel_new(session);
     while(channel == NULL){
         channel = ssh_channel_new(session);
