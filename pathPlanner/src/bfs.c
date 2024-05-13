@@ -25,29 +25,21 @@ int * dijkstra(CSR_t *graph, int start_idx){
         int *start = graph->F + graph->N[node];
         int *end   = graph->F + graph->N[node+1];
 
-        // grid_point_t p = grid_point(node, (grid_point_t){3, 3, 3});
-        // printf("exploring %d: (%d %d %d)\n",node, p.x, p.y, p.z);
-
         for(int *child = start; child < end; child++){
             // if child is not visited, add it to the stack
             if(visited[*child] == 0){
-                // p = grid_point(*child, (grid_point_t){3, 3, 3});
-                // printf("adding %d: (%d %d %d) to the stack\n",*child, p.x, p.y, p.z);
                 stack_push(&stack, *child);
             }
+            // if the distance to the child is longer than the distance to the current node,
+            //     set this node as the new parent node
             if(distance[*child] > distance[node]){
                 distance[*child] = distance[node]+1;
                 parent[*child] = node;
-                // p = grid_point(*child, (grid_point_t){3, 3, 3});
-                // printf("%d: (%d %d %d) now linked to %d\n",*child, p.x, p.y, p.z, node);
-    }
+            }
         }
     }
-    
-    // if(visited != NULL){
-    //     free(visited);
-    //     visited = NULL;
-    // }
+
+    // Free the distance array
     if(distance != NULL){
         free(distance);
         distance = NULL;
@@ -59,18 +51,16 @@ int * dijkstra(CSR_t *graph, int start_idx){
 // Returns the number of Verticies added
 int conv_pos_csr(grid_t *grid, CSR_t *graph){
     int i, n = 0, f = 0;
+    // Initialize the CSR graph
     graph->N[0] = 0;
-    // graph->N[1] = 0;
+
     for(i = 0; i < grid->len; i++){
         // Spacial Checks (left, right, up, down, front, back) //
-            // Get the XYZ coordinate of the chunk
+
+        // Get the XYZ coordinate of the chunk
         grid_point_t xyz = grid_point(i, grid->max);
-        // printf("checking connections: %d: (%d %d %d)\n", i, xyz.x, xyz.y, xyz.z);
         // if node is invalid, no other connections will be made
         if(!grid_check(grid, xyz)){
-            // graph.N[n+1] = graph.N[n];
-            // n++;
-            // printf("INVALID NODE\n");
             continue;
         }
         
@@ -99,7 +89,6 @@ int conv_pos_csr(grid_t *grid, CSR_t *graph){
             if(grid_check(grid, xyz)){
                 graph->F[f++] = grid_idx(xyz, grid->max);
                 graph->N[n+1] = f;
-                // printf("up %d ", graph->F[f-1]);
             }
         }
         xyz.z -= 2;
@@ -107,7 +96,6 @@ int conv_pos_csr(grid_t *grid, CSR_t *graph){
             if(grid_check(grid, xyz)){
                 graph->F[f++] = grid_idx(xyz, grid->max);
                 graph->N[n+1] = f;
-                // printf("down %d ", graph->F[f-1]);
             }
         }
         xyz.z += 1; // reset z
@@ -118,7 +106,6 @@ int conv_pos_csr(grid_t *grid, CSR_t *graph){
             if(grid_check(grid, xyz)){
                 graph->F[f++] = grid_idx(xyz, grid->max);
                 graph->N[n+1] = f;
-                // printf("forwards %d ", graph->F[f-1]);
             }
         }
         xyz.y -= 2;
@@ -126,12 +113,10 @@ int conv_pos_csr(grid_t *grid, CSR_t *graph){
             if(grid_check(grid, xyz)){
                 graph->F[f++] = grid_idx(xyz, grid->max);
                 graph->N[n+1] = f;
-                // printf("backwards %d ", graph->F[f-1]);
             }
         }
-        // printf("\n");
-        xyz.y += 1; // reset y
 
+        xyz.y += 1; // reset y
 
         // Increment to next node
         n++;

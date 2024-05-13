@@ -16,60 +16,28 @@
 #define size_y 314
 #define size_z 314
 
+// Define the number of nodes in the graph as X*Y*Z (volume)
 #define nodes size_x * size_y * size_z
+// Define the number of edges in the graph as each node having 6 edges (up, down, left, right , ...)
 #define edges nodes*6
-
-void p(void){
-    for(int z = 0; z < 10; z++){
-        for(int y = 0; y < 10; y++){
-            for(int x = 0; x < 10; x++){
-                printf("(%d, %d, %d) : %ld\n", x, y, z, grid_idx((grid_point_t){x,y,z}, (grid_point_t){10,10,10}));
-            }
-        }
-    }
-}
 
 
 int main(int argc, char **argv){
-    // stack_t s;
-    // int t = 0;
-    // stack_new(&s);
-    // // stack_push(&s, t);
-    // // for(int i  = 0; i < 100000; i++)
-    //     for(int j = 0; j < 99; j++)
-    //         stack_push(&s, j);
-    // // stack_pop(&s, &t);
-    // // for(int i  = 0; i < 100000; i++)
-    //     for(int j = 0; j < 99; j++){
-    //         int x;
-    //         stack_pop(&s, &x);
-    //         // if(j != (99-x))
-    //             printf("j %d x %d %d", j, 98-x, x);
-    //             if(j == (98-x))
-    //                 printf("\tOK\n");
-    //             else 
-    //                 printf("\t__\n");
-    //     }
-    // stack_free(&s);
-    // return 0;
+
     // Generate a sample 3D array
     grid_t grid;
     grid_new(
             &grid, 
             ((grid_point_t){size_x, size_y, size_z})
             );
-    // printf("Grid (%d): ", grid.len);
-    // for(int i = 0; i < grid.len; i++)
-    //     printf("%d ", grid.array[i]);
-    // printf("\n");
-    // grid_print(&grid);
-    // Generate a Cube in the array
+    // Generate a Cube in the array (for testing)
     // grid_place_cube(
     //         &grid,
     //         ((grid_point_t){2, 2, 2}),
     //         ((grid_point_t){1, 1, 1})
     //         );
 
+    // Allocate memory for a CSR Graph
     CSR_t graph;
 
     csr_new(
@@ -79,55 +47,45 @@ int main(int argc, char **argv){
             );
     
 #ifdef _BENCHMARK
+    // Get the starttime of the algorithm
     clock_t begin = clock();
 #endif
+
     int connected_edges = conv_pos_csr(&grid, &graph);
+
 #ifdef _BENCHMARK
+    // Get the endtime of the algorithm
     clock_t end = clock();
+    // Compute and print runtime
     double runtime = (double)(end-begin)/CLOCKS_PER_SEC;
     printf("Graph Generation Runtime: %lf ms\n", runtime*1000);
 #endif
 
     printf("Verticies: %d Connected Edges: %d/%d\n", graph.V, connected_edges, graph.E);
-    // csr_print_adjacencies(&graph);
-    // csr_print(&graph);
-    CSR_t *g = &graph;
-    // OLD graph print
-    // for(int a = 1; a <= g->V; a++){
-    //     int *begin = g->F + g->N[a];
-    //     int *end   = g->F + g->N[1+a];
-    //     grid_point_t gp = grid_point(a-1, grid.max);
-    //     printf("%d: (%d %d %d) ", a, gp.x, gp.y, gp.z);
-    //     for(int *b = begin; b < end; b++)
-    //         printf(" %d", *b);
-    //     printf("\n");
-    // }
 
     /* ---------- START BFS ---------- */
+    // Get the grid array index of the start node
     int start_node = grid_idx((grid_point_t){0, 0, 0}, grid.max);
 
+#ifdef _BENCHMARK
+    // Get the starttime of the algorithm
     begin = clock();
+#endif
     int *parents = dijkstra(&graph, start_node);
+#ifdef _BENCHMARK
+    // Get the endtime of the algorithm
     end = clock();
-    
+    // Compute and print runtime
     runtime = (double)(end-begin)/CLOCKS_PER_SEC;
     printf("Graph Search Runtime: %lf ms\n", runtime*1000);
+#endif
 
-    // printf("Nodes:   ");
-    // for(int i = 0; i < graph.V; i++){
-    //     printf("%02d ", i);
-    // }
-    // printf("\n");
-    //
-    // printf("Parents: ");
-    // for(int i = 0; i < graph.V; i++){
-    //     printf("%02d ", parents[i]);
-    // }
-    // printf("\n");
+    // Get the grid array index of the end node
     int tx =35, ty = 8, tz = 20;
     int target = grid_idx((grid_point_t){tx, ty, tz}, grid.max);
     printf("Target Node: %d: (%d %d %d)\n",target, tx, ty, tz);
     
+    // Run Traceback on the grid search
     for(int i = 0; i < 25; i++){
         grid_point_t p = grid_point(parents[target], grid.max);
         printf("Traceback: %d: (%d %d %d)\n",parents[target], p.x, p.y, p.z);
@@ -135,6 +93,7 @@ int main(int argc, char **argv){
         // printf("Traceback: %d\n", parents[target]);
         target = parents[target];
     }
+    // Free the parents array
     free(parents);
 
     /* ---------- END BFS ---------- */
