@@ -1,0 +1,51 @@
+#ifndef _GRID_H_
+#define _GRID_H_
+
+
+#include <stddef.h>
+#include <malloc.h>
+#include <memory.h>
+
+typedef unsigned long long point_t;
+
+// Maximum grid dimension in 2^(GRID_MAX)
+#define GRID_MAX 3
+
+
+#define grid_point(x, y, z) (point_t)((((point_t)z<<(2*GRID_MAX))|((point_t)y<<GRID_MAX)|((point_t)x)))
+
+#define point_x(point) (unsigned long)((point)&((1<<GRID_MAX)-1))
+#define point_y(point) (unsigned long)((point)>>GRID_MAX&((1<<GRID_MAX)-1))
+#define point_z(point) (unsigned long)((point)>>(2*GRID_MAX)&((1<<GRID_MAX)-1))
+
+typedef struct {
+    int *array;
+    point_t length;
+} grid_t;
+
+static inline int grid_new(grid_t *grid){
+    grid->length = grid_point(((1<<GRID_MAX)), ((1<<GRID_MAX)), ((1<<GRID_MAX)));
+    grid->array = (int*) malloc(grid->length*sizeof(int));
+    // memset(grid->array, 0LL, grid->length*sizeof(int));
+    for(int i = 0; i < grid->length; i++)
+        grid->array[i] = 1;
+    return 0;
+}
+
+static inline void grid_print(grid_t *grid){
+    for(int z = 0; z < point_z(grid->length); z++){
+        printf("Z: %d", z);
+        for(int i = 0; i < point_x(grid->length); i++) printf(" %d ", i);
+        printf("\n");
+        for(int y = 0; y < point_y(grid->length); y++){
+            printf("Y%d: ", y);
+            for(int x = 0; x < point_x(grid->length); x++){
+                printf(" %d ", grid->array[grid_point(x, y, z)]);
+            }
+            printf("\n");
+        }
+        printf("\n");
+    }
+}
+
+#endif
