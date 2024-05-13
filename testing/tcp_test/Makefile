@@ -3,6 +3,7 @@
 .PHONY: all build cmake clean format
 
 BUILD_DIR := build
+BUILD_NAME := tcp_test
 BUILD_TYPE ?= Debug
 
 all: build
@@ -29,12 +30,17 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 run: build
-	./${BUILD_DIR}/ssh_test
+	./${BUILD_DIR}/${BUILD_NAME}
+
+run_cli: build
+	./${BUILD_DIR}/${BUILD_NAME} 1
+run_srv: build
+	./${BUILD_DIR}/${BUILD_NAME} 0
 
 mpirun: build
-	mpirun ./${BUILD_DIR}/ssh_test
+	mpirun ./${BUILD_DIR}/${BUILD_NAME}
 
 valgrind: build
-	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose --error-limit=no --log-file=valgrindout.txt ./build/ssh_test
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose --error-limit=no --log-file=valgrindout.txt ./${BUILD_DIR}/${BUILD_NAME}
 
 

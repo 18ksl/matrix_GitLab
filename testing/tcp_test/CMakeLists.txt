@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(ssh_test)
+project(tcp_test)
 set(PROJECT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 # set(CMAKE_C_COMPILER mpicc ${CMAKE_C_FLAGS} ${CMAKE_LDFLAGS})
