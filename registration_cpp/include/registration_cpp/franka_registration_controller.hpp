@@ -3,7 +3,13 @@
 #include <string>
 #include <Eigen/Eigen>
 #include "motion_generator.hpp"
+#include <messages_cpp/msg/objectros.hpp>
+#include "tf2_ros/transform_listener.h"
+#include "tf2_ros/buffer.h"
+#include "tf2/exceptions.h"
 
+#define N_SAMPLE_POINTS 22
+typedef Eigen::Matrix<double, 3, N_SAMPLE_POINTS> RegPoints;
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 namespace franka_registration_controllers
@@ -32,12 +38,28 @@ namespace franka_registration_controllers
         Vector7d dq_filtered_;
         Vector7d k_gains_;
         Vector7d d_gains_;
+        Vector7d tau_d_calculated;
+        float speed_factor = 0.2;
+        int matIdx = 0;
+        RegPoints frankaData;
+        RegPoints viconData;
+        Eigen::Vector3d viconRawData;
         int reg_pos = 1;
         bool motion_set = false;
+        bool wait = false;
+        bool transform_calculated = false;
         rclcpp::Time start_time_;
+        rclcpp::Time wait_time_;
         std::unique_ptr<MotionGenerator> motion_generator_;
-
+        std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
+        std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+        std::string target_frame_;
         void updateJointStates();
+        void subscribe_to_vicon_topic();
+        void vicon_callback(const messages_cpp::msg::Objectros &msg);
+        rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr vicon_topic_subscription_;
+        void calculateTransform();
+        void recordTransform();
     };
 
 }

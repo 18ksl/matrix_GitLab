@@ -4,6 +4,8 @@ controller_manager:
 
     franka_registration_controller:
       type: registration_cpp/FrankaRegistrationController
+    joint_impedance_example_controller:
+      type: registration_cpp/FrankaRegistrationController
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
     

@@ -1,0 +1,22 @@
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/blasterpub.cpp:1:10:[m[K [01;31m[Kfatal error: [m[Kvicontransformpub_cpp/blasterpub.h: No such file or directory
+    1 | #include [01;31m[K<vicontransformpub_cpp/blasterpub.h>[m[K
+      |          [01;31m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+compilation terminated.
+gmake[2]: *** [CMakeFiles/libblasterpub.dir/build.make:76: CMakeFiles/libblasterpub.dir/src/blasterpub.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:197: CMakeFiles/libblasterpub.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/transform_pub.cpp:[m[K In constructor ‘[01m[KTransformPublisher::TransformPublisher()[m[K’:
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/transform_pub.cpp:45:13:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Ki[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+   45 |         int [01;35m[Ki[m[K = 0;
+      |             [01;35m[K^[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/transform_pub.cpp:46:13:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kj[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+   46 |         int [01;35m[Kj[m[K = 0;
+      |             [01;35m[K^[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/mocaptransform_bcr.cpp:[m[K In constructor ‘[01m[KMocapFramePublisher::MocapFramePublisher()[m[K’:
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/mocaptransform_bcr.cpp:45:13:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Ki[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+   45 |         int [01;35m[Ki[m[K = 0;
+      |             [01;35m[K^[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/vicontransformpub_cpp/src/mocaptransform_bcr.cpp:46:13:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kj[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+   46 |         int [01;35m[Kj[m[K = 0;
+      |             [01;35m[K^[m[K
+gmake: *** [Makefile:146: all] Error 2

@@ -125,11 +125,33 @@ def generate_launch_description():
 
         ),
 
-        Node(package='rviz2',
-             executable='rviz2',
-             name='rviz2',
-             arguments=['--display-config', rviz_file],
-             condition=IfCondition(use_rviz)
-             )
+        Node(
+            package='rviz2',
+            executable='rviz2',
+            name='rviz2',
+            arguments=['--display-config', rviz_file],
+            condition=IfCondition(use_rviz)
+        ),
+        Node(
+            package='udp_receiver',
+            executable='receiver',
+            
+            output='screen',
+        ),
+        Node(
+            package='vicontransformpub_cpp',
+            executable='blasterpub',
+            output='screen',
+        ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='mocaptransform_bcr',
+        #     output='screen',
+        # ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='transform_pub',
+        #     output='screen',
+        # ),
 
     ])

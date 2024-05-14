@@ -14,8 +14,15 @@ find_package(rclcpp_lifecycle REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(franka_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(messages_cpp REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
 #find_package(franka_semantic_components)
 find_package(generate_parameter_library)
+#rosidl_generate_interfaces(${PROJECT_NAME}
+# "srv/transform_calc.srv"
+#)
 
 add_library(${PROJECT_NAME}
 		SHARED
@@ -27,6 +34,7 @@ target_include_directories(
         PUBLIC
         include
         ${EIGEN3_INCLUDE_DIRS}
+        ${tf2_ros_INCLUDE_DIRS} 
 )
 
 ament_target_dependencies(
@@ -36,6 +44,11 @@ ament_target_dependencies(
         pluginlib
         rclcpp
         rclcpp_lifecycle
+        sensor_msgs
+        messages_cpp
+        
+        tf2_ros
+        
         #franka_semantic_components
 )
 
