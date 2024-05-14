@@ -6,6 +6,73 @@
 #define NARVAL "narval.alliancecan.ca"
 #define ODPOK  "jchisholm.ooguy.com"
 
+int ssh_auth(ssh_session session, const char **uname);
+ssh_channel ssh_cmd(ssh_session session, const char *command);
+
+int main() {
+    ssh_session session;
+    int rc;
+    char buf[256];
+    const char *username = "jacob";
+
+    // Create a new SSH session
+    session = ssh_new();
+    if (session == NULL) {
+        fprintf(stderr, "Error creating SSH session\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Set options
+    int verbosity = SSH_LOG_INFO;
+    // Uncomment to get logs
+    // ssh_options_set(session, SSH_OPTIONS_LOG_VERBOSITY, &verbosity);
+    ssh_options_set(session, SSH_OPTIONS_HOST, ODPOK);
+    // ssh_options_set(my_ssh_session, SSH_OPTIONS_PORT, PORT);
+    // ssh_options_set(my_ssh_session, SSH_OPTIONS_USER, USER);
+
+    rc = ssh_connect(session);
+    if(rc != SSH_OK){
+        fprintf(stderr, "Error connecting to localhost %s\n",
+                ssh_get_error(session));
+        ssh_free(session);
+        exit(EXIT_FAILURE);
+    }
+
+    // verify the servers identity
+    if(ssh_session_is_known_server(session) < 0){
+        ssh_disconnect(session);
+        ssh_free(session);
+        exit(EXIT_FAILURE);
+    }
+
+    ssh_auth(session, &username);
+
+    ssh_channel channel = ssh_cmd(session, "pwd");
+    int nbytes;
+    char buffer[256];
+    memset(buffer, 0, sizeof(buffer));
+    nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
+    printf("%s\n", buffer);
+
+    ssh_channel_close(channel);
+    ssh_channel_free(channel);
+
+    channel = ssh_cmd(session, "ls -a");
+    nbytes = 0;
+    memset(buffer, 0, sizeof(buffer));
+    nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
+    printf("%s\n", buffer);
+
+    ssh_channel_close(channel);
+    ssh_channel_free(channel);
+    ssh_disconnect(session);
+    ssh_free(session);
+
+    return 0;
+}
+
+
+
 int ssh_auth(ssh_session session, const char **uname){
     int rc;
 
@@ -47,44 +114,9 @@ int ssh_auth(ssh_session session, const char **uname){
     return rc;
 }
 
-int main() {
-    ssh_session session;
+
+ssh_channel ssh_cmd(ssh_session session, const char *command){
     int rc;
-    char buf[256];
-    const char *username = "jacob";
-
-    // Create a new SSH session
-    session = ssh_new();
-    if (session == NULL) {
-        fprintf(stderr, "Error creating SSH session\n");
-        exit(EXIT_FAILURE);
-    }
-
-    // Set options
-    int verbosity = SSH_LOG_INFO;
-    ssh_options_set(session, SSH_OPTIONS_LOG_VERBOSITY, &verbosity);
-    ssh_options_set(session, SSH_OPTIONS_HOST, ODPOK);
-    // ssh_options_set(my_ssh_session, SSH_OPTIONS_PORT, PORT);
-    // ssh_options_set(my_ssh_session, SSH_OPTIONS_USER, USER);
-
-    rc = ssh_connect(session);
-    if(rc != SSH_OK){
-        fprintf(stderr, "Error connecting to localhost %s\n",
-                ssh_get_error(session));
-        ssh_free(session);
-        exit(EXIT_FAILURE);
-    }
-
-    // verify the servers identity
-    if(ssh_session_is_known_server(session) < 0){
-        ssh_disconnect(session);
-        ssh_free(session);
-        exit(EXIT_FAILURE);
-    }
-
-    ssh_auth(session, &username);
-    
-
     ssh_channel channel = ssh_channel_new(session);
     while(channel == NULL){
         channel = ssh_channel_new(session);
@@ -108,7 +140,7 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
-    rc = ssh_channel_request_exec(channel, "pwd");
+    rc = ssh_channel_request_exec(channel, command);
     if(rc != SSH_OK){
         // fprintf(stderr, "Error sending command: %s\n",
         //         ssh_get_error(session));
@@ -118,21 +150,5 @@ int main() {
         ssh_free(session);
         exit(EXIT_FAILURE);
     }
-
-    int nbytes;
-    char buffer[256];
-    memset(buffer, 0, sizeof(buffer));
-    nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
-    printf("%s\n", buffer);
-
-    printf("Done\n");
-    ssh_channel_close(channel);
-    ssh_channel_free(channel);
-    ssh_disconnect(session);
-    ssh_free(session);
-
-    return 0;
+    return channel;
 }
-
-
-
