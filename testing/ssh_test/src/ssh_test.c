@@ -45,26 +45,38 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
+    // Authenticate the SSH session
     ssh_auth(session, &username);
 
+    // Create a new channel and send it a command
     ssh_channel channel = ssh_cmd(session, "pwd");
+
     int nbytes;
     char buffer[256];
     memset(buffer, 0, sizeof(buffer));
+    // Read the servers response and print to term
     nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
     printf("%s\n", buffer);
 
+    // Close the channel after use
     ssh_channel_close(channel);
     ssh_channel_free(channel);
 
+    // Create a new channel and send it a command
     channel = ssh_cmd(session, "ls -a");
+
     nbytes = 0;
     memset(buffer, 0, sizeof(buffer));
+    
+    // Read the servers response and print to term
     nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
     printf("%s\n", buffer);
 
+    // Close the channel after use
     ssh_channel_close(channel);
     ssh_channel_free(channel);
+
+    // Disconnect from the ssh session
     ssh_disconnect(session);
     ssh_free(session);
 
