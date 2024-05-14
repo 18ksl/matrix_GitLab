@@ -76,6 +76,23 @@ int main() {
     ssh_channel_close(channel);
     ssh_channel_free(channel);
 
+    channel = ssh_channel_new(session);
+    if(channel == NULL){
+        printf("Failed to open channel\n");
+        ssh_disconnect(session);
+        ssh_free(session);
+        exit(EXIT_FAILURE);
+    }
+
+    rc = ssh_channel_open_forward(channel, "127.0.0.1", 8080, "127.0.0.1", 8080);
+    printf("opened channel\n");
+    ssh_channel_write(channel, "Hello from ssh client", 22);
+    printf("wrote to channel\n");
+    ssh_channel_read(channel, buffer, 19, 0);
+    printf("%s\n", buffer);
+    ssh_channel_close(channel);
+    ssh_channel_free(channel);
+
     // Disconnect from the ssh session
     ssh_disconnect(session);
     ssh_free(session);
