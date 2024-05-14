@@ -121,6 +121,7 @@ int main() {
 
     int nbytes;
     char buffer[256];
+    memset(buffer, 0, sizeof(buffer));
     nbytes = ssh_channel_read(channel, buffer, sizeof(buffer), 0);
     printf("%s\n", buffer);
 
@@ -132,4 +133,6 @@ int main() {
 
     return 0;
 }
+
+
 
