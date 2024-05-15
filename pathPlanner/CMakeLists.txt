@@ -60,5 +60,14 @@ target_compile_options(${EXECUTABLE} PRIVATE
     #$<$<CONFIG:Release>:-Os -g0>
 
     # Maximum Optimization
-    -O3
+    # -O3
+)
+
+target_link_libraries(${EXECUTABLE}
+    # -lm
+    # -lc
+    ssh
+    # -lgcc
+    # -lnosys
+    # -lrdimon
 )

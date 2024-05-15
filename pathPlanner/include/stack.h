@@ -1,3 +1,13 @@
+/**
+ * @file stack.h
+ * @author Jacob Chisholm (https://Jchisholm204.github.io)
+ * @brief Simple stack implementation for integers
+ * @version 0.1
+ * @date 2023-09-10
+ * 
+ * @copyright Copyright (c) 2023
+ * 
+ */
 #ifndef _STACK_H_
 #define _STACK_H_
 

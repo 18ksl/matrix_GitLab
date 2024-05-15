@@ -1,8 +1,13 @@
 /**
- * @file
+ * @file csr.h
+ * @author Jacob Chisholm (https://Jchisholm204.github.io)
  * @brief 
+ * @version 0.1
+ * @date 2024-05-14
+ * 
+ * @copyright Copyright (c) 2024
+ * 
  */
-
 #ifndef _CSR_H_
 #define _CSR_H_
 
@@ -11,37 +16,74 @@
 #include <memory.h>
 
 
-struct CSR{
+typedef struct {
     int V, // max Vertex ID [1..V]
         E, // total number of edges
        *N, // Index Array
        *F; // Vertex ID's accessed by N
-};
-typedef struct CSR CSR_t;
+} CSR_t;
 
 /**
- * @brief Allocate memory for a CSR Graph
+ * @brief Allocate memory for a static CSR Graph
  *
  * @param graph pointer to a CSR graph object
  * @param verticies number of verticies in the graph (memory allocation)
  * @param edges number of edges in the graph (memory allocation)
  */
-extern void csr_new(CSR_t *graph, int verticies, int edges);
+static inline CSR_t* csr_new(int verticies, int edges){
+    CSR_t *graph = malloc(sizeof(CSR_t));
+    graph->V = verticies;
+    graph->E = edges;
+    graph->N = (int*) malloc((verticies+1)*sizeof(int));
+    graph->F = (int*) malloc((edges)*sizeof(int));
+    return graph;
+}
 
 /**
  * @brief Free a CSR graph
  *
  * @param graph 
  */
-extern void csr_free(CSR_t *graph);
+static inline void csr_free(CSR_t **graph){
+    if((*graph)->N != NULL){
+        free((*graph)->N);
+        (*graph)->N = NULL;
+    }
+    if((*graph)->F != NULL){
+        free((*graph)->F);
+        (*graph)->F = NULL;
+    }
+    free(*graph);
+    *graph = NULL;
+}
 
 /**
  * @brief Print out the adjacencies list for the graph
  *
  * @param g 
  */
-extern void csr_print_adjacencies(CSR_t *g);
+static inline void csr_print_adjacencies(CSR_t *g){
+    for(int a = 1; a <= g->V; a++){
+        int *begin = g->F + g->N[a];
+        int *end   = g->F + g->N[1+a];
+        printf("%d:", a);
+        for(int *b = begin; b < end; b++)
+            printf(" %d", *b);
+        printf("\n");
+    }
+}
 
-extern void csr_print(CSR_t *g);
+static inline void csr_print_array(CSR_t *g){
+    printf("N: ");
+    for(int i = 0; i <= g->V+1; i++)
+        printf(" %d ", g->N[i]);
+    printf("\n");
+
+    // Print out F
+    printf("F: ");
+    for(int i = 0; i <= g->E+1; i++)
+        printf(" %d ", g->F[i]);
+    printf("\n");
+}
 
 #endif

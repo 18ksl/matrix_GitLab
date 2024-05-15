@@ -55,11 +55,11 @@ void tcp_client(void){
         perror("connection failed");
         exit(EXIT_FAILURE);
     }
+
     send(client_fd, hello, strlen(hello), 0);
     printf("hello sent\n");
     valread = read(client_fd, buffer, 1023);
     printf("%s\n", buffer);
-
     close(client_fd);
 
 }

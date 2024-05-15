@@ -1,3 +1,13 @@
+/**
+ * @file grid.h
+ * @author Jacob Chisholm (https://Jchisholm204.github.io)
+ * @brief 
+ * @version 0.1
+ * @date 2024-05-14
+ * 
+ * @copyright Copyright (c) 2024
+ * 
+ */
 #ifndef _GRID_H_
 #define _GRID_H_
 
@@ -26,12 +36,14 @@ typedef struct {
  * @param grid 
  * @param dim Supply maximum X, Y, Z chordinates in a grid_point_t format
  */
-static inline void grid_new(grid_t *grid, grid_point_t dim){
+static inline grid_t * grid_new(grid_point_t dim){
+    grid_t * grid = malloc(sizeof(grid_t));
     grid->len = dim.x * dim.y * dim.z;
     grid->array = (unsigned int*) malloc(grid->len*sizeof(int));
     grid->max = dim;
     for(int i = 0; i < grid->len; i++)
         grid->array[i] = 1;
+    return grid;
 }
 
 /**
@@ -114,10 +126,16 @@ static inline void grid_place_cube(grid_t *grid, grid_point_t start, grid_point_
  *
  * @param grid Object to free
  */
-static inline void grid_free(grid_t *grid){
-    if(grid->array != NULL){
-        free(grid->array);
-        grid->array = NULL;
+static inline void grid_free(grid_t **grid){
+    if(grid == NULL) return;
+    if(*grid == NULL) return;
+    if((*grid)->array != NULL){
+        free((*grid)->array);
+        (*grid)->array = NULL;
+    }
+    if(*grid != NULL){
+        free(*grid);
+        *grid = NULL;
     }
 }
 
