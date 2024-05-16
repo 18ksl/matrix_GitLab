@@ -17,6 +17,7 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <arpa/inet.h>
+#include "narval.pb-c.h"
 
 network_t *network_open(int port){
     network_t *net = malloc(sizeof(network_t));

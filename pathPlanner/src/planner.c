@@ -22,15 +22,16 @@ int* planner_path_parents(CSR_t *graph, int start_idx){
     int *parent = malloc(graph->V*sizeof(int));
     int *visited = malloc(graph->V*sizeof(int));
     memset(visited, 0, graph->V*sizeof(int));
+    memset(parent, 0, graph->V*sizeof(int));
     for(int i = 0; i < graph->V; i++)
         distance[i] = 0x7FFFFFFF;
-    stack_t stack;
-    stack_new(&stack);
+    stack_t *sp = malloc(sizeof(stack_t));
+    stack_new(sp);
     distance[start_idx] = 0;
-    stack_push(&stack, start_idx);
-    while(stack.length > 0){
+    stack_push(sp, start_idx);
+    while(sp->length > 0){
         int node = 0;
-        (void)stack_pop(&stack, &node);
+        (void)stack_pop(sp, &node);
         visited[node] = 1;
         int *start = graph->F + graph->N[node];
         int *end   = graph->F + graph->N[node+1];
@@ -38,7 +39,7 @@ int* planner_path_parents(CSR_t *graph, int start_idx){
         for(int *child = start; child < end; child++){
             // if child is not visited, add it to the stack
             if(visited[*child] == 0){
-                stack_push(&stack, *child);
+                stack_push(sp, *child);
             }
             // if the distance to the child is longer than the distance to the current node,
             //     set this node as the new parent node
@@ -48,11 +49,19 @@ int* planner_path_parents(CSR_t *graph, int start_idx){
             }
         }
     }
-    stack_free(&stack);
+    stack_free(sp);
+    if(sp != NULL){
+        free(sp);
+        sp = NULL;
+    }
     // Free the distance array
     if(distance != NULL){
         free(distance);
         distance = NULL;
+    }
+    if(visited != NULL){
+        free(visited);
+        visited = NULL;
     }
 
     return parent;
@@ -130,6 +139,7 @@ int planner_conversion(grid_t *grid, CSR_t *graph){
         // Increment to next node
         n++;
     }
+    // graph->N[f+1] = graph->N[f];
     return f;
 }
 

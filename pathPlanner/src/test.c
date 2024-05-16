@@ -1,3 +1,13 @@
+/**
+ * @file test.c
+ * @author Jacob Chisholm (https://Jchisholm204.github.io)
+ * @brief Disregard this file.. For testing purposes only
+ * @version 0.1
+ * @date 2024-05-14
+ * 
+ * @copyright Copyright (c) 2024
+ * 
+ */
 #include "main.h"
 #include <stdio.h>
 #include <stdlib.h>

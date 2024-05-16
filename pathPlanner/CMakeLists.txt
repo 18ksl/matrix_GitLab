@@ -67,6 +67,9 @@ target_link_libraries(${EXECUTABLE}
     # -lm
     # -lc
     ssh
+    protobuf
+    pthread
+    protobuf-c
     # -lgcc
     # -lnosys
     # -lrdimon

@@ -1,0 +1,35 @@
+/**
+ * @file narval.proto
+ * @author Jacob Chisholm (https://Jchisholm204.github.io)
+ * @brief 
+ * @version 0.1
+ * @date 2024-05-16
+ * 
+ * @copyright Copyright (c) 2024
+ * 
+ */
+
+syntax = "proto2";
+
+message grid_point {
+    required int32 x = 1;
+    required int32 y = 2;
+    required int32 z = 3;
+}
+
+message SearchRequest {
+
+    repeated int32 grid_data   = 1;
+    optional grid_point start  = 2;
+    optional grid_point target = 3;
+}
+
+message SearchResponse {
+    optional int32 path_length      = 1;
+    repeated int32 path_endeffector = 2;
+    repeated int32 path_elbow       = 3;
+    // Echo start/target for packet verification
+    optional grid_point start  = 4;
+    optional grid_point target = 5;
+}
+

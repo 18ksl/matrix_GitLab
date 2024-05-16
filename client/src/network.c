@@ -42,7 +42,7 @@ network_t *network_open(int port){
         exit(EXIT_FAILURE);
     }
 
-    if(listen(net->server_fd, 3) < 0){
+    if(listen(net->server_fd, 6) < 0){
         perror("listen");
         exit(EXIT_FAILURE);
     }
@@ -63,8 +63,24 @@ ssize_t network_read(network_socket_t soc, void *buffer, size_t len){
     return read(soc, buffer, len);
 }
 
+ssize_t network_read_grid(network_socket_t soc, const grid_t *grid){
+    ssize_t ret = 0;
+    for(int i = 0; i < grid->len; i+=grid->max.x){
+        ret = read(soc, &(grid->array[i]), grid->max.x);
+    }
+   return ret;
+}
+
 ssize_t network_write(network_socket_t soc, const void *buffer, size_t len){
     return send(soc, buffer, len, 0);
+}
+
+ssize_t network_write_grid(network_socket_t soc, const grid_t *grid){
+    ssize_t ret = 0;
+    for(int i = 0; i < grid->len; i+= grid->max.x){
+        ret = send(soc, &(grid->array[i]), grid->max.x, 0);
+    }
+   return ret;
 }
 
 void network_close(network_socket_t soc){

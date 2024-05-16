@@ -72,13 +72,21 @@ int main(int argc, char **argv){
         grid_new(((grid_point_t){size_x, size_y, size_z}));
 
     grid_place_cube(grid, (grid_point_t){6, 6, 8}, (grid_point_t){30, 48, 24});
+
+    CSR_t *graph = csr_new(nodes, edges);
+    int ce = planner_conversion(grid, graph);
+    printf("Grid Length: %ld\n", grid->len);
+    printf("Verticies: %d Connected Edges: %d/%d\n", graph->V, ce, graph->E);
+
     
-    int arrOut_size = (grid->len +31)/32;
+    // int arrOut_size = (grid->len +31)/32;
 
     printf("Sending Data..\n");
-    int *data = malloc(arrOut_size*sizeof(int));
-    packArray((int*)grid->array, data, grid->len);
-    send(soc, data, arrOut_size, 0);
+    // int *data = malloc(arrOut_size*sizeof(int));
+    // packArray((int*)grid->array, data, grid->len);
+    // send(soc, data, arrOut_size, 0);
+
+    network_write_grid(soc, grid);
 
     // Receive start and end points
     grid_point_t start = {2, 3, 5}, target = {1, 8, 7};

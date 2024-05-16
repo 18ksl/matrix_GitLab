@@ -15,6 +15,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <netinet/in.h>
+#include "grid.h"
 
 typedef struct {
     int server_fd, port;
@@ -29,7 +30,11 @@ extern network_socket_t network_accept(network_t *net);
 
 extern ssize_t network_read(network_socket_t soc, void *buffer, size_t len);
 
+extern ssize_t network_read_grid(network_socket_t soc, const grid_t *grid);
+
 extern ssize_t network_write(network_socket_t soc, const void *buffer, size_t len);
+
+extern ssize_t network_write_grid(network_socket_t soc, const grid_t *grid);
 
 extern void network_close(network_socket_t socket);
 
