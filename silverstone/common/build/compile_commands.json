@@ -1,0 +1,20 @@
+[
+{
+  "directory": "/home/jacob/documents/github/JChisholm/matrix/winpoint/common/build",
+  "command": "/usr/bin/mpicc -DPathPlannerCommon_EXPORTS -I/home/jacob/documents/github/JChisholm/matrix/winpoint/common/include -g -std=c99 -fPIC -o CMakeFiles/PathPlannerCommon.dir/src/comms.c.o -c /home/jacob/documents/github/JChisholm/matrix/winpoint/common/src/comms.c",
+  "file": "/home/jacob/documents/github/JChisholm/matrix/winpoint/common/src/comms.c",
+  "output": "CMakeFiles/PathPlannerCommon.dir/src/comms.c.o"
+},
+{
+  "directory": "/home/jacob/documents/github/JChisholm/matrix/winpoint/common/build",
+  "command": "/usr/bin/mpicc -DPathPlannerCommon_EXPORTS -I/home/jacob/documents/github/JChisholm/matrix/winpoint/common/include -g -std=c99 -fPIC -o CMakeFiles/PathPlannerCommon.dir/src/narval.pb-c.c.o -c /home/jacob/documents/github/JChisholm/matrix/winpoint/common/src/narval.pb-c.c",
+  "file": "/home/jacob/documents/github/JChisholm/matrix/winpoint/common/src/narval.pb-c.c",
+  "output": "CMakeFiles/PathPlannerCommon.dir/src/narval.pb-c.c.o"
+},
+{
+  "directory": "/home/jacob/documents/github/JChisholm/matrix/winpoint/common/build",
+  "command": "/usr/bin/mpicc -DPathPlannerCommon_EXPORTS -I/home/jacob/documents/github/JChisholm/matrix/winpoint/common/include -g -std=c99 -fPIC -o CMakeFiles/PathPlannerCommon.dir/src/path.c.o -c /home/jacob/documents/github/JChisholm/matrix/winpoint/common/src/path.c",
+  "file": "/home/jacob/documents/github/JChisholm/matrix/winpoint/common/src/path.c",
+  "output": "CMakeFiles/PathPlannerCommon.dir/src/path.c.o"
+}
+]

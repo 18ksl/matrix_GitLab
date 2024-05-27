@@ -1,0 +1,111 @@
+==34329== Memcheck, a memory error detector
+==34329== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==34329== Using Valgrind-3.15.0-608cb11914-20190413 and LibVEX; rerun with -h for copyright info
+==34329== Command: ./build/pathPlannerClient
+==34329== Parent PID: 34327
+==34329== 
+--34329-- 
+--34329-- Valgrind options:
+--34329--    --leak-check=full
+--34329--    --show-leak-kinds=all
+--34329--    --track-origins=yes
+--34329--    --verbose
+--34329--    --error-limit=no
+--34329--    --log-file=valgrindout.txt
+--34329-- Contents of /proc/version:
+--34329--   Linux version 5.15.146.1-microsoft-standard-WSL2 (root@65c757a075e2) (gcc (GCC) 11.2.0, GNU ld (GNU Binutils) 2.37) #1 SMP Thu Jan 11 04:09:03 UTC 2024
+--34329-- 
+--34329-- Arch and hwcaps: AMD64, LittleEndian, amd64-cx16-lzcnt-rdtscp-sse3-ssse3-avx-avx2-bmi-f16c-rdrand
+--34329-- Page sizes: currently 4096, max supported 4096
+--34329-- Valgrind library directory: /usr/lib/x86_64-linux-gnu/valgrind
+--34329-- Reading syms from /home/jacob/documents/github/JChisholm/matrix/winpoint/client/build/pathPlannerClient
+--34329-- Reading syms from /usr/lib/x86_64-linux-gnu/ld-2.31.so
+--34329--   Considering /usr/lib/debug/.build-id/c9/a47e328eb2f1f41bcbcf31f9c11b9e17aa2a83.debug ..
+--34329--   .. build-id is valid
+--34329-- Reading syms from /usr/lib/x86_64-linux-gnu/valgrind/memcheck-amd64-linux
+--34329--    object doesn't have a symbol table
+--34329--    object doesn't have a dynamic symbol table
+--34329-- Scheduler: using generic scheduler lock implementation.
+--34329-- Reading suppressions file: /usr/lib/x86_64-linux-gnu/valgrind/default.supp
+==34329== embedded gdbserver: reading from /tmp/vgdb-pipe-from-vgdb-to-34329-by-jacob-on-???
+==34329== embedded gdbserver: writing to   /tmp/vgdb-pipe-to-vgdb-from-34329-by-jacob-on-???
+==34329== embedded gdbserver: shared mem   /tmp/vgdb-pipe-shared-mem-vgdb-34329-by-jacob-on-???
+==34329== 
+==34329== TO CONTROL THIS PROCESS USING vgdb (which you probably
+==34329== don't want to do, unless you know exactly what you're doing,
+==34329== or are doing some strange experiment):
+==34329==   /usr/lib/x86_64-linux-gnu/valgrind/../../bin/vgdb --pid=34329 ...command...
+==34329== 
+==34329== TO DEBUG THIS PROCESS USING GDB: start GDB like this
+==34329==   /path/to/gdb ./build/pathPlannerClient
+==34329== and then give GDB the following command
+==34329==   target remote | /usr/lib/x86_64-linux-gnu/valgrind/../../bin/vgdb --pid=34329
+==34329== --pid is optional if only one valgrind process is running
+==34329== 
+--34329-- REDIR: 0x4022e20 (ld-linux-x86-64.so.2:strlen) redirected to 0x580c9ce2 (???)
+--34329-- REDIR: 0x4022bf0 (ld-linux-x86-64.so.2:index) redirected to 0x580c9cfc (???)
+--34329-- Reading syms from /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_core-amd64-linux.so
+--34329--    object doesn't have a symbol table
+--34329-- Reading syms from /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so
+--34329--    object doesn't have a symbol table
+==34329== WARNING: new redirection conflicts with existing -- ignoring it
+--34329--     old: 0x04022e20 (strlen              ) R-> (0000.0) 0x580c9ce2 ???
+--34329--     new: 0x04022e20 (strlen              ) R-> (2007.0) 0x04845060 strlen
+--34329-- REDIR: 0x401f600 (ld-linux-x86-64.so.2:strcmp) redirected to 0x4845fd0 (strcmp)
+--34329-- REDIR: 0x4023380 (ld-linux-x86-64.so.2:mempcpy) redirected to 0x4849a20 (mempcpy)
+--34329-- Reading syms from /usr/lib/x86_64-linux-gnu/libpthread-2.31.so
+--34329--   Considering /usr/lib/debug/.build-id/c6/d0d79d906d62bb768421fc6dada0d5e729f177.debug ..
+--34329--   .. build-id is valid
+--34329-- Reading syms from /home/jacob/documents/github/JChisholm/matrix/winpoint/common/build/libPathPlannerCommon.so.1.0.0
+--34329-- Reading syms from /usr/lib/x86_64-linux-gnu/libc-2.31.so
+--34329--   Considering /usr/lib/debug/.build-id/87/b331c034a6458c64ce09c03939e947212e18ce.debug ..
+--34329--   .. build-id is valid
+--34329-- Reading syms from /usr/local/lib/libprotobuf-c.so.1.0.0
+--34329-- REDIR: 0x4933480 (libc.so.6:memmove) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932780 (libc.so.6:strncpy) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49337b0 (libc.so.6:strcasecmp) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49320a0 (libc.so.6:strcat) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49327e0 (libc.so.6:rindex) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4934c50 (libc.so.6:rawmemchr) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x494fce0 (libc.so.6:wmemchr) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x494f820 (libc.so.6:wcscmp) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49335e0 (libc.so.6:mempcpy) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4933410 (libc.so.6:bcmp) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932710 (libc.so.6:strncmp) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932150 (libc.so.6:strcmp) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4933540 (libc.so.6:memset) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x494f7e0 (libc.so.6:wcschr) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932670 (libc.so.6:strnlen) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932230 (libc.so.6:strcspn) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4933800 (libc.so.6:strncasecmp) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49321d0 (libc.so.6:strcpy) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4933950 (libc.so.6:memcpy@@GLIBC_2.14) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4950f50 (libc.so.6:wcsnlen) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x494f860 (libc.so.6:wcscpy) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932820 (libc.so.6:strpbrk) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932100 (libc.so.6:index) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932630 (libc.so.6:strlen) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x493bbb0 (libc.so.6:memrchr) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4933850 (libc.so.6:strcasecmp_l) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49333d0 (libc.so.6:memchr) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x494f930 (libc.so.6:wcslen) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4932ae0 (libc.so.6:strspn) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4933750 (libc.so.6:stpncpy) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49336f0 (libc.so.6:stpcpy) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4934c90 (libc.so.6:strchrnul) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x49338a0 (libc.so.6:strncasecmp_l) redirected to 0x48371d0 (_vgnU_ifunc_wrapper)
+--34329-- REDIR: 0x4a1b730 (libc.so.6:__strrchr_avx2) redirected to 0x4844a10 (rindex)
+--34329-- REDIR: 0x4a1b900 (libc.so.6:__strlen_avx2) redirected to 0x4844f40 (strlen)
+--34329-- REDIR: 0x492d0e0 (libc.so.6:malloc) redirected to 0x4841780 (malloc)
+--34329-- REDIR: 0x4a1db30 (libc.so.6:__stpcpy_avx2) redirected to 0x4848300 (stpcpy)
+--34329-- REDIR: 0x4a1e8f0 (libc.so.6:__mempcpy_avx_unaligned_erms) redirected to 0x4849660 (mempcpy)
+--34329-- REDIR: 0x492d6d0 (libc.so.6:free) redirected to 0x48429d0 (free)
+--34329-- REDIR: 0x4a1b540 (libc.so.6:__strchrnul_avx2) redirected to 0x4849540 (strchrnul)
+==34329== 
+==34329== HEAP SUMMARY:
+==34329==     in use at exit: 0 bytes in 0 blocks
+==34329==   total heap usage: 2 allocs, 2 frees, 1,496 bytes allocated
+==34329== 
+==34329== All heap blocks were freed -- no leaks are possible
+==34329== 
+==34329== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
