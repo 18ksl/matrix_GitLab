@@ -13,17 +13,14 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 #include <arpa/inet.h>
-// #include <mpi.h>
+#include <mpi.h>
 // Include twice for clangd error checking.. makes no difference to cmake
-#include <mpi/mpi.h>
+// #include <mpi/mpi.h>
 
-// Default Buffer Size
-#define BUFFER_SIZE 4096
 
 // Network port to use
 #define PORT 8080
 
-#define FREE(arr) if(arr != NULL) { free(arr); arr=NULL; }
 
 extern int main(int argc, char **argv);
 

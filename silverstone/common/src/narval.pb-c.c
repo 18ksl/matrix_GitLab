@@ -7,6 +7,51 @@
 #endif
 
 #include "narval.pb-c.h"
+void   buffer_update__init
+                     (BufferUpdate         *message)
+{
+  static const BufferUpdate init_value = BUFFER_UPDATE__INIT;
+  *message = init_value;
+}
+size_t buffer_update__get_packed_size
+                     (const BufferUpdate *message)
+{
+  assert(message->base.descriptor == &buffer_update__descriptor);
+  return protobuf_c_message_get_packed_size ((const ProtobufCMessage*)(message));
+}
+size_t buffer_update__pack
+                     (const BufferUpdate *message,
+                      uint8_t       *out)
+{
+  assert(message->base.descriptor == &buffer_update__descriptor);
+  return protobuf_c_message_pack ((const ProtobufCMessage*)message, out);
+}
+size_t buffer_update__pack_to_buffer
+                     (const BufferUpdate *message,
+                      ProtobufCBuffer *buffer)
+{
+  assert(message->base.descriptor == &buffer_update__descriptor);
+  return protobuf_c_message_pack_to_buffer ((const ProtobufCMessage*)message, buffer);
+}
+BufferUpdate *
+       buffer_update__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data)
+{
+  return (BufferUpdate *)
+     protobuf_c_message_unpack (&buffer_update__descriptor,
+                                allocator, len, data);
+}
+void   buffer_update__free_unpacked
+                     (BufferUpdate *message,
+                      ProtobufCAllocator *allocator)
+{
+  if(!message)
+    return;
+  assert(message->base.descriptor == &buffer_update__descriptor);
+  protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
+}
 void   search_request__init
                      (SearchRequest         *message)
 {
@@ -97,27 +142,200 @@ void   search_response__free_unpacked
   assert(message->base.descriptor == &search_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-static const ProtobufCFieldDescriptor search_request__field_descriptors[8] =
+static const ProtobufCFieldDescriptor buffer_update__field_descriptors[4] =
 {
   {
-    "start_point",
+    "grid_length",
     1,
     PROTOBUF_C_LABEL_REQUIRED,
     PROTOBUF_C_TYPE_UINT32,
     0,   /* quantifier_offset */
-    offsetof(SearchRequest, start_point),
+    offsetof(BufferUpdate, grid_length),
     NULL,
     NULL,
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "end_point",
+    "grid_max_x",
     2,
     PROTOBUF_C_LABEL_REQUIRED,
     PROTOBUF_C_TYPE_UINT32,
     0,   /* quantifier_offset */
-    offsetof(SearchRequest, end_point),
+    offsetof(BufferUpdate, grid_max_x),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "grid_max_y",
+    3,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(BufferUpdate, grid_max_y),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "grid_max_z",
+    4,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(BufferUpdate, grid_max_z),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned buffer_update__field_indices_by_name[] = {
+  0,   /* field[0] = grid_length */
+  1,   /* field[1] = grid_max_x */
+  2,   /* field[2] = grid_max_y */
+  3,   /* field[3] = grid_max_z */
+};
+static const ProtobufCIntRange buffer_update__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 4 }
+};
+const ProtobufCMessageDescriptor buffer_update__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "buffer_update",
+  "BufferUpdate",
+  "BufferUpdate",
+  "",
+  sizeof(BufferUpdate),
+  4,
+  buffer_update__field_descriptors,
+  buffer_update__field_indices_by_name,
+  1,  buffer_update__number_ranges,
+  (ProtobufCMessageInit) buffer_update__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor search_request__field_descriptors[12] =
+{
+  {
+    "start_x",
+    1,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, start_x),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "start_y",
+    2,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, start_y),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "start_z",
+    3,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, start_z),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "target_x",
+    4,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, target_x),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "target_y",
+    5,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, target_y),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "target_z",
+    6,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, target_z),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "yaw",
+    7,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, yaw),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "pitch",
+    8,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, pitch),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "roll",
+    9,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_UINT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, roll),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "elbow_position",
+    10,
+    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_TYPE_INT32,
+    0,   /* quantifier_offset */
+    offsetof(SearchRequest, elbow_position),
     NULL,
     NULL,
     0,             /* flags */
@@ -125,7 +343,7 @@ static const ProtobufCFieldDescriptor search_request__field_descriptors[8] =
   },
   {
     "grid_data",
-    3,
+    11,
     PROTOBUF_C_LABEL_REPEATED,
     PROTOBUF_C_TYPE_UINT32,
     offsetof(SearchRequest, n_grid_data),
@@ -136,56 +354,8 @@ static const ProtobufCFieldDescriptor search_request__field_descriptors[8] =
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "grid_length",
-    4,
-    PROTOBUF_C_LABEL_REQUIRED,
-    PROTOBUF_C_TYPE_UINT32,
-    0,   /* quantifier_offset */
-    offsetof(SearchRequest, grid_length),
-    NULL,
-    NULL,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-  {
-    "grid_max_x",
-    5,
-    PROTOBUF_C_LABEL_OPTIONAL,
-    PROTOBUF_C_TYPE_UINT32,
-    offsetof(SearchRequest, has_grid_max_x),
-    offsetof(SearchRequest, grid_max_x),
-    NULL,
-    NULL,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-  {
-    "grid_max_y",
-    6,
-    PROTOBUF_C_LABEL_OPTIONAL,
-    PROTOBUF_C_TYPE_UINT32,
-    offsetof(SearchRequest, has_grid_max_y),
-    offsetof(SearchRequest, grid_max_y),
-    NULL,
-    NULL,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-  {
-    "grid_max_z",
-    7,
-    PROTOBUF_C_LABEL_OPTIONAL,
-    PROTOBUF_C_TYPE_UINT32,
-    offsetof(SearchRequest, has_grid_max_z),
-    offsetof(SearchRequest, grid_max_z),
-    NULL,
-    NULL,
-    0,             /* flags */
-    0,NULL,NULL    /* reserved1,reserved2, etc */
-  },
-  {
     "timestamp",
-    8,
+    12,
     PROTOBUF_C_LABEL_OPTIONAL,
     PROTOBUF_C_TYPE_UINT64,
     offsetof(SearchRequest, has_timestamp),
@@ -197,80 +367,156 @@ static const ProtobufCFieldDescriptor search_request__field_descriptors[8] =
   },
 };
 static const unsigned search_request__field_indices_by_name[] = {
-  1,   /* field[1] = end_point */
-  2,   /* field[2] = grid_data */
-  3,   /* field[3] = grid_length */
-  4,   /* field[4] = grid_max_x */
-  5,   /* field[5] = grid_max_y */
-  6,   /* field[6] = grid_max_z */
-  0,   /* field[0] = start_point */
-  7,   /* field[7] = timestamp */
+  9,   /* field[9] = elbow_position */
+  10,   /* field[10] = grid_data */
+  7,   /* field[7] = pitch */
+  8,   /* field[8] = roll */
+  0,   /* field[0] = start_x */
+  1,   /* field[1] = start_y */
+  2,   /* field[2] = start_z */
+  3,   /* field[3] = target_x */
+  4,   /* field[4] = target_y */
+  5,   /* field[5] = target_z */
+  11,   /* field[11] = timestamp */
+  6,   /* field[6] = yaw */
 };
 static const ProtobufCIntRange search_request__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 8 }
+  { 0, 12 }
 };
 const ProtobufCMessageDescriptor search_request__descriptor =
 {
   PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
-  "SearchRequest",
+  "search_request",
   "SearchRequest",
   "SearchRequest",
   "",
   sizeof(SearchRequest),
-  8,
+  12,
   search_request__field_descriptors,
   search_request__field_indices_by_name,
   1,  search_request__number_ranges,
   (ProtobufCMessageInit) search_request__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor search_response__field_descriptors[6] =
+static const ProtobufCFieldDescriptor search_response__field_descriptors[12] =
 {
   {
-    "path_endeffector",
+    "start_x",
     1,
-    PROTOBUF_C_LABEL_REPEATED,
-    PROTOBUF_C_TYPE_INT32,
-    offsetof(SearchResponse, n_path_endeffector),
-    offsetof(SearchResponse, path_endeffector),
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_start_x),
+    offsetof(SearchResponse, start_x),
     NULL,
     NULL,
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "path_elbow",
+    "start_y",
     2,
-    PROTOBUF_C_LABEL_REPEATED,
-    PROTOBUF_C_TYPE_INT32,
-    offsetof(SearchResponse, n_path_elbow),
-    offsetof(SearchResponse, path_elbow),
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_start_y),
+    offsetof(SearchResponse, start_y),
     NULL,
     NULL,
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "start_point",
+    "start_z",
     3,
-    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_LABEL_OPTIONAL,
     PROTOBUF_C_TYPE_UINT32,
-    0,   /* quantifier_offset */
-    offsetof(SearchResponse, start_point),
+    offsetof(SearchResponse, has_start_z),
+    offsetof(SearchResponse, start_z),
     NULL,
     NULL,
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
   {
-    "end_point",
+    "target_x",
     4,
-    PROTOBUF_C_LABEL_REQUIRED,
+    PROTOBUF_C_LABEL_OPTIONAL,
     PROTOBUF_C_TYPE_UINT32,
-    0,   /* quantifier_offset */
-    offsetof(SearchResponse, end_point),
+    offsetof(SearchResponse, has_target_x),
+    offsetof(SearchResponse, target_x),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "target_y",
+    5,
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_target_y),
+    offsetof(SearchResponse, target_y),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "target_z",
+    6,
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_target_z),
+    offsetof(SearchResponse, target_z),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "yaw",
+    7,
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_yaw),
+    offsetof(SearchResponse, yaw),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "pitch",
+    8,
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_pitch),
+    offsetof(SearchResponse, pitch),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "roll",
+    9,
+    PROTOBUF_C_LABEL_OPTIONAL,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, has_roll),
+    offsetof(SearchResponse, roll),
+    NULL,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "path_data",
+    10,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_UINT32,
+    offsetof(SearchResponse, n_path_data),
+    offsetof(SearchResponse, path_data),
     NULL,
     NULL,
     0,             /* flags */
@@ -278,7 +524,7 @@ static const ProtobufCFieldDescriptor search_response__field_descriptors[6] =
   },
   {
     "compute_ms",
-    5,
+    11,
     PROTOBUF_C_LABEL_OPTIONAL,
     PROTOBUF_C_TYPE_UINT32,
     offsetof(SearchResponse, has_compute_ms),
@@ -290,7 +536,7 @@ static const ProtobufCFieldDescriptor search_response__field_descriptors[6] =
   },
   {
     "timestamp",
-    6,
+    12,
     PROTOBUF_C_LABEL_OPTIONAL,
     PROTOBUF_C_TYPE_UINT64,
     offsetof(SearchResponse, has_timestamp),
@@ -302,27 +548,33 @@ static const ProtobufCFieldDescriptor search_response__field_descriptors[6] =
   },
 };
 static const unsigned search_response__field_indices_by_name[] = {
-  4,   /* field[4] = compute_ms */
-  3,   /* field[3] = end_point */
-  1,   /* field[1] = path_elbow */
-  0,   /* field[0] = path_endeffector */
-  2,   /* field[2] = start_point */
-  5,   /* field[5] = timestamp */
+  10,   /* field[10] = compute_ms */
+  9,   /* field[9] = path_data */
+  7,   /* field[7] = pitch */
+  8,   /* field[8] = roll */
+  0,   /* field[0] = start_x */
+  1,   /* field[1] = start_y */
+  2,   /* field[2] = start_z */
+  3,   /* field[3] = target_x */
+  4,   /* field[4] = target_y */
+  5,   /* field[5] = target_z */
+  11,   /* field[11] = timestamp */
+  6,   /* field[6] = yaw */
 };
 static const ProtobufCIntRange search_response__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 6 }
+  { 0, 12 }
 };
 const ProtobufCMessageDescriptor search_response__descriptor =
 {
   PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
-  "SearchResponse",
+  "search_response",
   "SearchResponse",
   "SearchResponse",
   "",
   sizeof(SearchResponse),
-  6,
+  12,
   search_response__field_descriptors,
   search_response__field_indices_by_name,
   1,  search_response__number_ranges,

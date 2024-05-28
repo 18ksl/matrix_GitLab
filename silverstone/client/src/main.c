@@ -11,11 +11,10 @@
 #include <stdio.h>
 #include "grid.h"
 #include "csr.h"
-#include "path.h"
 #include "main.h"
 #include "comms.h"
 #include <time.h>
-#include "benchmark.h"
+#include "util/benchmark.h"
 #include <stdlib.h>
 #include <string.h>
 #include <sys/time.h>
@@ -78,15 +77,31 @@ int main(int argc, char **argv){
     grid->array[55] = 0;
     grid->array[97] = 0;
     grid->array[1234] = 0;
+    grid_place_cube(grid, (grid_point_t){3, 5, 7}, (grid_point_t){23, 77, 44});
+
+    // Send init message
+    BufferUpdate * pInitMsg = malloc(sizeof(BufferUpdate));
+    buffer_update__init(pInitMsg);
+    pInitMsg->grid_max_x = SIZE_X;
+    pInitMsg->grid_max_y = SIZE_Y;
+    pInitMsg->grid_max_z = SIZE_Z;
+    pInitMsg->grid_length = grid->len;
+
+    size_t n_init_packed = buffer_update__get_packed_size(pInitMsg);
+    uint8_t *init_buff = malloc(n_init_packed);
+    buffer_update__pack(pInitMsg, init_buff);
+    send(soc, &n_init_packed, sizeof(n_init_packed), 0);
+    send(soc, init_buff, n_init_packed, 0);
+
 
     long long time_init = cur_time();
 
-    int num_transmits = 100;
+    int num_transmits = 10000;
 
     for(int _ = 0; _ < num_transmits; _++){
         long long time_request_init = cur_time();
 
-        grid_point_t start = {0, 0, 0}, end = {0, 0, 0};
+        grid_point_t start = {3, 5, 7}, end = {12, 18, 27};
         printf("Generating Search request:\n");
         printf("Start: (%d %d %d)\n", start.x, start.y, start.z);
         printf("Target: (%d %d %d)\n", end.x, end.y, end.z);
@@ -95,21 +110,21 @@ int main(int argc, char **argv){
         SearchRequest * request = malloc(sizeof(SearchRequest));
         search_request__init(request);
         request->has_timestamp = 1;
-        request->start_point = 55;
-        request->end_point = 99;
+        // request->start_point = grid_idx(start, grid->max);
+        // request->end_point = grid_idx(end, grid->max);
 
         request->timestamp = UTCTimeMS();//(long int)(cur_time() & 0xFFFFFFFF);
         // request->update_chunks[1] = chunk2;
-        request->grid_length = grid->len;
+        // request->grid_length = grid->len;
         request->n_grid_data = comms_packGrid(grid, &request->grid_data);
         printf("Packed Grid Length %ld\n", request->n_grid_data);
 
-        request->grid_max_x = SIZE_X;//(uint32_t)grid->max.x;
-        request->grid_max_y = SIZE_Y;//(uint32_t)grid->max.y;
-        request->grid_max_z = SIZE_Z;//(uint32_t)grid->max.z;
-        request->has_grid_max_x = 1;
-        request->has_grid_max_y = 1;
-        request->has_grid_max_z = 1;
+        // request->grid_max_x = SIZE_X;//(uint32_t)grid->max.x;
+        // request->grid_max_y = SIZE_Y;//(uint32_t)grid->max.y;
+        // request->grid_max_z = SIZE_Z;//(uint32_t)grid->max.z;
+        // request->has_grid_max_x = 1;
+        // request->has_grid_max_y = 1;
+        // request->has_grid_max_z = 1;
 
         size_t tx_buffer_len = search_request__get_packed_size(request);
         printf("Packed Size: %ld\n", tx_buffer_len);

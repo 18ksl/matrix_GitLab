@@ -69,6 +69,10 @@ set(SHARED_BINARY_DIR ${PROJECT_DIR}/../common/build)
 
 add_subdirectory(${SHARED_SOURCE_DIR} ${SHARED_BINARY_DIR})
 
+link_directories(
+    /hoem/jc204/.local
+)
+
 target_link_libraries(${EXECUTABLE}
     # -lm
     # -lc

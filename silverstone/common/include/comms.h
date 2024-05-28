@@ -13,16 +13,14 @@
 #define _COMMS_H_
 
 #include "grid.h"
-#include "path.h"
 #include <inttypes.h>
+#include "graph.h"
 
-extern size_t comms_packRequest(grid_t * pGrid,uint32_t start, uint32_t end, uint8_t **outBuffer);
+extern size_t comms_packRequest(grid_t * pGrid, graph_point_t start, graph_point_t target, uint8_t **outBuffer);
 
 extern size_t comms_packGrid(grid_t *pGrid, uint32_t **outBuffer);
 
-extern grid_t *comms_unpackGrid(uint32_t *inBuffer, size_t buf_len, uint32_t grid_len);
-
-extern uint8_t *comms_packResponse(path_t *pPath);
+extern int comms_unpackGrid(grid_t *pGrid, uint32_t *inBuffer);
 
 extern path_t *comms_unpackResponse(uint8_t *inBuffer);
 

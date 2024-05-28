@@ -10,24 +10,27 @@
  */
 
 #include "comms.h"
-#include "benchmark.h"
 #include "narval.pb-c.h"
 
-extern size_t comms_packRequest(grid_t * pGrid,uint32_t start, uint32_t end, uint8_t **outBuffer){
+size_t comms_packRequest(grid_t * pGrid, graph_point_t start, graph_point_t target, uint8_t **outBuffer){
     SearchRequest *req = malloc(sizeof(SearchRequest));
     search_request__init(req);
-    req->start_point = start;
-    req->end_point = end;
-    req->timestamp = UTCTimeMS();
     req->n_grid_data = comms_packGrid(pGrid, &req->grid_data);
-    req->grid_length = pGrid->len;
 
-    req->grid_max_x = (uint32_t)pGrid->max.x;
-    req->grid_max_y = (uint32_t)pGrid->max.y;
-    req->grid_max_z = (uint32_t)pGrid->max.z;
-    req->has_grid_max_x = 1;
-    req->has_grid_max_y = 1;
-    req->has_grid_max_z = 1;
+    req->start_x = start.grid_location.x;
+    req->start_y = start.grid_location.y;
+    req->start_z = start.grid_location.z;
+
+    req->target_x = target.grid_location.x;
+    req->target_y = target.grid_location.y;
+    req->target_z = target.grid_location.z;
+
+    // IDK robots orientation scheme
+    req->roll = target.grid_orientation.x;
+    req->pitch = target.grid_orientation.y;
+    req->yaw = target.grid_orientation.z;
+
+    req->elbow_position = start.elbow_location;
 
     size_t size = search_request__get_packed_size(req);
     (*outBuffer) = malloc(size);
@@ -48,14 +51,11 @@ size_t comms_packGrid(grid_t *pGrid, uint32_t **outBuffer){
 }
 
 
-grid_t *comms_unpackGrid(uint32_t *inBuffer, size_t buf_len, uint32_t grid_len){
-    grid_t *pGrid = malloc(sizeof(grid_t));
-    pGrid->len = grid_len;
-    pGrid->array = malloc(pGrid->len*sizeof(uint32_t));
+int comms_unpackGrid(grid_t *pGrid, uint32_t *inBuffer){
     for(size_t i = 0; i < pGrid->len; i++){
         pGrid->array[i] = ((inBuffer[i/32] & (1U << (i % 32))) > 0);
     }
-    return pGrid;
+    return pGrid->len;
 }
 
 uint8_t *comms_packResponse(path_t *pPath){

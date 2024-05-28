@@ -25,6 +25,15 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     PUBLIC_HEADER "${PROJECT_NAME}"
 )
 
+include_directories(
+    /home/jc204/.local/include/
+)
+
+link_directories(
+    /home/jc204/.local/lib/
+    # /home/jc204/.local/include
+)
+
 find_package(Protobuf REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE protobuf::libprotobuf)
 target_link_libraries(${PROJECT_NAME} PRIVATE protobuf-c)

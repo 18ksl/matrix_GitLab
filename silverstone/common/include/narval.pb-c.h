@@ -15,6 +15,7 @@ PROTOBUF_C__BEGIN_DECLS
 #endif
 
 
+typedef struct BufferUpdate BufferUpdate;
 typedef struct SearchRequest SearchRequest;
 typedef struct SearchResponse SearchResponse;
 
@@ -24,40 +25,71 @@ typedef struct SearchResponse SearchResponse;
 
 /* --- messages --- */
 
+struct  BufferUpdate
+{
+  ProtobufCMessage base;
+  uint32_t grid_length;
+  uint32_t grid_max_x;
+  uint32_t grid_max_y;
+  uint32_t grid_max_z;
+};
+#define BUFFER_UPDATE__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&buffer_update__descriptor) \
+    , 0, 0, 0, 0 }
+
+
 struct  SearchRequest
 {
   ProtobufCMessage base;
-  uint32_t start_point;
-  uint32_t end_point;
+  /*
+   * Start/Target locations + endeffector orientation
+   */
+  uint32_t start_x;
+  uint32_t start_y;
+  uint32_t start_z;
+  uint32_t target_x;
+  uint32_t target_y;
+  uint32_t target_z;
+  uint32_t yaw;
+  uint32_t pitch;
+  uint32_t roll;
+  int32_t elbow_position;
   size_t n_grid_data;
   uint32_t *grid_data;
-  uint32_t grid_length;
-  protobuf_c_boolean has_grid_max_x;
-  uint32_t grid_max_x;
-  protobuf_c_boolean has_grid_max_y;
-  uint32_t grid_max_y;
-  protobuf_c_boolean has_grid_max_z;
-  uint32_t grid_max_z;
   protobuf_c_boolean has_timestamp;
   uint64_t timestamp;
 };
 #define SEARCH_REQUEST__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&search_request__descriptor) \
-    , 0, 0, 0,NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,NULL, 0, 0 }
 
 
 struct  SearchResponse
 {
   ProtobufCMessage base;
-  size_t n_path_endeffector;
-  int32_t *path_endeffector;
-  size_t n_path_elbow;
-  int32_t *path_elbow;
   /*
-   * Echo start/target for packet verification
+   * Echo point data
    */
-  uint32_t start_point;
-  uint32_t end_point;
+  protobuf_c_boolean has_start_x;
+  uint32_t start_x;
+  protobuf_c_boolean has_start_y;
+  uint32_t start_y;
+  protobuf_c_boolean has_start_z;
+  uint32_t start_z;
+  protobuf_c_boolean has_target_x;
+  uint32_t target_x;
+  protobuf_c_boolean has_target_y;
+  uint32_t target_y;
+  protobuf_c_boolean has_target_z;
+  uint32_t target_z;
+  protobuf_c_boolean has_yaw;
+  uint32_t yaw;
+  protobuf_c_boolean has_pitch;
+  uint32_t pitch;
+  protobuf_c_boolean has_roll;
+  uint32_t roll;
+  size_t n_path_data;
+  uint32_t *path_data;
   protobuf_c_boolean has_compute_ms;
   uint32_t compute_ms;
   protobuf_c_boolean has_timestamp;
@@ -65,9 +97,28 @@ struct  SearchResponse
 };
 #define SEARCH_RESPONSE__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&search_response__descriptor) \
-    , 0,NULL, 0,NULL, 0, 0, 0, 0, 0, 0 }
+    , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,NULL, 0, 0, 0, 0 }
 
 
+/* BufferUpdate methods */
+void   buffer_update__init
+                     (BufferUpdate         *message);
+size_t buffer_update__get_packed_size
+                     (const BufferUpdate   *message);
+size_t buffer_update__pack
+                     (const BufferUpdate   *message,
+                      uint8_t             *out);
+size_t buffer_update__pack_to_buffer
+                     (const BufferUpdate   *message,
+                      ProtobufCBuffer     *buffer);
+BufferUpdate *
+       buffer_update__unpack
+                     (ProtobufCAllocator  *allocator,
+                      size_t               len,
+                      const uint8_t       *data);
+void   buffer_update__free_unpacked
+                     (BufferUpdate *message,
+                      ProtobufCAllocator *allocator);
 /* SearchRequest methods */
 void   search_request__init
                      (SearchRequest         *message);
@@ -108,6 +159,9 @@ void   search_response__free_unpacked
                       ProtobufCAllocator *allocator);
 /* --- per-message closures --- */
 
+typedef void (*BufferUpdate_Closure)
+                 (const BufferUpdate *message,
+                  void *closure_data);
 typedef void (*SearchRequest_Closure)
                  (const SearchRequest *message,
                   void *closure_data);
@@ -120,6 +174,7 @@ typedef void (*SearchResponse_Closure)
 
 /* --- descriptors --- */
 
+extern const ProtobufCMessageDescriptor buffer_update__descriptor;
 extern const ProtobufCMessageDescriptor search_request__descriptor;
 extern const ProtobufCMessageDescriptor search_response__descriptor;
 

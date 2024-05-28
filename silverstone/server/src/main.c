@@ -14,24 +14,21 @@
 #define _BENCHMARK
 
 #include "main.h"
-#include "network.h"
-#include "benchmark.h"
-#include "planner.h"
 #include "grid.h"
-#include "comms.h"
-#include "narval.pb-c.h"
-
-#define GRID_POINT_EXPAND(gp)  gp->x, gp->y, gp->z
-
+#include "graph.h"
+#include "util/benchmark.h"
+#include "graph_solver.h"
+#include "graph_generator.h"
+#include "segment.h"
+#include "server.h"
 
 // GLOBALS
 grid_t *pGrid = NULL;
-CSR_t *pGraph = NULL;
-network_t *pNetwork = NULL;
-network_socket_t prSocket = 0;
-int prProcID, prNumProcs;
-int search_start_index = 0;
-int search_target_index = 0;
+graph_t *pGraph = NULL;
+graph_point_t start_point, target_point;
+server_instance_t *pServer = NULL;
+
+int proc_id, n_procs;
 
 int main(int argc, char **argv){
     /************** Begin MPI Initialize *****************/
@@ -43,86 +40,56 @@ int main(int argc, char **argv){
         abort();
     }
 
-    MPI_Comm_rank(MPI_COMM_WORLD, &prProcID);
-    MPI_Comm_size(MPI_COMM_WORLD, &prNumProcs);
+    MPI_Comm_rank(MPI_COMM_WORLD, &proc_id);
+    MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
     
     // Verify all threads are online
-    printf("MPI Init %d / %d\n", prProcID, prNumProcs);
+    printf("MPI Init %d / %d\n", proc_id, n_procs);
     MPI_Barrier(MPI_COMM_WORLD);
 
-    // Create required datatypes
-    // vCreateMPIDatatypes();
     /************** End MPI Initialize *****************/
            
     // Use process 0 to initialize the network
-    if(prProcID == 0){
+    if(proc_id == 0){
         // Open a network connection
         printf("Waiting to open the network connection\n");
-        pNetwork = network_open(PORT);
+        pServer = server_init(PORT);
         // Wait for port connection
         printf("Waiting for a client connection\n");
-        prSocket = network_accept(pNetwork);
-        printf("Network connection accepted with fd %d\n", prSocket);
+        int connect = server_connect(pServer, &pGrid);
+        printf("Network connection accepted with code %d\n", connect);
+        if(connect < 0){
+            perror("cli connect failed");
+            exit(EXIT_FAILURE);
+        }
+        else{
+            printf("New Client:\nGrid Len: %ld (%d %d %d)\n", pGrid->len, pGrid->max.x, pGrid->max.y, pGrid->max.z);
+        }
     }
+    
+    uint64_t time_start = UTCTimeMS();
 
-
-    // Make all nodes wait until network connection is established
+    // Make all threads wait until network connection is established
     MPI_Barrier(MPI_COMM_WORLD);
 
     // GLOBAL socket information crucial to all nodes
     int socket_error = 0;
     socklen_t socket_error_size = sizeof(socket_error);
     // Testing - Successful iterations of the program
-    int num_completed_loops = 0;
-
+    int n_completed_loops = 0;
     // Loop receiving data until the socket is closed
     while(socket_error == 0){
 
     /************** BEGIN Receive data from network *****************/
-        if(prProcID == 0){
-            printf("Starting loop %d\n", num_completed_loops);
+        if(proc_id == 0){
+            printf("Starting loop %d\n", n_completed_loops);
             printf("Waiting for RX Data\n");
-
-            // Get size of incoming data
-            size_t rx_buffer_size;
-            ssize_t rx_bytes = recv(prSocket, &rx_buffer_size, sizeof(size_t), MSG_WAITALL);
-            // If there is data, read it,
-            // else, assume that the network connection was closed or errored out
-            if(rx_bytes > 0 && rx_buffer_size > 0){
-                SearchRequest *pRequest;
-                uint8_t *rx_buffer = malloc(rx_buffer_size);
-                ssize_t rx_bytes_read = recv(prSocket, rx_buffer, rx_buffer_size, MSG_WAITALL);
-                printf("Received %ld bytes from the network\n", rx_bytes_read);
-                pRequest = search_request__unpack(NULL, rx_bytes_read, rx_buffer);
-                // Debugging information for protobuffer
-                printf("Request addr: %ld\n", (long)pRequest);
-
-                if(pRequest == NULL){
-                    perror("Invalid message sent to server");
-                    exit(EXIT_FAILURE);
-                }
-
-                pGrid = comms_unpackGrid(pRequest->grid_data, pRequest->n_grid_data, pRequest->grid_length);
-                search_start_index = pRequest->start_point;
-                search_target_index = pRequest->end_point;
-                // Add new grid dimensions if the request has them
-                if(pRequest->has_grid_max_x)
-                    pGrid->max.x = pRequest->grid_max_x;
-                if(pRequest->has_grid_max_y)
-                    pGrid->max.y = pRequest->grid_max_y;
-                if(pRequest->has_grid_max_z)
-                    pGrid->max.z = pRequest->grid_max_z;
-
-
-                printf("Grid max = (%d %d %d)\n", GRID_POINT_EXPAND((&pGrid->max)));
-                // Free the RX buffer as it is no longer needed
-                FREE(rx_buffer);
-                // Free the request as it is no longer needed
-                search_request__free_unpacked(pRequest, NULL);
-            }
-            else{ // if there is no data, set the error to 1
-                socket_error = 1;
-            }
+            socket_error = server_receive(pServer, pGrid, &start_point, &target_point);
+            // int valids = 0;
+            // for(int i = 0; i < pGrid->len; i++)
+            //     if(pGrid->array[i] == 1) valids++;
+            //
+            // printf("Received grid with %d valid nodes\n", valids);
         }
     
         /************** END Receive data from network *****************/
@@ -130,110 +97,118 @@ int main(int argc, char **argv){
         // Broadcast sync the error from 0 to other processes
         MPI_Bcast(&socket_error, 1, MPI_INT, 0, MPI_COMM_WORLD);
         // Break on error condition
-        if(socket_error != 0) break;
-
-        MPI_Barrier(MPI_COMM_WORLD);
-
-        /************** BEGIN Grid Distribution *****************/
-        grid_t *pLocalGrid = NULL;
-        int segment_len = 0;
-        int tag_Gridtx = 7;
-        grid_point_t localGridDimensions;
-        MPI_Request requests_Gridtx[prNumProcs];
-
-        int segment_position = 0;
-        int *segment_buffer = malloc(4*sizeof(int));
-
-        if(prProcID == 0){
-            segment_len = (pGrid->max.z/prNumProcs)*pGrid->max.x*pGrid->max.y;
-            int remainder_len = pGrid->len - prNumProcs*segment_len;
-            
-            localGridDimensions = pGrid->max;
-            localGridDimensions.z = pGrid->max.z/prNumProcs;
-
-            printf("grid split into z segments of %d\n", localGridDimensions.z);
-            printf("grid segments of length: %d\n", segment_len);
-            printf("Remaining length %d\n", remainder_len);
-
-            MPI_Pack(&segment_len, 1, MPI_INT, segment_buffer, 4*sizeof(int), &segment_position, MPI_COMM_WORLD);
-            MPI_Pack(&(localGridDimensions), 3, MPI_INT, segment_buffer, 4*sizeof(int), &segment_position, MPI_COMM_WORLD);
-        }
-        
-        MPI_Bcast(segment_buffer, 4*sizeof(int), MPI_PACKED, 0, MPI_COMM_WORLD);
-
-        segment_position = 0;
-        MPI_Unpack(segment_buffer, 4*sizeof(int), &segment_position, &segment_len, 1, MPI_INT, MPI_COMM_WORLD);
-        MPI_Unpack(segment_buffer, 5*sizeof(int), &segment_position, &(localGridDimensions), 3, MPI_INT, MPI_COMM_WORLD);
-
-
-        if(prProcID == 0){
-            for(int txProc = 1; txProc < prNumProcs; txProc++){
-                MPI_Isend(&(pGrid->array[segment_len*(txProc-1)]), segment_len, MPI_INT, txProc, tag_Gridtx+txProc, MPI_COMM_WORLD, &(requests_Gridtx[txProc]));
-            }
-
-            // Setup overflow workload for proc0
-            localGridDimensions.z = pGrid->max.z - localGridDimensions.z*prNumProcs;
-            pLocalGrid = grid_new(localGridDimensions);
-            memcpy(pLocalGrid->array, &(pGrid->array[prNumProcs*segment_len]), (pGrid->len - prNumProcs*segment_len)*sizeof(int));
-        }
-        else{
-            pLocalGrid = grid_new(localGridDimensions);
-            // pSegment = malloc(segment_len*sizeof(int));
-            MPI_Irecv(pLocalGrid->array, segment_len, MPI_INT, 0, tag_Gridtx+prProcID, MPI_COMM_WORLD, &(requests_Gridtx[prProcID]));
-            MPI_Status status;
-            MPI_Wait(&(requests_Gridtx[prProcID]), &status);
-        }
-        int valids = 0;
-        for(int i = 0; i < pLocalGrid->len; i++){
-            if(pLocalGrid->array[i] > 0)
-                valids++;
-        }
-        printf("proc %d recvd %d valid nodes\n", prProcID, valids);
-
-
-        /************** END Grid Distribution *****************/
-
-        MPI_Barrier(MPI_COMM_WORLD);
-
-        /************** BEGIN Graph creation *****************/
-
-        pGraph = csr_new(pLocalGrid->len, pLocalGrid->len*6);
-        
-        int verticies = planner_convertCSR(pLocalGrid, pGraph);
-
-        printf("proc %d found %d verticies in its graph\n", prProcID, verticies);
-        
-        MPI_Barrier(MPI_COMM_WORLD);
-
-
-        /************** END Graph creation *****************/
-
-
-        if(prProcID == 0){
-            send(prSocket, "OK", 3, 0);
-            printf("Sent OK\n");
+        if(socket_error != 0){
+            break;
+            printf("thread %d socket error %d\n", proc_id, socket_error);
         }
         // MPI_Barrier(MPI_COMM_WORLD);
-        getsockopt(prSocket, SOL_SOCKET, SO_ERROR, &socket_error, &socket_error_size);
+
+        /************** BEGIN Graph Creation *****************/
+
+        int z_segments = 0;
+        graph_t *pLocalGraph = NULL;
+        grid_t *pLocalGrid = NULL;
+
+        if(proc_id == 0) printf("Beginning Grid Segment\n");
+        // Segment the graph and get this thread local graph
+        pLocalGrid = segment(pGrid, proc_id, n_procs, &z_segments);
+
+        if(proc_id == 0) printf("Graph Segmented into Z Segments of length %d\n", z_segments);
+
+        MPI_Barrier(MPI_COMM_WORLD);
+
+        printf("thread %d starting graph generation\n", proc_id);
+
+        // Generate a local graph from the local grid
+        int verticies = graph_generate(pLocalGrid, &pLocalGraph, target_point.grid_orientation);
+
+        printf("Thread %d Graph Generation complete: %d Verticies found\n", proc_id, verticies);
+
+        MPI_Barrier(MPI_COMM_WORLD);
+
+        if(proc_id == 0) printf("Beginning Graph Combination\n");
+        // Recombine all procs local graphs into a central graph
+        pGraph = unsegment(pLocalGraph, proc_id, n_procs, z_segments);
+
+
+        // Debug
+        int valids = 0;
+        for(int i = 0; i < pLocalGrid->len; i++)
+            if(pLocalGrid->array[i] == 1) valids++;
+
+        printf("thread %d grid len:   %ld\n", proc_id, pLocalGrid->len);
+        printf("thread %d valid nodes: %d\n", proc_id, valids);
+
+        // Do NOT use grid_free on thread 0 as it references the master grid
+        if(proc_id != 0) grid_free(&pLocalGrid);
+        else             FREE(pLocalGrid);
+        
+        /************** END Graph creation *****************/
+
+        MPI_Barrier(MPI_COMM_WORLD);
+
+        /************** BEGIN Graph Search *****************/
+        
+        int *node_buffer = NULL;
+        int node_idx_buffer[2] = {0, 0};
+       
+        // Echo the node indexes from thread 0
+        if(proc_id == 0){
+            node_idx_buffer[0] = graph_locateNode(&start_point, pGraph);
+            node_idx_buffer[1] = graph_locateNode(&target_point, pGraph);
+        }
+
+        MPI_Bcast(node_idx_buffer, 2, MPI_INT, 0, MPI_COMM_WORLD);
+        
+        printf("thread %d start = %d end = %d\n", proc_id, node_idx_buffer[0], node_idx_buffer[1]);
+
+        int n_node_buffer = graph_solve(pLocalGraph, node_idx_buffer[0], node_idx_buffer[1], &node_buffer);
+
+        if(proc_id == 0) printf("Solution Length: %d\n", n_node_buffer);
+
+        // CSR is no longer needed
+        if(pGraph != NULL)
+            csr_free(&pGraph->pCSR);
+
+        /************** END Graph Search *****************/
+
+
+        // Use thread 0 to transmit the responce to the client
+        if(proc_id == 0){
+            server_transmit(pServer, NULL);
+            // Get the status of the socket
+            getsockopt(pServer->socket, SOL_SOCKET, SO_ERROR, &socket_error, &socket_error_size);
+        }
+
+        // Share the status of the socket with the other threads
         MPI_Bcast(&socket_error, 1, MPI_INT, 0, MPI_COMM_WORLD);
-        printf("proc %d checkin loop %d\n", prProcID, num_completed_loops);
-        num_completed_loops++;
+        // printf("proc %d checkin loop %d\n", proc_id, n_completed_loops);
+        // Increment debug counter
+        n_completed_loops++;
+
     } // END main loop
 
-    close(prSocket);
+    // Print out benchmark info
+    if(proc_id == 0){
+        uint64_t runtime = benchmark(time_start, UTCTimeMS());
+        printf("Program runtime: %lu ms\n", runtime);
+        printf("Iterations: %d\n", n_completed_loops);
+        printf("Average iteration time: %0.4lf\n", (double)((double)runtime)/((double)n_completed_loops));
+    }
+
+    // Free all remaining dynamic objects
+
+    if(pServer != NULL)
+        server_free(&pServer);
 
     if(pGrid != NULL){
         grid_free(&pGrid);
     }
     if(pGraph != NULL){
-       csr_free(&pGraph);
-    }
-    if(pNetwork != NULL){
-        network_free(&pNetwork);
+       csr_free(&pGraph->pCSR);
     }
 
-    MPI_Barrier(MPI_COMM_WORLD);
-    printf("Process %d / %d exiting\n", prProcID, prNumProcs);
+    printf("Process %d / %d exiting\n", proc_id, n_procs);
     MPI_Finalize();
     return 0;
 }
