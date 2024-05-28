@@ -6,7 +6,6 @@
 #include "hpc_comm/Grid3D.h"
 #include "messages_cpp/msg/objectros.hpp"
 #include "rclcpp/rclcpp.hpp"
-// #include "vicontransformpub_cpp/blasterpub.hpp"
 
 using namespace std;
 
@@ -16,21 +15,20 @@ public:
     HPC_Communicator()
         : Node("hpc_communicator")
     {
-        // tf_buffer_ =
-        //     std::make_unique<tf2_ros::Buffer>(this->get_clock());
-        // tf_listener_ =
-        //     std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
-
+        // Initialize timer at 1kHz
         timer_ = this->create_wall_timer(
             1000ms, std::bind(&HPC_Communicator::timer_callback, this));
+        // Create subscriber that retrieves blaster position and orientation from topic
         blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
             "ViconSystem", 10, std::bind(&HPC_Communicator::blaster_callback, this, std::placeholders::_1));
-        blasterPos << 0, 0, 0;
-        blasterDir << 0, 0, 1;
 
+        // // Debug static vectors for blaster
+        // blasterPos << 0, 0, 0;
+        // blasterDir << 0, 0, 1;
     }
 
 private:
+    // function for multipling quaternion by vector
     const Eigen::Vector3f qv(float x, float y, float z, float w, const Eigen::Vector3f &vin)
     {
         Eigen::Vector3f vout, q, a, b;
@@ -41,39 +39,51 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
+    // timer callback function
     void timer_callback()
-    {   std::vector<uint16_t> objlist(6885);
+    {
+        // initialize grid based on maximum size of grid occupancy
+        std::vector<uint16_t> objlist(6885); // stores object locations as 1D array
+        // records information on which index of objlist has been accessed to remove all empty locations at the end
         std::vector<bool> accessed(objlist.size(), false);
 
+        // maximum voxel dimensions
+        // each voxel is 5 cm
         size_t num_x_voxels = 34;
         size_t num_y_voxels = 34;
         size_t num_z_voxels = 30;
+
+        // minimum and maximum coords of the grid
         Eigen::Vector3f min_bound(-85, -85, -35);
         Eigen::Vector3f max_bound(85, 85, 115);
+        
+        // create grid according to library
         Grid3D grid(min_bound, max_bound, num_x_voxels, num_y_voxels, num_z_voxels);
+        // initialize blaster as an infinite ray
         Ray ray(blasterPos, blasterDir);
+        //identify voxels
         amanatidesWooAlgorithm(ray, grid, 0.0, 1.0, objlist, accessed);
+        // clear object list and accessed list
         objlist.clear();
         objlist.shrink_to_fit();
 
         accessed.clear();
         accessed.shrink_to_fit();
-        
     }
+    // stores blaster information
     void blaster_callback(const messages_cpp::msg::Objectros &msg)
     {
         // get robot EE and store it
         if (msg.name == "blaster")
         {
-            blasterPos << msg.x, msg.y, msg.z;
+            blasterPos << msg.x, msg.y, msg.z; //Position
             Eigen::Vector3f v(0, 1, 0); // forward unit vector of blaster
-            blasterDir = qv(msg.qx, msg.qy, msg.qz, msg.qw, v);
+            blasterDir = qv(msg.qx, msg.qy, msg.qz, msg.qw, v);//Orientation
         }
     }
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Vector3f blasterPos, blasterDir;
-    
 };
 
 int main(int argc, char *argv[])
@@ -83,4 +93,3 @@ int main(int argc, char *argv[])
     rclcpp::shutdown();
     return 0;
 }
-// every iteration, record the 3d voxel as a 1d equivalent and store in the 65 length vector
