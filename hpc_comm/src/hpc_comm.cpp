@@ -43,19 +43,24 @@ private:
     void timer_callback()
     {
         // initialize grid based on maximum size of grid occupancy
-        std::vector<uint16_t> objlist(6885); // stores object locations as 1D array
+        std::vector<uint32_t> objlist(100); // stores object locations as 1D array
+        // since this is 100^3 the longest ray that can travel through must be 100 voxels long.
+        // according to the formula to "flatten" (see to1D functions), the largest value will 
+        // be 1 010 010, therefore we need the number of bits = log_2(1010100) ~= 21 therefore use
+        // uint32
+        
         // records information on which index of objlist has been accessed to remove all empty locations at the end
         std::vector<bool> accessed(objlist.size(), false);
 
         // maximum voxel dimensions
         // each voxel is 5 cm
-        size_t num_x_voxels = 34;
-        size_t num_y_voxels = 34;
-        size_t num_z_voxels = 30;
+        size_t num_x_voxels = 100;
+        size_t num_y_voxels = 100;
+        size_t num_z_voxels = 100;
 
         // minimum and maximum coords of the grid
-        Eigen::Vector3f min_bound(-85, -85, -35);
-        Eigen::Vector3f max_bound(85, 85, 115);
+        Eigen::Vector3f min_bound(-250, -250, -250);
+        Eigen::Vector3f max_bound( 250,  250,  250);
         
         // create grid according to library
         Grid3D grid(min_bound, max_bound, num_x_voxels, num_y_voxels, num_z_voxels);

@@ -6,9 +6,9 @@
 #define MAX(a, b) ((a > b ? a : b))
 
 // Maximum xyz values of grid
-const short xMax = 34;
-const short yMax = 34;
-const short zMax = 30;
+const short xMax = 100;
+const short yMax = 100;
+const short zMax = 100;
 
 // Uses the improved version of Smit's algorithm to determine if the given ray will intersect
 // the grid between tMin and tMax. This version causes an additional efficiency penalty,
@@ -72,7 +72,7 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     return (tMin < t1 && tMax > t0);
 }
 
-void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, std::vector<uint16_t>& obj, std::vector<bool>& accessed) noexcept
+void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, std::vector<uint32_t>& obj, std::vector<bool>& accessed) noexcept
 {
     float tMin;
     float tMax;
