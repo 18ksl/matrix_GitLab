@@ -27,6 +27,7 @@ public:
             "ViconSystem", 10, std::bind(&HPC_Communicator::blaster_callback, this, std::placeholders::_1));
         blasterPos << 0, 0, 0;
         blasterDir << 0, 0, 1;
+
     }
 
 private:
@@ -41,7 +42,9 @@ private:
         return vout;
     }
     void timer_callback()
-    {    
+    {   std::vector<uint16_t> objlist(6885);
+        std::vector<bool> accessed(objlist.size(), false);
+
         size_t num_x_voxels = 34;
         size_t num_y_voxels = 34;
         size_t num_z_voxels = 30;
@@ -50,6 +53,12 @@ private:
         Grid3D grid(min_bound, max_bound, num_x_voxels, num_y_voxels, num_z_voxels);
         Ray ray(blasterPos, blasterDir);
         amanatidesWooAlgorithm(ray, grid, 0.0, 1.0, objlist, accessed);
+        objlist.clear();
+        objlist.shrink_to_fit();
+
+        accessed.clear();
+        accessed.shrink_to_fit();
+        
     }
     void blaster_callback(const messages_cpp::msg::Objectros &msg)
     {
@@ -64,8 +73,7 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Vector3f blasterPos, blasterDir;
-    std::vector<uint16_t> objlist(6885);
-    std::vector<bool> accessed(objlist.size(), false);
+    
 };
 
 int main(int argc, char *argv[])

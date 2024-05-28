@@ -26,14 +26,7 @@ add_executable(blasterpub src/blasterpub_node.cpp)
 ament_target_dependencies(blasterpub Eigen3 rclcpp geometry_msgs messages_cpp tf2 tf2_ros visualization_msgs)
 target_link_libraries(blasterpub libblasterpub)
 
-#target_include_directories(
-#	libblasterpub
- #       PUBLIC
-#	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  #	$<INSTALL_INTERFACE:include>
- #       ${EIGEN3_INCLUDE_DIRS}
-#	${tf2_ros_INCLUDE_DIRS}
-#)
+
 
 add_executable(mocaptransform_bcr src/mocaptransform_bcr.cpp)
 ament_target_dependencies(mocaptransform_bcr rclcpp geometry_msgs messages_cpp tf2 tf2_ros)

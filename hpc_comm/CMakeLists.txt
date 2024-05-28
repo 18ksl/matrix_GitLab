@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(messages_cpp REQUIRED)
 find_package(vicontransformpub_cpp REQUIRED)
+find_package(kinematics REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -30,6 +31,12 @@ target_include_directories(
         include
         ${EIGEN3_INCLUDE_DIRS}
 )
+#add_executable(iktest src/franka_ik_test.cpp)
+#ament_target_dependencies(iktest rclcpp Eigen3 kinematics)
+#target_include_directories(iktest
+#        PUBLIC
+#        include
+#        ${EIGEN3_INCLUDE_DIRS})
 
 install(DIRECTORY include/
   DESTINATION include/
@@ -37,6 +44,7 @@ install(DIRECTORY include/
 
 install(TARGETS
 hpc_comm_node
+#iktest
 DESTINATION lib/${PROJECT_NAME})
 
 #install(
