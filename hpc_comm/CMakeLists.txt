@@ -10,8 +10,11 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(messages_cpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(vicontransformpub_cpp REQUIRED)
 find_package(kinematics REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -21,7 +24,7 @@ ament_target_dependencies(libgrid rclcpp Eigen3 messages_cpp)
 target_include_directories(libgrid PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(hpc_comm_node src/hpc_comm.cpp)
-ament_target_dependencies(hpc_comm_node rclcpp Eigen3 messages_cpp vicontransformpub_cpp)
+ament_target_dependencies(hpc_comm_node rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
 
 target_link_libraries(hpc_comm_node libgrid)
 
@@ -30,6 +33,8 @@ target_include_directories(
         PUBLIC
         include
         ${EIGEN3_INCLUDE_DIRS}
+        ${tf2_ros_INCLUDE_DIRS}
+
 )
 #add_executable(iktest src/franka_ik_test.cpp)
 #ament_target_dependencies(iktest rclcpp Eigen3 kinematics)

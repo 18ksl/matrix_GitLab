@@ -108,12 +108,7 @@ def generate_launch_description():
             arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
             output='screen',
         ),
-        # Node(
-        #     package='controller_manager',
-        #     executable='spawner',
-        #     arguments=['franka_registration_controller', "-c", "/controller_manager"],
-        #     output='screen',
-        # ),
+
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource([PathJoinSubstitution(
                 [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
@@ -146,15 +141,20 @@ def generate_launch_description():
             executable='mocaptransform_bcr',
             output='screen',
         ),
-        Node(
-            package='vicontransformpub_cpp',
-            executable='transform_pub',
-            output='screen',
-        ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='transform_pub',
+        #     output='screen',
+        # ),
         Node(
             package='coldet_cpp',
             executable='detector',
             output='screen',
         ),
+        # Node(
+        #     package='hpc_comm',
+        #     executable='hpc_comm_node',
+        #     output='screen',
+        # ),
 
     ])

@@ -18,6 +18,7 @@ find_package(sensor_msgs REQUIRED)
 find_package(messages_cpp REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(Franka REQUIRED)
 #find_package(franka_semantic_components)
 find_package(generate_parameter_library)
 #rosidl_generate_interfaces(${PROJECT_NAME}
@@ -46,7 +47,7 @@ ament_target_dependencies(
         rclcpp_lifecycle
         sensor_msgs
         messages_cpp
-        
+        Franka
         tf2_ros
         
         #franka_semantic_components

@@ -1,14 +1,15 @@
 // #include <Eigen/Eigen>
 #include "hpc_comm/amanatidesWooAlgorithm.h"
 #include <numeric>
+#include <iostream>
 
 // Macro defined to avoid unnecessary checks with NaNs when using std::max
 #define MAX(a, b) ((a > b ? a : b))
 
 // Maximum xyz values of grid
-const short xMax = 100;
-const short yMax = 100;
-const short zMax = 100;
+const short xMax = 50;
+const short yMax = 50;
+const short zMax = 50;
 
 // Uses the improved version of Smit's algorithm to determine if the given ray will intersect
 // the grid between tMin and tMax. This version causes an additional efficiency penalty,
@@ -72,8 +73,9 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     return (tMin < t1 && tMax > t0);
 }
 
-void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, std::vector<uint32_t>& obj, std::vector<bool>& accessed) noexcept
+void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, bool accessed[]) noexcept
 {
+
     float tMin;
     float tMax;
     const bool ray_intersects_grid = rayBoxIntersection(ray, grid, tMin, tMax, t0, t1);
@@ -90,6 +92,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
     int stepX;
     float tDeltaX;
     float tMaxX;
+
     if (ray.direction().x() > 0.0)
     {
         stepX = 1;
@@ -115,6 +118,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
     int stepY;
     float tDeltaY;
     float tMaxY;
+
     if (ray.direction().y() > 0.0)
     {
         stepY = 1;
@@ -140,6 +144,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
     int stepZ;
     float tDeltaZ;
     float tMaxZ;
+
     if (ray.direction().z() > 0.0)
     {
         stepZ = 1;
@@ -160,6 +165,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
         tMaxZ = tMax;
     }
     int count = 0;
+
     while (current_X_index != end_X_index || current_Y_index != end_Y_index || current_Z_index != end_Z_index)
     {
         if (tMaxX < tMaxY && tMaxX < tMaxZ)
@@ -167,27 +173,27 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             // X-axis traversal.
             current_X_index += stepX;
             tMaxX += tDeltaX;
+
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            count++;
         }
         else if (tMaxY < tMaxZ)
         {
             // Y-axis traversal.
             current_Y_index += stepY;
             tMaxY += tDeltaY;
+
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            count++;
         }
         else
         {
             // Z-axis traversal.
             current_Z_index += stepZ;
             tMaxZ += tDeltaZ;
-        }
 
-        accessed[count] = true;
-        obj[count] = (to1D(current_X_index, current_Y_index, current_Z_index));
-        count++;
-    }
-    for (int i = obj.size() - 1; i >= 0; --i) {
-        if (!accessed[i]) {
-            obj.erase(obj.begin() + i);
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            count++;
         }
     }
 }
