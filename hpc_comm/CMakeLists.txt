@@ -15,6 +15,7 @@ find_package(vicontransformpub_cpp REQUIRED)
 find_package(kinematics REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(common REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -23,19 +24,32 @@ add_library(libgrid src/amanatidesWooAlgorithm.cpp)
 ament_target_dependencies(libgrid rclcpp Eigen3 messages_cpp)
 target_include_directories(libgrid PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_executable(hpc_comm_node src/hpc_comm.cpp)
-ament_target_dependencies(hpc_comm_node rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
+add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
+ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
 
-target_link_libraries(hpc_comm_node libgrid)
+target_link_libraries(blaster2voxel_conv libgrid)
 
 target_include_directories(
 	libgrid
         PUBLIC
         include
+        include/hpc_comm
         ${EIGEN3_INCLUDE_DIRS}
         ${tf2_ros_INCLUDE_DIRS}
 
 )
+
+# add_executable(search_server src/search_server.cpp)
+# ament_target_dependencies(search_server rclcpp messages_cpp Eigen3 geometry_msgs common)
+
+# add_executable(search_client src/search_client.cpp)
+# ament_target_dependencies(search_client rclcpp messages_cpp Eigen3 geometry_msgs common)
+
+add_executable(search_node src/search.cpp)
+ament_target_dependencies(search_node rclcpp messages_cpp geometry_msgs common Eigen3)
+
+target_link_libraries(search_node protobuf protobuf-c)
+include_directories(/home/mithril)
 #add_executable(iktest src/franka_ik_test.cpp)
 #ament_target_dependencies(iktest rclcpp Eigen3 kinematics)
 #target_include_directories(iktest
@@ -43,12 +57,14 @@ target_include_directories(
 #        include
 #        ${EIGEN3_INCLUDE_DIRS})
 
-install(DIRECTORY include/
-  DESTINATION include/
+install(
+  DIRECTORY include/
+  DESTINATION include
 )
 
 install(TARGETS
-hpc_comm_node
+blaster2voxel_conv
+search_node
 #iktest
 DESTINATION lib/${PROJECT_NAME})
 

@@ -21,15 +21,15 @@ const short xMax = 50;
 const short yMax = 50;
 const short zMax = 50;
 
-class HPC_Communicator : public rclcpp::Node
+class Blaster2Voxel_Converter : public rclcpp::Node
 {
 public:
     Eigen::Vector3f min_bound;
     Eigen::Vector3f max_bound;
     // std::vector<bool> accessed[1010100];
     bool accessed[1010100];
-    HPC_Communicator()
-        : Node("hpc_communicator")
+    Blaster2Voxel_Converter()
+        : Node("b2v_converter")
     {
         // static tf2 ros2 transform to broadcast start and end of grid as transforms (used for visualization in rviz)
         tf_stat_bcr_ =
@@ -45,7 +45,7 @@ public:
 
         // Create subscriber that retrieves blaster position and orientation from topic
         blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
-            "ViconSystem", 10, std::bind(&HPC_Communicator::blaster_callback, this, std::placeholders::_1));
+            "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
 
         // minimum and maximum coords of the grid
         min_bound << -xMax, -yMax, -zMax;
@@ -58,7 +58,7 @@ public:
         this->transform_init();
         // Initialize timer at 1kHz
         timer_ = this->create_wall_timer(
-            1ms, std::bind(&HPC_Communicator::timer_callback, this));
+            1ms, std::bind(&Blaster2Voxel_Converter::timer_callback, this));
     }
 
 private:
@@ -212,7 +212,7 @@ private:
 int main(int argc, char *argv[])
 {
     rclcpp::init(argc, argv);
-    rclcpp::spin(std::make_shared<HPC_Communicator>());
+    rclcpp::spin(std::make_shared<Blaster2Voxel_Converter>());
     rclcpp::shutdown();
     return 0;
 }
