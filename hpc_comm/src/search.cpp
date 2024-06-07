@@ -9,6 +9,14 @@
  *
  */
 
+// Custom includes
+#include "hpc_comm/comms.hpp"
+#include "hpc_comm/main.hpp"
+#include "messages_cpp/msg/searchresp.hpp"
+#include "messages_cpp/msg/searchreq.hpp"
+
+
+
 // System includes
 #include <stdlib.h>
 #include <stdio.h>
@@ -17,53 +25,31 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <arpa/inet.h>
-#include <memory>
-#include <cstdlib>
-#include <stddef.h>
-#include <malloc.h>
-#include <memory.h>
+#include "rclcpp/rclcpp.hpp"
+
 
 // Common includes
-#include "common/grid.h"
-#include "common/comms.h"
 #include <time.h>
-#include "common/util/benchmark.h"
-#include "common/util/coordinates.h"
-#include "common/narval.pb.h"
-// #include "common/csr.h" // don't know if this one is needed
-
-// ROS2 includes
-#include "rclcpp/rclcpp.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
-#include "messages_cpp/msg/searchresp.hpp"
+extern "C"
+{
+#include "grid.h"
+#include "util/benchmark.h"
+#include "util/coordinates.h"
+#include "util/definitions.h"
+}
 
 // Define Grid sizes
 #define SIZE_X 100
 #define SIZE_Y 100
 #define SIZE_Z 100
 
-// Define the number of nodes in the graph as X*Y*Z (volume)
-#define NUM_NODES (SIZE_X * SIZE_Y * SIZE_Z)
-// Define the number of edges in the graph as each node having 6 edges (up, down, left, right , ...)
-#define NUM_EDGES NUM_NODES * 6
-
 // if the port is not defined in definitions.h
 #ifndef PORT
-#define PORT 8080
+#define PORT 8085
 #endif
 
 // Number of iterations to send and recv grid + responce
 #define LOOP_ITERATIONS 200
-
-#define BENCHMARK(timestamp) timestamp = (1000.00 * (double)(clock() - timestamp) / CLOCKS_PER_SEC)
-
-#define FREE(arr)    \
-    if (arr != NULL) \
-    {                \
-        free(arr);   \
-        arr = NULL;  \
-    }
-
 using namespace std::chrono_literals;
 
 class SearchNode : public rclcpp::Node
@@ -84,7 +70,7 @@ public:
 private:
     void search_request(const messages_cpp::msg::Searchreq &msg)
     {
-        /****************** BEGIN RX GRID *********************/
+        /****************** BEGIN GRID INIT *********************/
 
         // Allocate memory for client side grid (test grid)
         grid_t *pGrid =
@@ -96,38 +82,24 @@ private:
         pGrid->array[1234] = 0;
         grid_place_cube(pGrid, (cartesian_t){3, 5, 7}, (cartesian_t){23, 77, 44});
 
-        // BEGIN Send init message
-        buffer_update *pInitMsg = (BufferUpdate *)malloc(sizeof(BufferUpdate));
-        buffer_update__init(pInitMsg);
-        pInitMsg->grid_max_x = SIZE_X;
-        pInitMsg->grid_max_y = SIZE_Y;
-        pInitMsg->grid_max_z = SIZE_Z;
-        pInitMsg->grid_length = pGrid->len;
+        /****************** END GRID INIT *********************/
 
-        size_t n_init_packed = buffer_update__get_packed_size(pInitMsg);
-        uint8_t *init_buff = (uint8_t *)malloc(n_init_packed);
-        buffer_update__pack(pInitMsg, init_buff);
-        send(soc, &n_init_packed, sizeof(n_init_packed), 0);
-        send(soc, init_buff, n_init_packed, 0);
+        /****************** BEGIN Send Init Message *********************/
+        uint8_t *init_buff;
+        size_t n_init_buff = comms_initConnection(pGrid, &init_buff);
 
-        if (init_buff != NULL)
-        {
-            free(init_buff);
-            init_buff = NULL;
-        }
+        send(soc, &n_init_buff, sizeof(size_t), 0);
+        send(soc, init_buff, n_init_buff, 0);
 
-        if (pInitMsg != NULL)
-        {
-            free(pInitMsg);
-            pInitMsg = NULL;
-        }
-        // END Send init message
+        FREE(init_buff);
+
+        /****************** END Send Init Message *********************/
 
         // Get the time before the transmit loop starts
         long long time_init = UTCTimeMS();
 
         long long *iteration_times = (long long *)malloc(LOOP_ITERATIONS * sizeof(long long));
-        long long max_time = 0, min_time = 0;
+        long long max_time = 0, min_time = 9999999;
         int max_time_iter = 0, min_time_iter = 0;
 
         for (int iter = 0; iter < LOOP_ITERATIONS; iter++)
@@ -135,15 +107,14 @@ private:
 
             long long time_request_init = UTCTimeMS();
 
-            cartesian_t start = {msg.start.position.x, msg.start.position.y, msg.start.position.z},
-                        target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
-            quaternion_t quat = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w};
+            cartesian_t start = {3, 5, 7}, target = {12, 18, 27};
             printf("Generating Search request:\n");
             printf("Start: (%d %d %d)\n", start.x, start.y, start.z);
             printf("Target: (%d %d %d)\n", target.x, target.y, target.z);
 
+            // Send a request
             uint8_t *request_buffer;
-            size_t request_buffer_len = comms_packRequest(pGrid, start, target, quat, 0, &request_buffer);
+            size_t request_buffer_len = comms_packRequest(pGrid, start, target, (quaternion_t){0, 0, 0, 0}, 0, &request_buffer);
 
             printf("Packed Size: %ld\n", request_buffer_len);
 
@@ -151,6 +122,7 @@ private:
 
             send(soc, &request_buffer_len, sizeof(size_t), 0);
             send(soc, request_buffer, request_buffer_len, 0);
+            // END Send Request
 
             printf("Request sent at %lld\n", request_time);
             printf("Took %lld ms to generate request\n", request_time - time_request_init);
@@ -161,6 +133,9 @@ private:
             }
 
             // WAIT for server responce
+
+            // Server only responds with OK
+            // @WARN UNIMPL
 
             uint8_t rx_buf[4] = {0, 0, 0, 0};
             while (rx_buf[0] != 'O' && rx_buf[1] != 'K')
@@ -179,7 +154,7 @@ private:
                 max_time = tResponce;
                 max_time_iter = iter;
             }
-            if (tResponce < min_time)
+            if (tResponce < min_time && tResponce > 5)
             {
                 min_time = tResponce;
                 min_time_iter = iter;
@@ -235,7 +210,7 @@ private:
     void init()
     {
         /************* BEGIN Network Init *****************/
-        int status, valread;
+        int status, valread, soc;
         struct sockaddr_in serv_addr;
         if ((soc = socket(AF_INET, SOCK_STREAM, 0)) < 0)
         {

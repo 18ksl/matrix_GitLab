@@ -16,9 +16,17 @@ find_package(kinematics REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(common REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(Protobuf REQUIRED)
+include_directories(${PROTOBUF_INCLUDE_DIR})
+
+link_directories(
+	/usr/local/lib/
+	)
+include_directories(
+	/usr/local/include/
+  ${CMAKE_INSTALL_PREFIX}/lib
+
+	)
 
 add_library(libgrid src/amanatidesWooAlgorithm.cpp)
 ament_target_dependencies(libgrid rclcpp Eigen3 messages_cpp)
@@ -45,10 +53,22 @@ target_include_directories(
 # add_executable(search_client src/search_client.cpp)
 # ament_target_dependencies(search_client rclcpp messages_cpp Eigen3 geometry_msgs common)
 
-add_executable(search_node src/search.cpp)
-ament_target_dependencies(search_node rclcpp messages_cpp geometry_msgs common Eigen3)
 
-target_link_libraries(search_node protobuf protobuf-c)
+add_library(HPCclient src/comms.cpp src/narval.pb.cc)
+ament_target_dependencies(HPCclient rclcpp common Protobuf)
+target_include_directories(HPCclient 
+  PUBLIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/../common/include/common
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/ 
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/hpc_comm 
+        ${INCLUDE_DIRECTORIES}
+)
+
+add_executable(search_node src/search.cpp)
+ament_target_dependencies(search_node rclcpp messages_cpp geometry_msgs common Eigen3 Protobuf)
+
+target_link_libraries(search_node HPCclient common pthread)
+
 include_directories(/home/mithril)
 #add_executable(iktest src/franka_ik_test.cpp)
 #ament_target_dependencies(iktest rclcpp Eigen3 kinematics)
@@ -57,16 +77,17 @@ include_directories(/home/mithril)
 #        include
 #        ${EIGEN3_INCLUDE_DIRS})
 
-install(
-  DIRECTORY include/
-  DESTINATION include
-)
+# install(
+#   DIRECTORY include/
+#   DESTINATION include/
+# )
 
-install(TARGETS
-blaster2voxel_conv
-search_node
-#iktest
-DESTINATION lib/${PROJECT_NAME})
+install(TARGETS blaster2voxel_conv search_node
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib)
+
+link_directories(${CMAKE_INSTALL_PREFIX}/lib)
 
 #install(
 #DIRECTORY include/ launch
