@@ -8,9 +8,30 @@ controller_manager:
       type: registration_cpp/FrankaRegistrationController
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
+    test_hpc_controller:
+      type: registration_cpp/TestHPCController
     
 
 franka_registration_controller:
+  ros__parameters:
+    arm_id: panda
+    k_gains:
+      - 600.0
+      - 600.0
+      - 600.0
+      - 600.0
+      - 250.0
+      - 150.0
+      - 50.0
+    d_gains:
+      - 30.0
+      - 30.0
+      - 30.0
+      - 30.0
+      - 10.0
+      - 10.0
+      - 5.
+test_hpc_controller:
   ros__parameters:
     arm_id: panda
     k_gains:
