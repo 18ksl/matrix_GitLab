@@ -164,7 +164,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "CYLINDER 2 COLLISION");
         // }
         cyl_axis << 0, 0, 1;
-        cyl_axis << q2R(linkq(0),linkq(1),linkq(2),linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
+        cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.3, blasterPos, blasterDir))
         {
             RCLCPP_INFO(this->get_logger(), "CYLINDER 2 COLLISION");
@@ -239,7 +239,7 @@ private:
         // }
 
         cyl_axis << 0, 0, 1;
-        cyl_axis << q2R(linkq(0),linkq(1),linkq(2),linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
+        cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.5, blasterPos, blasterDir))
         {
             RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
@@ -358,7 +358,8 @@ private:
         // Let o be a point that the line passes through (use location of blaster)
 
         Eigen::Vector3f b;
-        b = cb - o;
+        b = cb - o; // b is the distance between the cylinder base and the blaster
+
         // Equation of line is p = o + n * d
 
         // Let d represent the distance at which the line intersects the cylinder
@@ -382,7 +383,6 @@ private:
 
         if ((0 <= t1) && (t1 <= h))
         {
-
             return true;
         }
         else if ((0 <= t2) && (t2 <= h))
@@ -522,7 +522,6 @@ private:
         }
     }
 
-    
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     std::string target_frame_;

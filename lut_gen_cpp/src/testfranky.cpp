@@ -5,6 +5,8 @@
 #include "util.cpp"
 // #include <franka/robot.h>
 #include <array>
+#include <thread>
+using namespace std::chrono_literals;
 
 using namespace franky;
 typedef Eigen::Matrix<double, 7, 1> Vector7d;
@@ -24,7 +26,7 @@ int main(int argc, char *argv[])
     Vector6d uforce_thresh{100.0, 100.0, 100.0, 100.0, 100.0, 100.0};
     Vector7d ltorque_thresh{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     Vector6d lforce_thresh{0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    robot.setCollisionBehavior(ltorque_thresh, utorque_thresh, lforce_thresh, uforce_thresh);
+    // robot.setCollisionBehavior(ltorque_thresh, utorque_thresh, lforce_thresh, uforce_thresh);
     robot.automaticErrorRecovery();
 
     // Define the position vector
@@ -35,28 +37,36 @@ int main(int argc, char *argv[])
 
     // Create the waypoints
     Waypoint<JointState> w1({
-        JointState(p1),             // JointState initialization
-        ReferenceType::Absolute,    // Reference type
-        RelativeDynamicsFactor(1.0) // Relative dynamics factor
+        JointState(p1),              // JointState initialization
+        ReferenceType::Absolute,     // Reference type
+        RelativeDynamicsFactor(0.95) // Relative dynamics factor
     });
     Waypoint<JointState> w2({
-        JointState(p2),             // JointState initialization
-        ReferenceType::Absolute,    // Reference type
-        RelativeDynamicsFactor(1.0) // Relative dynamics factor
+        JointState(p2),              // JointState initialization
+        ReferenceType::Absolute,     // Reference type
+        RelativeDynamicsFactor(0.95) // Relative dynamics factor
     });
     Waypoint<JointState> w3({
-        JointState(p3),             // JointState initialization
-        ReferenceType::Absolute,    // Reference type
-        RelativeDynamicsFactor(1.0) // Relative dynamics factor
+        JointState(p3),              // JointState initialization
+        ReferenceType::Absolute,     // Reference type
+        RelativeDynamicsFactor(0.95) // Relative dynamics factor
     });
 
     // Create the motion
-    auto motion = std::make_shared<JointWaypointMotion>(std::vector<Waypoint<JointState>>{w1, w2, w3});
+    auto motion1 = std::make_shared<JointWaypointMotion>(std::vector<Waypoint<JointState>>{w1});
+    auto motion2 = std::make_shared<JointWaypointMotion>(std::vector<Waypoint<JointState>>{w2});
+    auto motion3 = std::make_shared<JointWaypointMotion>(std::vector<Waypoint<JointState>>{w3});
+    auto allmotion = std::make_shared<JointWaypointMotion>(std::vector<Waypoint<JointState>>{w1, w2, w3});
 
     // Move the robot
     bool async = false;
-    robot.move(motion, async);
-
+    robot.move(motion1, async);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    robot.move(motion2, async);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    robot.move(motion3, async);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    robot.move(allmotion);
     // Commented out code used for debugging and figuring out how to do shit, left here in case I need it later
 
     // Vector7d p1{0.5, 0.3, 0.3, -1.4, 0.1, 1.8, 0.7};
