@@ -17,9 +17,9 @@
 using namespace std;
 
 // Maximum xyz values of grid
-const short xMax = 50;
-const short yMax = 50;
-const short zMax = 50;
+const short xMax = 100;
+const short yMax = 100;
+const short zMax = 100;
 
 class Blaster2Voxel_Converter : public rclcpp::Node
 {
@@ -48,7 +48,7 @@ public:
             "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
 
         // minimum and maximum coords of the grid
-        min_bound << -xMax, -yMax, -zMax;
+        min_bound << 0, 0, 0;
         max_bound << xMax, yMax, zMax;
 
         // set grid to true to assume all spots are initially valid
