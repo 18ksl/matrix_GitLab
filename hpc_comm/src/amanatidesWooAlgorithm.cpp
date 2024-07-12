@@ -2,14 +2,11 @@
 #include "hpc_comm/amanatidesWooAlgorithm.h"
 #include <numeric>
 #include <iostream>
-
+#include "constants.hpp"
 // Macro defined to avoid unnecessary checks with NaNs when using std::max
 #define MAX(a, b) ((a > b ? a : b))
 
-// Maximum xyz values of grid
-const short xMax = 50;
-const short yMax = 50;
-const short zMax = 50;
+
 
 // Uses the improved version of Smit's algorithm to determine if the given ray will intersect
 // the grid between tMin and tMax. This version causes an additional efficiency penalty,
@@ -200,19 +197,19 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
 const Eigen::Vector3i to3D(int idx)
 {
     int x, y, z;
-    z = idx / (xMax * yMax);
-    idx -= (z * xMax * yMax);
-    y = idx / xMax;
-    x = idx % xMax;
+    z = idx / (SIZE_X * SIZE_Y);
+    idx -= (z * SIZE_X * SIZE_Y);
+    y = idx / SIZE_X;
+    x = idx % SIZE_X;
     Eigen::Vector3i res;
     res << x, y, z;
     return res;
 }
 int to1D(const Eigen::Vector3i &pos)
 {
-    return (pos(2) * xMax * yMax) + (pos(1) * xMax) + pos(0);
+    return (pos(2) * SIZE_X * SIZE_Y) + (pos(1) * SIZE_X) + pos(0);
 }
 int to1D(int x, int y, int z)
 {
-    return (z * xMax * yMax) + (y * xMax) + x;
+    return (z * SIZE_X * SIZE_Y) + (y * SIZE_X) + x;
 }

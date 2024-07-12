@@ -13,13 +13,12 @@
 #include "tf2_ros/static_transform_broadcaster.h"
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include <string>
+#include "constants.hpp"
+
 
 using namespace std;
 
-// Maximum xyz values of grid
-const short xMax = 100;
-const short yMax = 100;
-const short zMax = 100;
+
 
 class Blaster2Voxel_Converter : public rclcpp::Node
 {
@@ -27,7 +26,7 @@ public:
     Eigen::Vector3f min_bound;
     Eigen::Vector3f max_bound;
     // std::vector<bool> accessed[1010100];
-    bool accessed[1010100];
+    bool accessed[1000000];
     Blaster2Voxel_Converter()
         : Node("b2v_converter")
     {
@@ -52,10 +51,11 @@ public:
         max_bound << xMax, yMax, zMax;
 
         // set grid to true to assume all spots are initially valid
-        memset(accessed, 1, 1010100 * sizeof(*accessed));
+        memset(accessed, 1, 1000000 * sizeof(*accessed));
 
         // run transform initializer
         this->transform_init();
+
         // Initialize timer at 1kHz
         timer_ = this->create_wall_timer(
             1ms, std::bind(&Blaster2Voxel_Converter::timer_callback, this));
@@ -126,7 +126,8 @@ private:
 
         // Get transform from blaster to base of robot
         // Since grid is centered at robot base, the blaster position and orientation needs to
-        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion capture frame
+        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion 
+        // capture frame
         try
         {
             t = tf_buffer_->lookupTransform("panda_link0", "blaster", tf2::TimePoint(), 0ms);
@@ -203,10 +204,10 @@ private:
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Vector3f blasterPos, blasterDir;
     // maximum voxel dimensions
-    // each voxel is 5 cm
-    size_t num_x_voxels = 100;
-    size_t num_y_voxels = 100;
-    size_t num_z_voxels = 100;
+    // each voxel is 1 cm
+    size_t num_x_voxels = 80;
+    size_t num_y_voxels = 80;
+    size_t num_z_voxels = 80;
 };
 
 int main(int argc, char *argv[])
