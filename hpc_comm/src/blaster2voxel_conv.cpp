@@ -15,10 +15,7 @@
 #include <string>
 #include "constants.hpp"
 
-
 using namespace std;
-
-
 
 class Blaster2Voxel_Converter : public rclcpp::Node
 {
@@ -72,7 +69,7 @@ private:
         // assign various data to transform
         t.header.stamp = this->get_clock()->now();
         t.header.frame_id = "panda_link0";
-        t.child_frame_id = "grid start";
+        t.child_frame_id = "grid_start";
 
         t.transform.translation.x = min_bound(0) / 100; // divided by 100 to convert from cm to metres
         t.transform.translation.y = min_bound(1) / 100;
@@ -90,7 +87,7 @@ private:
 
         t.header.stamp = this->get_clock()->now();
         t.header.frame_id = "panda_link0";
-        t.child_frame_id = "grid end";
+        t.child_frame_id = "grid_end";
 
         RCLCPP_INFO(this->get_logger(), "max_bound %f", max_bound(0));
 
@@ -130,7 +127,7 @@ private:
         // capture frame
         try
         {
-            t = tf_buffer_->lookupTransform("panda_link0", "blaster", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
