@@ -15,8 +15,6 @@
 #include "messages_cpp/msg/searchresp.hpp"
 #include "messages_cpp/msg/searchreq.hpp"
 
-
-
 // System includes
 #include <stdlib.h>
 #include <stdio.h>
@@ -27,7 +25,6 @@
 #include <arpa/inet.h>
 #include "rclcpp/rclcpp.hpp"
 
-
 // Common includes
 #include <time.h>
 extern "C"
@@ -36,12 +33,13 @@ extern "C"
 #include "util/benchmark.h"
 #include "util/coordinates.h"
 #include "util/definitions.h"
+#include "msgs.h"
 }
 
 // Define Grid sizes
-#define SIZE_X 100
-#define SIZE_Y 100
-#define SIZE_Z 100
+#define SIZE_X 80
+#define SIZE_Y 80
+#define SIZE_Z 80
 
 // if the port is not defined in definitions.h
 #ifndef PORT
@@ -49,7 +47,7 @@ extern "C"
 #endif
 
 // Number of iterations to send and recv grid + responce
-#define LOOP_ITERATIONS 200
+#define LOOP_ITERATIONS 100
 using namespace std::chrono_literals;
 
 class SearchNode : public rclcpp::Node
@@ -68,6 +66,37 @@ public:
     }
 
 private:
+    void init()
+    {
+        /************* BEGIN Network Init *****************/
+        int status, valread, soc;
+        struct sockaddr_in serv_addr;
+        if ((soc = socket(AF_INET, SOCK_STREAM, 0)) < 0)
+        {
+            perror("socket");
+            exit(EXIT_FAILURE);
+        }
+
+        serv_addr.sin_family = AF_INET;
+        serv_addr.sin_port = htons(PORT);
+
+        if (inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr) <= 0)
+        {
+            perror("invalid address");
+            exit(EXIT_FAILURE);
+        }
+
+        if ((status = connect(soc, (struct sockaddr *)&serv_addr, sizeof(serv_addr))) < 0)
+        {
+            perror("connection failed");
+            exit(EXIT_FAILURE);
+        }
+
+        long long time_connect = UTCTimeMS();
+        printf("Connected to server at %lld\n", time_connect);
+
+        /************* END Network Init *****************/
+    }
     void search_request(const messages_cpp::msg::Searchreq &msg)
     {
         /****************** BEGIN GRID INIT *********************/
@@ -76,22 +105,19 @@ private:
         grid_t *pGrid =
             grid_new(((cartesian_t){SIZE_X, SIZE_Y, SIZE_Z}));
 
-        // zero out some sections of the grid
-        pGrid->array[55] = 0;
-        pGrid->array[97] = 0;
-        pGrid->array[1234] = 0;
-        grid_place_cube(pGrid, (cartesian_t){3, 5, 7}, (cartesian_t){23, 77, 44});
-
         /****************** END GRID INIT *********************/
 
         /****************** BEGIN Send Init Message *********************/
-        uint8_t *init_buff;
-        size_t n_init_buff = comms_initConnection(pGrid, &init_buff);
+        msg_init_t initMsg;
+        initMsg.header.msgtype = eMSGINIT;
+        initMsg.header.msg_size = MSG_SIZE(msg_init_t);
+        initMsg.grid_size = pGrid->max;
+        initMsg.grid_len = pGrid->len;
 
-        send(soc, &n_init_buff, sizeof(size_t), 0);
-        send(soc, init_buff, n_init_buff, 0);
+        send(soc, &initMsg, sizeof(initMsg), 0);
+        // send(soc, init_buff, n_init_buff, 0);
 
-        FREE(init_buff);
+        // return 0;
 
         /****************** END Send Init Message *********************/
 
@@ -107,30 +133,29 @@ private:
 
             long long time_request_init = UTCTimeMS();
 
-            cartesian_t start = {3, 5, 7}, target = {12, 18, 27};
+            cartesian_t start = {0, 0, 0}, target = {1, 1, 1};
             printf("Generating Search request:\n");
             printf("Start: (%d %d %d)\n", start.x, start.y, start.z);
             printf("Target: (%d %d %d)\n", target.x, target.y, target.z);
 
             // Send a request
-            uint8_t *request_buffer;
-            size_t request_buffer_len = comms_packRequest(pGrid, start, target, (quaternion_t){0, 0, 0, 0}, 0, &request_buffer);
-
-            printf("Packed Size: %ld\n", request_buffer_len);
+            msg_request_t requestMsg;
+            requestMsg.header.msgtype = eMSGREQUEST;
+            requestMsg.start = start;
+            requestMsg.target = target;
+            requestMsg.orientation = {0, 0, 0, 0};
+            requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
+            requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
+            printf("Packed Size: %d\n", requestMsg.packed_size);
 
             long long request_time = UTCTimeMS();
 
-            send(soc, &request_buffer_len, sizeof(size_t), 0);
-            send(soc, request_buffer, request_buffer_len, 0);
+            send(soc, &requestMsg, sizeof(msg_request_t), 0);
+            send(soc, requestMsg.packed_grid, requestMsg.packed_size * sizeof(uint32_t), 0);
             // END Send Request
 
             printf("Request sent at %lld\n", request_time);
             printf("Took %lld ms to generate request\n", request_time - time_request_init);
-            if (request_buffer != NULL)
-            {
-                free(request_buffer);
-                request_buffer = NULL;
-            }
 
             // WAIT for server responce
 
@@ -207,37 +232,7 @@ private:
         grid_free(&pGrid);
         FREE(iteration_times);
     }
-    void init()
-    {
-        /************* BEGIN Network Init *****************/
-        int status, valread, soc;
-        struct sockaddr_in serv_addr;
-        if ((soc = socket(AF_INET, SOCK_STREAM, 0)) < 0)
-        {
-            perror("socket");
-            exit(EXIT_FAILURE);
-        }
 
-        serv_addr.sin_family = AF_INET;
-        serv_addr.sin_port = htons(PORT);
-
-        if (inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr) <= 0)
-        {
-            perror("invalid address");
-            exit(EXIT_FAILURE);
-        }
-
-        if ((status = connect(soc, (struct sockaddr *)&serv_addr, sizeof(serv_addr))) < 0)
-        {
-            perror("connection failed");
-            exit(EXIT_FAILURE);
-        }
-
-        long long time_connect = UTCTimeMS();
-        printf("Connected to server at %lld\n", time_connect);
-
-        /************* END Network Init *****************/
-    }
     rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<messages_cpp::msg::Searchreq>::SharedPtr subscription_;
     int soc;
