@@ -26,7 +26,11 @@ int main(int argc, char *argv[])
     Vector6d uforce_thresh{100.0, 100.0, 100.0, 100.0, 100.0, 100.0};
     Vector7d ltorque_thresh{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     Vector6d lforce_thresh{0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    // robot.setCollisionBehavior(ltorque_thresh, utorque_thresh, lforce_thresh, uforce_thresh);
+    robot.setCollisionBehavior(
+        {{20.0, 20.0, 18.0, 18.0, 16.0, 14.0, 12.0}}, {{20.0, 20.0, 18.0, 18.0, 16.0, 14.0, 12.0}},
+        {{20.0, 20.0, 18.0, 18.0, 16.0, 14.0, 12.0}}, {{20.0, 20.0, 18.0, 18.0, 16.0, 14.0, 12.0}},
+        {{20.0, 20.0, 20.0, 25.0, 25.0, 25.0}}, {{20.0, 20.0, 20.0, 25.0, 25.0, 25.0}},
+        {{20.0, 20.0, 20.0, 25.0, 25.0, 25.0}}, {{20.0, 20.0, 20.0, 25.0, 25.0, 25.0}});
     robot.automaticErrorRecovery();
 
     // Define the position vector
@@ -67,6 +71,7 @@ int main(int argc, char *argv[])
     robot.move(motion3, async);
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
     robot.move(allmotion);
+
     // Commented out code used for debugging and figuring out how to do shit, left here in case I need it later
 
     // Vector7d p1{0.5, 0.3, 0.3, -1.4, 0.1, 1.8, 0.7};

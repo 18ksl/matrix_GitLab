@@ -12,6 +12,7 @@ find_package(rclcpp REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 REQUIRED HINTS "${Python3_SITELIB}")
+find_package(messages_cpp REQUIRED)
 
 # Add subdirectory for franky
 add_subdirectory(franky)
@@ -25,6 +26,10 @@ target_link_libraries(ikin pandakin)
 
 add_executable(testfranky src/testfranky.cpp)
 ament_target_dependencies(testfranky Eigen3)
+
+add_executable(searchresp src/search_resp.cpp)
+ament_target_dependencies(searchresp rclcpp Eigen3 messages_cpp)
+target_link_libraries(searchresp franky)
 
 # Link the franky library to the testfranky executable
 target_link_libraries(testfranky franky)
@@ -61,6 +66,12 @@ target_include_directories(
 
 )
 
+target_include_directories(
+  searchresp
+  PUBLIC
+  ${EIGEN3_INCLUDE_DIRS}
+)
+
 # Export include directories
 ament_export_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -75,6 +86,7 @@ ament_export_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 install( TARGETS
 ikin
 testfranky
+searchresp
 LIBRARY DESTINATION lib/${PROJECT_NAME}
 RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
