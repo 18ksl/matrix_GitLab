@@ -11,6 +11,7 @@
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "messages_cpp/msg/objectros.hpp"
+#include "messages_cpp/msg/searchreq.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 using namespace std::chrono_literals;
@@ -43,23 +44,64 @@ public:
 
         tf_broadcaster_ =
             std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+
+        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Response", 10);
     }
 
 private:
     void timer_callback()
     {
+
         std::string msg;
         std::string fromFrameRel = target_frame_.c_str();
         std::string toFrameRel = "panda_link0";
         geometry_msgs::msg::TransformStamped t;
         visualization_msgs::msg::Marker marker, marker2;
         visualization_msgs::msg::MarkerArray list;
+        messages_cpp::msg::Searchreq EE;
 
-        // Cylinder 1 at link 0
+        // Get end effector location using ROS TF2
+        while (!tf_buffer_->canTransform("grid_start", "panda_link7", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
+        {
+        }
+        try
+        {
+            t = tf_buffer_->lookupTransform("grid_start", "panda_link7", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
+
+        // Create a search request message with the desired start and target position of the end effector
+        EE.start.position.x = t.transform.translation.x;
+        EE.start.position.y = t.transform.translation.y;
+        EE.start.position.z = t.transform.translation.z;
+
+        EE.start.orientation.x = t.transform.rotation.x;
+        EE.start.orientation.y = t.transform.rotation.y;
+        EE.start.orientation.z = t.transform.rotation.z;
+        EE.start.orientation.w = t.transform.rotation.w;
+
+        EE.target.position.x = t.transform.translation.x;
+        EE.target.position.y = t.transform.translation.y;
+        EE.target.position.z = t.transform.translation.z;
+
+        EE.target.orientation.x = t.transform.rotation.x;
+        EE.target.orientation.y = t.transform.rotation.y;
+        EE.target.orientation.z = t.transform.rotation.z;
+        EE.target.orientation.w = t.transform.rotation.w;
+
+        // First Cylinder--------------------------------------------
+        //  Create cylinder 1 at link 0
         Eigen::Vector3f link = -1 * T.block(0, 0, 3, 3).transpose() * T.block(0, 3, 3, 1); // vector to xyz position of base
         // RCLCPP_INFO(this->get_logger(), "coldet %f %f %f", link0(0), link0(1), link0(2));
 
         Eigen::Vector4f linkq = R2q(T.block(0, 0, 3, 3).transpose());
+
+        // Create a marker to hold the visuals for RVIZ
         marker.header.frame_id = "panda_link0";
         marker.id = 1;
         marker.header.stamp = this->get_clock()->now();
@@ -78,35 +120,27 @@ private:
         marker.pose.orientation.y = 0.0;
         marker.pose.orientation.z = 0.0;
         marker.pose.orientation.w = 1.0;
+
+        // Add it to the marker list to be published
         list.markers.push_back(marker);
         // cyl_pub->publish(marker);
-
-        // Deactivating old check cylinder function
-        // if (check_cyl(blasterPos, blasterDir, link, linkq, 0.125, 0.4))
-        // {
-        //     RCLCPP_INFO(this->get_logger(), "CYLINDER 1 COLLISION");
-        // }
-        // RCLCPP_INFO(this->get_logger(), "%f %f %f %f", T(0, 0), T(0, 1), T(0, 2), T(0, 3));
-        // RCLCPP_INFO(this->get_logger(), "%f %f %f %f", T(1, 0), T(1, 1), T(1, 2), T(1, 3));
-        // RCLCPP_INFO(this->get_logger(), "%f %f %f %f", T(2, 0), T(2, 1), T(2, 2), T(2, 3));
-        // RCLCPP_INFO(this->get_logger(), "%f %f %f %f", T(3, 0), T(3, 1), T(3, 2), T(3, 3));
 
         Eigen::Vector3f cyl_axis;
         cyl_axis << 0, 0, 1;
         cyl_axis << T.block(0, 0, 3, 3).transpose() * cyl_axis;
+
+        // Send link0 cylinder to be checked if it is colliding with the blaster's direction
         if (check_capsule(link, cyl_axis, 0.125, 0.4, blasterPos, blasterDir))
         {
-            RCLCPP_INFO(this->get_logger(), "CYLINDER 1 COLLISION");
+            col_pub->publish(EE);
         }
-        // else
-        // {
-        //     // RCLCPP_INFO(this->get_logger(), " ");
-        // }
 
-        // Second Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
+        // Second Cylinder --------------------------------------------
         // Note: The second cylinder temporarily disappears when viewed in Rviz. This is due to TF needing time to lookup the transform of the
         // cylinder with respect to the world. Since this is just a marker for visualization purposes, no time is spent on fixing this which
         // could result in delays to calculating collisions of future cylinders
+
+        // Get the current location of the link with respect to the base
         while (!tf_buffer_->canTransform("world", "panda_link3", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
         {
         }
@@ -121,6 +155,7 @@ private:
             return;
         }
 
+        // Create a midpoint between joints 2 and 3 for cylinder 2 to be located and publish this as a transform
         link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         linkq << t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w;
 
@@ -134,9 +169,9 @@ private:
         t.transform.rotation.y = 0;
         t.transform.rotation.z = 0;
         t.transform.rotation.w = 1;
-        // RCLCPP_INFO(this->get_logger(), "coldet %f %f %f %f", link0q(1), link0q(2), link0q(3), link0q(0));
         tf_broadcaster_->sendTransform(t);
 
+        // Create a marker to hold the visuals for RVIZ
         marker.header.frame_id = "cyl2";
         marker.id = 2;
         marker.header.stamp = this->get_clock()->now();
@@ -155,29 +190,26 @@ private:
         marker.pose.orientation.y = 0;
         marker.pose.orientation.z = 0;
         marker.pose.orientation.w = 1;
-        list.markers.push_back(marker);
 
-        // link=t.transform.translation
-        // if (check_capsule(link, cyl_axis, 0.125, 0.4, blasterPos, blasterDir))
-        // if (check_cyl(blasterPos, blasterDir, link, linkq, 0.125, 0.3))
-        // {
-        // RCLCPP_INFO(this->get_logger(), "CYLINDER 2 COLLISION");
-        // }
+        // Add it to the marker list to be published
+        list.markers.push_back(marker);
         cyl_axis << 0, 0, 1;
         cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.3, blasterPos, blasterDir))
         {
-            RCLCPP_INFO(this->get_logger(), "CYLINDER 2 COLLISION");
+            col_pub->publish(EE);
         }
         else
         {
             // RCLCPP_INFO(this->get_logger(), " ");
         }
 
-        // Third Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
+        // Third Cylinder--------------------------------------------
         // Note: The third cylinder temporarily disappears when viewed in Rviz. This is due to TF needing time to lookup the transform of the
         // cylinder with respect to the world. Since this is just a marker for visualization purposes, no time is spent on fixing this which
         // could result in delays to calculating collisions of future cylinders
+
+        // Get the current location of link 5 with respect to the base
         while (!tf_buffer_->canTransform("world", "panda_link5", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
         {
         }
@@ -191,6 +223,8 @@ private:
                         ex.what());
             return;
         }
+
+        // Create a midpoint between joints 5 and 6 for cylinder 3 to be located and publish this as a transform
         link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         linkq << t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w;
 
@@ -207,6 +241,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "coldet %f %f %f %f", link0q(1), link0q(2), link0q(3), link0q(0));
         tf_broadcaster_->sendTransform(t);
 
+        // Create a marker to hold the visuals for RVIZ
         marker.header.frame_id = "cyl3";
         marker.id = 3;
         marker.header.stamp = this->get_clock()->now();
@@ -226,28 +261,17 @@ private:
         marker.pose.orientation.y = 0;
         marker.pose.orientation.z = 0;
         marker.pose.orientation.w = 1;
+        // Add it to the marker list to be published
         list.markers.push_back(marker);
-
-        // Deactivating old function
-        // if (check_cyl(blasterPos, blasterDir, link, linkq, 0.125, 0.5))
-        // {
-        //     // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-        // }
-        // else
-        // {
-        //     // RCLCPP_INFO(this->get_logger(), " ");
-        // }
 
         cyl_axis << 0, 0, 1;
         cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.5, blasterPos, blasterDir))
         {
             RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
+            col_pub->publish(EE);
         }
-        else
-        {
-            // RCLCPP_INFO(this->get_logger(), " ");
-        }
+        
 
         // {    // Fourth Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
         //     // Note: Same as 2nd and 3rd cylinders
@@ -528,6 +552,8 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr cyl_pub;
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
+    rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
+
     rclcpp::Subscription<geometry_msgs::msg::TransformStamped>::SharedPtr transform_sub;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Matrix4f T;

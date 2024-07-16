@@ -9,11 +9,11 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(Eigen3 REQUIRED)
-set(CMAKE_PREFIX_PATH "/home/mithril/franka_ros2_ws/install" ${CMAKE_PREFIX_PATH})
-find_package(messages_cpp REQUIRED)
+# set(CMAKE_PREFIX_PATH "/home/mithril/franka_ros2_ws/install" ${CMAKE_PREFIX_PATH})
 find_package(visualization_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(messages_cpp REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -28,7 +28,15 @@ target_include_directories(
 )
 install(TARGETS
   detector
-  DESTINATION lib/${PROJECT_NAME})
+  LIBRARY DESTINATION lib/${PROJECT_NAME}
+  RUNTIME DESTINATION lib/${PROJECT_NAME})
+
+install(
+  DIRECTORY include/
+  DESTINATION include/coldet_cpp
+  DESTINATION share/${PROJECT_NAME}
+  
+)
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights

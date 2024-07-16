@@ -127,8 +127,9 @@ private:
         long long *iteration_times = (long long *)malloc(LOOP_ITERATIONS * sizeof(long long));
         long long max_time = 0, min_time = 9999999;
         int max_time_iter = 0, min_time_iter = 0;
+        int iter=0;
 
-        for (int iter = 0; iter < LOOP_ITERATIONS; iter++)
+        while (1)
         {
 
             long long time_request_init = UTCTimeMS();
@@ -184,49 +185,50 @@ private:
                 min_time = tResponce;
                 min_time_iter = iter;
             }
+            iter++;
         }
 
-        long long time_final = UTCTimeMS();
+        // long long time_final = UTCTimeMS();
 
-        printf("Program Runtime: %lld ms\n", time_final - time_init);
-        printf("Average runtime per cycle = %lf\n", (double)(time_final - time_init) / (double)LOOP_ITERATIONS);
+        // printf("Program Runtime: %lld ms\n", time_final - time_init);
+        // printf("Average runtime per cycle = %lf\n", (double)(time_final - time_init) / (double)LOOP_ITERATIONS);
 
-        printf("Max time %lld, min time: %lld\n", max_time, min_time);
+        // printf("Max time %lld, min time: %lld\n", max_time, min_time);
 
-        long long quarter_time = 0;
-        for (int i = 0; i < LOOP_ITERATIONS / 4; i++)
-        {
-            quarter_time += iteration_times[i];
-        }
-        quarter_time /= (LOOP_ITERATIONS / 4);
-        printf("First Quarter Average: %lld ms\n", quarter_time);
+        // long long quarter_time = 0;
+        // for (int i = 0; i < LOOP_ITERATIONS / 4; i++)
+        // {
+        //     quarter_time += iteration_times[i];
+        // }
+        // quarter_time /= (LOOP_ITERATIONS / 4);
+        // printf("First Quarter Average: %lld ms\n", quarter_time);
 
-        quarter_time = 0;
-        for (int i = LOOP_ITERATIONS / 4; i < LOOP_ITERATIONS / 2; i++)
-        {
-            quarter_time += iteration_times[i];
-        }
-        quarter_time /= (LOOP_ITERATIONS / 4);
+        // quarter_time = 0;
+        // for (int i = LOOP_ITERATIONS / 4; i < LOOP_ITERATIONS / 2; i++)
+        // {
+        //     quarter_time += iteration_times[i];
+        // }
+        // quarter_time /= (LOOP_ITERATIONS / 4);
 
-        printf("Second Quarter Average: %lld ms\n", quarter_time);
+        // printf("Second Quarter Average: %lld ms\n", quarter_time);
 
-        quarter_time = 0;
-        for (int i = LOOP_ITERATIONS / 2; i < LOOP_ITERATIONS * 3 / 4; i++)
-        {
-            quarter_time += iteration_times[i];
-        }
-        quarter_time /= (LOOP_ITERATIONS / 4);
+        // quarter_time = 0;
+        // for (int i = LOOP_ITERATIONS / 2; i < LOOP_ITERATIONS * 3 / 4; i++)
+        // {
+        //     quarter_time += iteration_times[i];
+        // }
+        // quarter_time /= (LOOP_ITERATIONS / 4);
 
-        printf("Third Quarter Average: %lld ms\n", quarter_time);
+        // printf("Third Quarter Average: %lld ms\n", quarter_time);
 
-        quarter_time = 0;
-        for (int i = LOOP_ITERATIONS * 3 / 4; i < LOOP_ITERATIONS; i++)
-        {
-            quarter_time += iteration_times[i];
-        }
-        quarter_time /= (LOOP_ITERATIONS / 4);
+        // quarter_time = 0;
+        // for (int i = LOOP_ITERATIONS * 3 / 4; i < LOOP_ITERATIONS; i++)
+        // {
+        //     quarter_time += iteration_times[i];
+        // }
+        // quarter_time /= (LOOP_ITERATIONS / 4);
 
-        printf("Fourth Quarter Average: %lld ms\n", quarter_time);
+        // printf("Fourth Quarter Average: %lld ms\n", quarter_time);
 
         close(soc);
         grid_free(&pGrid);

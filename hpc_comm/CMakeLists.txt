@@ -83,17 +83,16 @@ include_directories(/home/mithril)
 # )
 
 install(TARGETS blaster2voxel_conv search_node
-    RUNTIME DESTINATION bin
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib)
+LIBRARY DESTINATION lib/${PROJECT_NAME}
+RUNTIME DESTINATION lib/${PROJECT_NAME})
 
 link_directories(${CMAKE_INSTALL_PREFIX}/lib)
 
-#install(
-#DIRECTORY include/ launch
-#DESTINATION include/hpc_comm
-#DESTINATION share/${PROJECT_NAME}
-#)
+install(
+DIRECTORY include/
+DESTINATION include/hpc_comm
+DESTINATION share/${PROJECT_NAME}
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

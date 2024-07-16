@@ -20,8 +20,8 @@ using namespace std;
 class Blaster2Voxel_Converter : public rclcpp::Node
 {
 public:
-    Eigen::Vector3f min_bound;
-    Eigen::Vector3f max_bound;
+    // Eigen::Vector3f min_bound;
+    // Eigen::Vector3f max_bound;
     // std::vector<bool> accessed[1010100];
     bool accessed[1000000];
     Blaster2Voxel_Converter()
@@ -44,8 +44,8 @@ public:
             "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
 
         // minimum and maximum coords of the grid
-        min_bound << 0, 0, 0;
-        max_bound << xMax, yMax, zMax;
+        // min_bound << 0, 0, 0;
+        // max_bound << SIZE_X, SIZE_Y, SIZE_Z;
 
         // set grid to true to assume all spots are initially valid
         memset(accessed, 1, 1000000 * sizeof(*accessed));
@@ -55,7 +55,7 @@ public:
 
         // Initialize timer at 1kHz
         timer_ = this->create_wall_timer(
-            1ms, std::bind(&Blaster2Voxel_Converter::timer_callback, this));
+        1ms, std::bind(&Blaster2Voxel_Converter::timer_callback, this));
     }
 
 private:
@@ -71,14 +71,14 @@ private:
         t.header.frame_id = "panda_link0";
         t.child_frame_id = "grid_start";
 
-        t.transform.translation.x = min_bound(0) / 100; // divided by 100 to convert from cm to metres
-        t.transform.translation.y = min_bound(1) / 100;
-        t.transform.translation.z = min_bound(2) / 100;
+        t.transform.translation.x = -(float)SIZE_X / 100; // divided by 100 to convert from cm to metres
+        t.transform.translation.y = (float)SIZE_Y / 100;
+        t.transform.translation.z = -(float)SIZE_Z / 100;
 
         t.transform.rotation.x = 0;
         t.transform.rotation.y = 0;
-        t.transform.rotation.z = 0;
-        t.transform.rotation.w = 1;
+        t.transform.rotation.z = -0.7071068;
+        t.transform.rotation.w = 0.7071068;
 
         // broadcast transform to ros2
         tf_stat_bcr_->sendTransform(t);
@@ -89,19 +89,20 @@ private:
         t.header.frame_id = "panda_link0";
         t.child_frame_id = "grid_end";
 
-        RCLCPP_INFO(this->get_logger(), "max_bound %f", max_bound(0));
+        // RCLCPP_INFO(this->get_logger(), "max_bound %f", max_bound(0));
 
-        t.transform.translation.x = max_bound(0) / 100; // divided by 100 to convert from cm to metres
-        t.transform.translation.y = max_bound(1) / 100;
-        t.transform.translation.z = max_bound(2) / 100;
+        t.transform.translation.x = (float)SIZE_X / 100; // divided by 100 to convert from cm to metres
+        t.transform.translation.y = -(float)SIZE_Y / 100;
+        t.transform.translation.z = (float)SIZE_Z / 100;
 
         t.transform.rotation.x = 0;
         t.transform.rotation.y = 0;
-        t.transform.rotation.z = 0;
-        t.transform.rotation.w = 1;
+        t.transform.rotation.z = -0.7071068;
+        t.transform.rotation.w = 0.7071068;
 
         // broadcast transform to ros2
         tf_stat_bcr_->sendTransform(t);
+        RCLCPP_INFO(this->get_logger(), "transform set");
     }
     // function for multipling quaternion by vector
     const Eigen::Vector3f qv(float x, float y, float z, float w, const Eigen::Vector3f &vin)
@@ -123,7 +124,7 @@ private:
 
         // Get transform from blaster to base of robot
         // Since grid is centered at robot base, the blaster position and orientation needs to
-        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion 
+        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion
         // capture frame
         try
         {
@@ -143,7 +144,7 @@ private:
         blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
 
         // Create grid struct for grid search
-        Grid3D grid(min_bound, max_bound, num_x_voxels, num_y_voxels, num_z_voxels);
+        Grid3D grid((Eigen::Vector3f){0, 0, 0}, (Eigen::Vector3f){SIZE_X, SIZE_Y, SIZE_Z}, num_x_voxels, num_y_voxels, num_z_voxels);
 
         // initialize blaster as an infinite ray
         Ray ray(blasterPos, blasterDir);
@@ -182,14 +183,14 @@ private:
         //     blasterDir = qv(msg.qx, msg.qy, msg.qz, msg.qw, v); // Orientation
         // }
     }
-    
+
     const Eigen::Vector3i to3D(int idx)
     {
         int x, y, z;
-        z = idx / (xMax * yMax);
-        idx -= (z * xMax * yMax);
-        y = idx / xMax;
-        x = idx % xMax;
+        z = idx / (SIZE_X * SIZE_Y);
+        idx -= (z * SIZE_X * SIZE_Y);
+        y = idx / SIZE_X;
+        x = idx % SIZE_X;
         Eigen::Vector3i res;
         res << x, y, z;
         return res;

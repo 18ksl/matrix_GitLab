@@ -141,19 +141,24 @@ def generate_launch_description():
             executable='mocaptransform_bcr',
             output='screen',
         ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='transform_pub',
-        #     output='screen',
-        # ),
         Node(
             package='coldet_cpp',
             executable='detector',
             output='screen',
         ),
+        Node(
+            package='hpc_comm',
+            executable='blaster2voxel_conv',
+            output='screen',
+        ),
         # Node(
         #     package='hpc_comm',
-        #     executable='hpc_comm_node',
+        #     executable='search_node',
+        #     output='screen',
+        # ),
+        # Node(
+        #     package='lut_gen_cpp',
+        #     executable='searchresp',
         #     output='screen',
         # ),
 
