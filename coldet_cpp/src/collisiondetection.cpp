@@ -45,7 +45,7 @@ public:
         tf_broadcaster_ =
             std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
-        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Response", 10);
+        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 10);
     }
 
 private:

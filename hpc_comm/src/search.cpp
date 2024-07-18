@@ -12,8 +12,12 @@
 // Custom includes
 #include "hpc_comm/comms.hpp"
 #include "hpc_comm/main.hpp"
+#include "hpc_comm/Ray.h"
+#include "hpc_comm/Grid3D.h"
 #include "messages_cpp/msg/searchresp.hpp"
 #include "messages_cpp/msg/searchreq.hpp"
+#include "constants.hpp"
+#include "hpc_comm/amanatidesWooAlgorithm.h"
 
 // System includes
 #include <stdlib.h>
@@ -24,6 +28,16 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include "rclcpp/rclcpp.hpp"
+#include <string>
+#include "tf2_ros/transform_broadcaster.h"
+#include "tf2/exceptions.h"
+#include "tf2_ros/transform_listener.h"
+#include "tf2_ros/buffer.h"
+#include "tf2_ros/static_transform_broadcaster.h"
+#include "geometry_msgs/msg/transform_stamped.hpp"
+#include <vector>
+#include <iostream>
+#include <Eigen/Eigen>
 
 // Common includes
 #include <time.h>
@@ -35,11 +49,6 @@ extern "C"
 #include "util/definitions.h"
 #include "msgs.h"
 }
-
-// Define Grid sizes
-#define SIZE_X 80
-#define SIZE_Y 80
-#define SIZE_Z 80
 
 // if the port is not defined in definitions.h
 #ifndef PORT
@@ -59,6 +68,18 @@ public:
         // Run initialization of network and save socket
         init();
 
+        // static tf2 ros2 transform to broadcast start and end of grid as transforms (used for visualization in rviz)
+        tf_stat_bcr_ =
+            std::make_unique<tf2_ros::StaticTransformBroadcaster>(this);
+
+        // tf2 buffer required for operation
+        tf_buffer_ =
+            std::make_unique<tf2_ros::Buffer>(this->get_clock());
+
+        // tf2 listener to retrieve transforms
+        tf_listener_ =
+            std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
+
         publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 10);
 
         subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
@@ -69,7 +90,7 @@ private:
     void init()
     {
         /************* BEGIN Network Init *****************/
-        int status, valread, soc;
+        int status, valread;
         struct sockaddr_in serv_addr;
         if ((soc = socket(AF_INET, SOCK_STREAM, 0)) < 0)
         {
@@ -96,9 +117,7 @@ private:
         printf("Connected to server at %lld\n", time_connect);
 
         /************* END Network Init *****************/
-    }
-    void search_request(const messages_cpp::msg::Searchreq &msg)
-    {
+
         /****************** BEGIN GRID INIT *********************/
 
         // Allocate memory for client side grid (test grid)
@@ -120,6 +139,57 @@ private:
         // return 0;
 
         /****************** END Send Init Message *********************/
+    }
+    const Eigen::Vector3f qv(float x, float y, float z, float w, const Eigen::Vector3f &vin)
+    {
+        Eigen::Vector3f vout, q, a, b;
+        q << x, y, z;
+        a = q.cross(vin);
+        a = a + w * vin;
+        b = q.cross(a);
+        vout = vin + 2 * b;
+        return vout;
+    }
+    void search_request(const messages_cpp::msg::Searchreq &msg)
+    {
+        /****************** BEGIN GET BLASTER INFO *********************/
+
+        geometry_msgs::msg::TransformStamped t;
+
+        // Get transform from blaster to base of robot
+        // Since grid is centered at robot base, the blaster position and orientation needs to
+        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion
+        // capture frame
+        try
+        {
+            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
+        // assign the transform position and orientation to global variables
+        blasterPos << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+        // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
+        Eigen::Vector3f v(0, 1, 0);                                                                                         // forward unit vector of blaster
+        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
+
+        // Create grid struct for grid search
+        Grid3D grid((Eigen::Vector3f){0, 0, 0}, (Eigen::Vector3f){SIZE_X, SIZE_Y, SIZE_Z}, SIZE_X, SIZE_Y, SIZE_Z);
+
+        // initialize blaster as an infinite ray
+        Ray ray(blasterPos, blasterDir);
+        /****************** END GET BLASTER INFO *********************/
+
+        /****************** BEGIN GRID INIT *********************/
+
+        // Allocate memory for client side grid (test grid)
+        grid_t *pGrid =
+            grid_new(((cartesian_t){SIZE_X, SIZE_Y, SIZE_Z}));
+
+        /****************** END GRID INIT *********************/
 
         // Get the time before the transmit loop starts
         long long time_init = UTCTimeMS();
@@ -127,66 +197,62 @@ private:
         long long *iteration_times = (long long *)malloc(LOOP_ITERATIONS * sizeof(long long));
         long long max_time = 0, min_time = 9999999;
         int max_time_iter = 0, min_time_iter = 0;
-        int iter=0;
+        int iter = 0;
 
-        while (1)
+        long long time_request_init = UTCTimeMS();
+
+        amanatidesWooAlgorithm(ray, grid, 0.0, 1.0, pGrid->array);
+
+        // cartesian_t start = {msg.start.position.x, msg.start.position.y, msg.start.position.z},
+        //             target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
+
+        // Send a request
+        msg_request_t requestMsg;
+        requestMsg.header.msgtype = eMSGREQUEST;
+        requestMsg.start = {msg.start.position.x, msg.start.position.y, msg.start.position.z};
+        requestMsg.target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
+        requestMsg.orientation = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w};
+        requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
+        requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
+        printf("Packed Size: %d\n", requestMsg.packed_size);
+
+        long long request_time = UTCTimeMS();
+
+        send(soc, &requestMsg, sizeof(msg_request_t), 0);
+        send(soc, requestMsg.packed_grid, requestMsg.packed_size * sizeof(uint32_t), 0);
+        // END Send Request
+
+        printf("Request sent at %lld\n", request_time);
+        printf("Took %lld ms to generate request\n", request_time - time_request_init);
+
+        // WAIT for server responce
+
+        // Server only responds with OK
+        // @WARN UNIMPL
+
+        uint8_t rx_buf[4] = {0, 0, 0, 0};
+        while (rx_buf[0] != 'O' && rx_buf[1] != 'K')
+            recv(soc, rx_buf, 3, MSG_WAITALL);
+        printf("%s\n", rx_buf);
+
+        long long responce_time = UTCTimeMS();
+        printf("Took %lld ms to receive responce to request %d\n", responce_time - request_time, iter);
+
+        long long tResponce = responce_time - request_time;
+
+        iteration_times[iter] = tResponce;
+
+        if (tResponce > max_time)
         {
-
-            long long time_request_init = UTCTimeMS();
-
-            cartesian_t start = {0, 0, 0}, target = {1, 1, 1};
-            printf("Generating Search request:\n");
-            printf("Start: (%d %d %d)\n", start.x, start.y, start.z);
-            printf("Target: (%d %d %d)\n", target.x, target.y, target.z);
-
-            // Send a request
-            msg_request_t requestMsg;
-            requestMsg.header.msgtype = eMSGREQUEST;
-            requestMsg.start = start;
-            requestMsg.target = target;
-            requestMsg.orientation = {0, 0, 0, 0};
-            requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
-            requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
-            printf("Packed Size: %d\n", requestMsg.packed_size);
-
-            long long request_time = UTCTimeMS();
-
-            send(soc, &requestMsg, sizeof(msg_request_t), 0);
-            send(soc, requestMsg.packed_grid, requestMsg.packed_size * sizeof(uint32_t), 0);
-            // END Send Request
-
-            printf("Request sent at %lld\n", request_time);
-            printf("Took %lld ms to generate request\n", request_time - time_request_init);
-
-            // WAIT for server responce
-
-            // Server only responds with OK
-            // @WARN UNIMPL
-
-            uint8_t rx_buf[4] = {0, 0, 0, 0};
-            while (rx_buf[0] != 'O' && rx_buf[1] != 'K')
-                recv(soc, rx_buf, 3, MSG_WAITALL);
-            printf("%s\n", rx_buf);
-
-            long long responce_time = UTCTimeMS();
-            printf("Took %lld ms to receive responce to request %d\n", responce_time - request_time, iter);
-
-            long long tResponce = responce_time - request_time;
-
-            iteration_times[iter] = tResponce;
-
-            if (tResponce > max_time)
-            {
-                max_time = tResponce;
-                max_time_iter = iter;
-            }
-            if (tResponce < min_time && tResponce > 5)
-            {
-                min_time = tResponce;
-                min_time_iter = iter;
-            }
-            iter++;
+            max_time = tResponce;
+            max_time_iter = iter;
         }
+        if (tResponce < min_time && tResponce > 5)
+        {
+            min_time = tResponce;
+            min_time_iter = iter;
+        }
+        iter++;
 
         // long long time_final = UTCTimeMS();
 
@@ -237,6 +303,10 @@ private:
 
     rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<messages_cpp::msg::Searchreq>::SharedPtr subscription_;
+    std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
+    std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+    std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
+    Eigen::Vector3f blasterPos, blasterDir;
     int soc;
 };
 

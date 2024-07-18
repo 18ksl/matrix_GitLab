@@ -33,10 +33,19 @@ add_library(libgrid src/amanatidesWooAlgorithm.cpp)
 ament_target_dependencies(libgrid rclcpp Eigen3 messages_cpp)
 target_include_directories(libgrid PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
-ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
+# add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
+# ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
 
-target_link_libraries(blaster2voxel_conv libgrid)
+add_executable(search_node src/search.cpp)
+ament_target_dependencies(search_node rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
+
+add_executable(gridtransform src/gridtransform_bcr.cpp)
+ament_target_dependencies(gridtransform rclcpp geometry_msgs messages_cpp tf2 tf2_ros)
+
+
+target_link_libraries(search_node HPCclient pthread libgrid)
+
+# target_link_libraries(blaster2voxel_conv libgrid)
 
 target_include_directories(
 	libgrid
@@ -46,6 +55,13 @@ target_include_directories(
         ${EIGEN3_INCLUDE_DIRS}
         ${tf2_ros_INCLUDE_DIRS}
 
+)
+target_include_directories(
+	gridtransform
+        PUBLIC
+        include/hpc_comm
+        ${EIGEN3_INCLUDE_DIRS}
+	${tf2_ros_INCLUDE_DIRS}
 )
 
 # add_executable(search_server src/search_server.cpp)
@@ -65,10 +81,7 @@ target_include_directories(HPCclient
         ${INCLUDE_DIRECTORIES}
 )
 
-add_executable(search_node src/search.cpp)
-ament_target_dependencies(search_node rclcpp messages_cpp geometry_msgs Eigen3 )
 
-target_link_libraries(search_node HPCclient pthread )
 
 include_directories(/home/mithril)
 #add_executable(iktest src/franka_ik_test.cpp)
@@ -83,7 +96,7 @@ include_directories(/home/mithril)
 #   DESTINATION include/
 # )
 
-install(TARGETS blaster2voxel_conv search_node
+install(TARGETS  search_node gridtransform# blaster2voxel_conv
 LIBRARY DESTINATION lib/${PROJECT_NAME}
 RUNTIME DESTINATION lib/${PROJECT_NAME})
 

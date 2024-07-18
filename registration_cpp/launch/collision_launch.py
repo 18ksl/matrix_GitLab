@@ -148,14 +148,14 @@ def generate_launch_description():
         ),
         Node(
             package='hpc_comm',
-            executable='blaster2voxel_conv',
+            executable='search_node',
             output='screen',
         ),
-        # Node(
-        #     package='hpc_comm',
-        #     executable='search_node',
-        #     output='screen',
-        # ),
+        Node(
+            package='hpc_comm',
+            executable='gridtransform',
+            output='screen',
+        ),
         # Node(
         #     package='lut_gen_cpp',
         #     executable='searchresp',

@@ -22,8 +22,6 @@ class Blaster2Voxel_Converter : public rclcpp::Node
 public:
     // Eigen::Vector3f min_bound;
     // Eigen::Vector3f max_bound;
-    // std::vector<bool> accessed[1010100];
-    bool accessed[1000000];
     Blaster2Voxel_Converter()
         : Node("b2v_converter")
     {
@@ -47,8 +45,6 @@ public:
         // min_bound << 0, 0, 0;
         // max_bound << SIZE_X, SIZE_Y, SIZE_Z;
 
-        // set grid to true to assume all spots are initially valid
-        memset(accessed, 1, 1000000 * sizeof(*accessed));
 
         // run transform initializer
         this->transform_init();

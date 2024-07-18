@@ -70,7 +70,7 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     return (tMin < t1 && tMax > t0);
 }
 
-void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, bool accessed[]) noexcept
+void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, unsigned int accessed[]) noexcept
 {
 
     float tMin;
@@ -171,7 +171,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             current_X_index += stepX;
             tMaxX += tDeltaX;
 
-            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = 0;
             count++;
         }
         else if (tMaxY < tMaxZ)
@@ -180,7 +180,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             current_Y_index += stepY;
             tMaxY += tDeltaY;
 
-            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = 0;
             count++;
         }
         else
@@ -189,7 +189,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             current_Z_index += stepZ;
             tMaxZ += tDeltaZ;
 
-            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = 0;
             count++;
         }
     }
