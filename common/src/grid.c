@@ -10,16 +10,6 @@
  */
 #include "grid.h"
 
-grid_t * grid_new(cartesian_t dim){
-    grid_t * grid = malloc(sizeof(grid_t));
-    grid->len = dim.x * dim.y * dim.z;
-    grid->array = (unsigned int*) malloc(grid->len*sizeof(int));
-    *(&grid->max) = *(&dim);
-    for(int i = 0; i < grid->len; i++)
-        grid->array[i] = 1;
-    return grid;
-}
-
 void grid_print(grid_t *grid){
     for(int z = 0; z < grid->max.z; z++){
         printf("Z: %d", z);
@@ -45,35 +35,4 @@ void grid_place_cube(grid_t *grid, cartesian_t start, cartesian_t vol){
     }
 }
 
-void grid_free(grid_t **grid){
-    if(grid == NULL) return;
-    if(*grid == NULL) return;
-    if((*grid)->array != NULL){
-        free((*grid)->array);
-        (*grid)->array = NULL;
-    }
-    if(*grid != NULL){
-        free(*grid);
-        *grid = NULL;
-    }
-}
-
-size_t grid_pack(grid_t *pGrid, uint32_t **outBuffer){
-    size_t packed_size = (pGrid->len+31)/32;
-    *outBuffer = malloc(packed_size*sizeof(uint32_t));
-    memset(*outBuffer, 0, packed_size*sizeof(uint32_t));
-
-    for(size_t i = 0; i < pGrid->len; i++){
-        (*outBuffer)[i/32] |= (uint32_t)((pGrid->array[i] > 0) << (i % 32));
-    }
-    return packed_size;
-}
-
-
-int grid_unpack(grid_t *pGrid, uint32_t *inBuffer){
-    for(size_t i = 0; i < pGrid->len; i++){
-        pGrid->array[i] = ((inBuffer[i/32] & (1U << (i % 32))) > 0);
-    }
-    return pGrid->len;
-}
 

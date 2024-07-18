@@ -15,9 +15,10 @@ find_package(vicontransformpub_cpp REQUIRED)
 find_package(kinematics REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
-find_package(common REQUIRED)
-find_package(Protobuf REQUIRED)
+#find_package(Protobuf REQUIRED)
 include_directories(${PROTOBUF_INCLUDE_DIR})
+
+#add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../common ${CMAKE_CURRENT_SOURCE_DIR}/../common/build)
 
 link_directories(
 	/usr/local/lib/
@@ -48,26 +49,26 @@ target_include_directories(
 )
 
 # add_executable(search_server src/search_server.cpp)
-# ament_target_dependencies(search_server rclcpp messages_cpp Eigen3 geometry_msgs common)
+# ament_target_dependencies(search_server rclcpp messages_cpp Eigen3 geometry_msgs )
 
 # add_executable(search_client src/search_client.cpp)
-# ament_target_dependencies(search_client rclcpp messages_cpp Eigen3 geometry_msgs common)
+# ament_target_dependencies(search_client rclcpp messages_cpp Eigen3 geometry_msgs )
 
 
 add_library(HPCclient src/comms.cpp src/narval.pb.cc)
-ament_target_dependencies(HPCclient rclcpp common Protobuf)
+ament_target_dependencies(HPCclient rclcpp)
 target_include_directories(HPCclient 
   PUBLIC 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../common/include/common
         ${CMAKE_CURRENT_SOURCE_DIR}/include/ 
+        ${CMAKE_CURRENT_SOURCE_DIR}/../common/include
         ${CMAKE_CURRENT_SOURCE_DIR}/include/hpc_comm 
         ${INCLUDE_DIRECTORIES}
 )
 
 add_executable(search_node src/search.cpp)
-ament_target_dependencies(search_node rclcpp messages_cpp geometry_msgs common Eigen3 Protobuf)
+ament_target_dependencies(search_node rclcpp messages_cpp geometry_msgs Eigen3 )
 
-target_link_libraries(search_node HPCclient common pthread)
+target_link_libraries(search_node HPCclient pthread )
 
 include_directories(/home/mithril)
 #add_executable(iktest src/franka_ik_test.cpp)
