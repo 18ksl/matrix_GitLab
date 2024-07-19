@@ -38,6 +38,7 @@
 #include <vector>
 #include <iostream>
 #include <Eigen/Eigen>
+#include "sensor_msgs/msg/joint_state.hpp"
 
 // Common includes
 #include <time.h>
@@ -84,6 +85,9 @@ public:
 
         subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
             "Search_Request", 10, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
+
+        joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
+            "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
     }
 
 private:
@@ -210,6 +214,7 @@ private:
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
         requestMsg.start = {msg.start.position.x, msg.start.position.y, msg.start.position.z};
+        requestMsg.start_wrist_rads=wrist_pos;
         requestMsg.target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
         requestMsg.orientation = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w};
         requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
@@ -300,14 +305,20 @@ private:
         grid_free(&pGrid);
         FREE(iteration_times);
     }
+    void joint_update(const sensor_msgs::msg::JointState &msg) {
+        wrist_pos=msg.position[6];
+    }
 
     rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<messages_cpp::msg::Searchreq>::SharedPtr subscription_;
+    rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joints_subscription_;
+
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
     Eigen::Vector3f blasterPos, blasterDir;
     int soc;
+    float wrist_pos;
 };
 
 int main(int argc, char *argv[])
