@@ -1,1 +1,1 @@
-/usr/bin/cc -fPIC -shared -Wl,-soname,libPathPlannerCommon.so.1 -o libPathPlannerCommon.so.1.0.0 CMakeFiles/PathPlannerCommon.dir/src/grid.c.o 
+/usr/bin/gcc -fPIC  -isystem  -g -shared -Wl,-soname,libPathPlannerCommon.so.1 -o libPathPlannerCommon.so.1.0.0 CMakeFiles/PathPlannerCommon.dir/src/grid.c.o   -L/home/jc204/.local/lib 

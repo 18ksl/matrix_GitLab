@@ -17,7 +17,7 @@
 
 
 typedef struct {
-    int V, // max Vertex ID [1..V]
+    long int V, // max Vertex ID [1..V]
         E, // total number of edges
        *N, // Index Array
        *F; // Vertex ID's accessed by N
@@ -34,8 +34,8 @@ static inline CSR_t* csr_new(int verticies, int edges){
     CSR_t *graph = (CSR_t *) malloc(sizeof(CSR_t));
     graph->V = verticies;
     graph->E = edges;
-    graph->N = (int*) malloc((verticies+1)*sizeof(int));
-    graph->F = (int*) malloc((edges)*sizeof(int));
+    graph->N = (long int*) malloc((verticies+1)*sizeof(long int));
+    graph->F = (long int*) calloc((edges), sizeof(long int));
     return graph;
 }
 
@@ -66,11 +66,11 @@ static inline void csr_free(CSR_t **graph){
  */
 static inline void csr_print_adjacencies(CSR_t *g){
     for(int a = 1; a <= g->V; a++){
-        int *begin = g->F + g->N[a];
-        int *end   = g->F + g->N[1+a];
+        long int *begin = g->F + g->N[a];
+        long int *end   = g->F + g->N[1+a];
         printf("%d: ", a);
-        for(int *b = begin; b < end; b++)
-            printf(" %d", *b);
+        for(long int *b = begin; b < end; b++)
+            printf(" %ld", *b);
         printf("\n");
     }
 }
@@ -78,13 +78,13 @@ static inline void csr_print_adjacencies(CSR_t *g){
 static inline void csr_print_array(CSR_t *g){
     printf("N: ");
     for(int i = 0; i <= g->V+1; i++)
-        printf(" %d ", g->N[i]);
+        printf(" %ld ", g->N[i]);
     printf("\n");
 
     // Print out F
     printf("F: ");
     for(int i = 0; i <= g->E+1; i++)
-        printf(" %d ", g->F[i]);
+        printf(" %ld ", g->F[i]);
     printf("\n");
 }
 

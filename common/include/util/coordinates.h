@@ -17,16 +17,14 @@ typedef struct {
     int x, y, z;
 } cartesian_t;
 
+// Struct to hold an exact position in 3D space
+typedef struct {
+    double x, y, z;
+} position_t;
+
 // Struct to hold a quaternion orientation
 typedef struct {
-    float x, y, z, w;
+    double x, y, z, w;
 } quaternion_t;
-
-// Struct to hold a robot pose
-typedef struct {
-    cartesian_t location;
-    quaternion_t orientation;
-    int elbow_orientation;
-} pose_t;
 
 #endif

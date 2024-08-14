@@ -36,7 +36,7 @@ int main(int argc, char *argv[])
 	// Set desired angle to search
 	double a = atof(argv[1]); // [rad]
 	// Set desired pose of EE
-	pose << .3, .0, .3, .0, .0, 3.1416; // x,y,z: [m] | x,y,z [rad]
+	pose << 30, 0, 30, .0, .0, 3.1416; // x,y,z: [m] | x,y,z [rad]
 
 	// Set printing format to display results to screen
 	Eigen::IOFormat format(-1, 0, " ", "\n", "  ");

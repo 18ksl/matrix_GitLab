@@ -29,6 +29,7 @@ add_library(${PROJECT_NAME}
 		SHARED
 		src/franka_registration_controller.cpp
                 src/test_hpc_controller.cpp
+                src/hpc_response_controller.cpp
 		src/motion_generator.cpp)
 		
 target_include_directories(

@@ -57,23 +57,33 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/mithril/franka_ros2_ws/src/hpc_comm
+CMAKE_SOURCE_DIR = /home/mithril/Documents/matrix/hpc
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/mithril/franka_ros2_ws/build/hpc_comm
+CMAKE_BINARY_DIR = /home/mithril/Documents/matrix/hpc/build
 
 #=============================================================================
 # Targets provided globally by CMake.
 
-# Special rule for the target test
-test:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running tests..."
-	/usr/bin/ctest --force-new-ctest-process $(ARGS)
-.PHONY : test
+# Special rule for the target package
+package: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Run CPack packaging tool..."
+	cd /home/mithril/Documents/matrix/hpc/build && /usr/bin/cpack --config ./CPackConfig.cmake
+.PHONY : package
 
-# Special rule for the target test
-test/fast: test
-.PHONY : test/fast
+# Special rule for the target package
+package/fast: package
+.PHONY : package/fast
+
+# Special rule for the target package_source
+package_source:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Run CPack packaging tool for source..."
+	cd /home/mithril/Documents/matrix/hpc/build && /usr/bin/cpack --config ./CPackSourceConfig.cmake /home/mithril/Documents/matrix/hpc/build/CPackSourceConfig.cmake
+.PHONY : package_source
+
+# Special rule for the target package_source
+package_source/fast: package_source
+.PHONY : package_source/fast
 
 # Special rule for the target edit_cache
 edit_cache:
@@ -142,14 +152,14 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(CMAKE_COMMAND) -E cmake_progress_start /home/mithril/franka_ros2_ws/build/hpc_comm/CMakeFiles /home/mithril/franka_ros2_ws/src/common/build//CMakeFiles/progress.marks
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/franka_ros2_ws/src/common/build/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/mithril/franka_ros2_ws/build/hpc_comm/CMakeFiles 0
+	cd /home/mithril/Documents/matrix/hpc/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/mithril/Documents/matrix/hpc/build/CMakeFiles /home/mithril/Documents/matrix/common/build//CMakeFiles/progress.marks
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/Documents/matrix/common/build/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/mithril/Documents/matrix/hpc/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/franka_ros2_ws/src/common/build/clean
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/Documents/matrix/common/build/clean
 .PHONY : clean
 
 # The main clean target
@@ -158,31 +168,31 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/franka_ros2_ws/src/common/build/preinstall
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/Documents/matrix/common/build/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/franka_ros2_ws/src/common/build/preinstall
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/Documents/matrix/common/build/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/mithril/Documents/matrix/hpc/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Convenience name for target.
-/home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/rule:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/rule
-.PHONY : /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/rule
+/home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/rule:
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/rule
+.PHONY : /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/rule
 
 # Convenience name for target.
-PathPlannerCommon: /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/rule
+PathPlannerCommon: /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/rule
 .PHONY : PathPlannerCommon
 
 # fast build rule for target.
 PathPlannerCommon/fast:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/build
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/build
 .PHONY : PathPlannerCommon/fast
 
 src/grid.o: src/grid.c.o
@@ -190,7 +200,7 @@ src/grid.o: src/grid.c.o
 
 # target to build an object file
 src/grid.c.o:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/src/grid.c.o
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/src/grid.c.o
 .PHONY : src/grid.c.o
 
 src/grid.i: src/grid.c.i
@@ -198,7 +208,7 @@ src/grid.i: src/grid.c.i
 
 # target to preprocess a source file
 src/grid.c.i:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/src/grid.c.i
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/src/grid.c.i
 .PHONY : src/grid.c.i
 
 src/grid.s: src/grid.c.s
@@ -206,7 +216,7 @@ src/grid.s: src/grid.c.s
 
 # target to generate assembly for a file
 src/grid.c.s:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(MAKE) $(MAKESILENT) -f /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/PathPlannerCommon.dir/src/grid.c.s
+	cd /home/mithril/Documents/matrix/hpc/build && $(MAKE) $(MAKESILENT) -f /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/build.make /home/mithril/Documents/matrix/common/build/CMakeFiles/PathPlannerCommon.dir/src/grid.c.s
 .PHONY : src/grid.c.s
 
 # Help Target
@@ -220,8 +230,9 @@ help:
 	@echo "... install/local"
 	@echo "... install/strip"
 	@echo "... list_install_components"
+	@echo "... package"
+	@echo "... package_source"
 	@echo "... rebuild_cache"
-	@echo "... test"
 	@echo "... PathPlannerCommon"
 	@echo "... src/grid.o"
 	@echo "... src/grid.i"
@@ -237,6 +248,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /home/mithril/franka_ros2_ws/build/hpc_comm && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/mithril/Documents/matrix/hpc/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

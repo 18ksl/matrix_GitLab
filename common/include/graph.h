@@ -15,17 +15,13 @@
 #include "grid.h"
 #include "util/definitions.h"
 #include "util/coordinates.h"
-#include "csr.h"
+#include "pcsr.h"
 
 typedef struct {
-    CSR_t *pCSR;
+    pcsr_t *pCSR;
     cartesian_t grid_max;
     int n_elbow_positions;
+    int lg_elbow_positions;
 } graph_t;
-
-typedef struct {
-    size_t len;
-    pose_t points[BUFFER_SIZE];
-} path_t;
 
 #endif

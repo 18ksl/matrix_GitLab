@@ -38,10 +38,10 @@ def generate_launch_description():
     
     franka_xacro_file = os.path.join(get_package_share_directory('franka_description'), 'robots',
                                      'panda_arm.urdf.xacro')
-    robot_description = Command(
-        [FindExecutable(name='xacro'), ' ', franka_xacro_file, ' hand:=', load_gripper,
-         ' robot_ip:=', robot_ip, ' use_fake_hardware:=', use_fake_hardware,
-         ' fake_sensor_commands:=', fake_sensor_commands])
+    # robot_description = Command(
+    #     [FindExecutable(name='xacro'), ' ', franka_xacro_file, ' hand:=', load_gripper,
+    #      ' robot_ip:=', robot_ip, ' use_fake_hardware:=', use_fake_hardware,
+    #      ' fake_sensor_commands:=', fake_sensor_commands])
 
     rviz_file = os.path.join(get_package_share_directory('franka_description'), 'rviz',
                              'visualize_franka.rviz')
@@ -76,13 +76,42 @@ def generate_launch_description():
             default_value='true',
             description='Use Franka Gripper as an end-effector, otherwise, the robot is loaded '
                         'without an end-effector.'),
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            name='robot_state_publisher',
-            output='screen',
-            parameters=[{'robot_description': robot_description}],
-        ),
+
+        
+        # Node(
+        #     package='robot_state_publisher',
+        #     executable='robot_state_publisher',
+        #     name='robot_state_publisher',
+        #     output='screen',
+        #     parameters=[{'robot_description': robot_description}],
+        # ),
+        
+        # Node(
+        #     package='controller_manager',
+        #     executable='ros2_control_node',
+        #     parameters=[{'robot_description': robot_description}, franka_controllers],
+        #     remappings=[('joint_states', 'franka/joint_states')],
+        #     output={
+        #         'stdout': 'screen',
+        #         'stderr': 'screen',
+        #     },
+        #     on_exit=Shutdown(),
+        # ),
+        # Node(
+        #     package='controller_manager',
+        #     executable='spawner',
+        #     arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
+        #     output='screen',
+        # ),
+
+        # IncludeLaunchDescription(
+        #     PythonLaunchDescriptionSource([PathJoinSubstitution(
+        #         [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
+        #     launch_arguments={robot_ip_parameter_name: robot_ip,
+        #                       use_fake_hardware_parameter_name: use_fake_hardware}.items(),
+        #     condition=IfCondition(load_gripper)
+
+        # ),
         Node(
             package='joint_state_publisher',
             executable='joint_state_publisher',
@@ -91,33 +120,6 @@ def generate_launch_description():
                 {'source_list': ['franka/joint_states', 'panda_gripper/joint_states'],
                  'rate': 30}],
         ),
-        Node(
-            package='controller_manager',
-            executable='ros2_control_node',
-            parameters=[{'robot_description': robot_description}, franka_controllers],
-            remappings=[('joint_states', 'franka/joint_states')],
-            output={
-                'stdout': 'screen',
-                'stderr': 'screen',
-            },
-            on_exit=Shutdown(),
-        ),
-        Node(
-            package='controller_manager',
-            executable='spawner',
-            arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
-            output='screen',
-        ),
-
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource([PathJoinSubstitution(
-                [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
-            launch_arguments={robot_ip_parameter_name: robot_ip,
-                              use_fake_hardware_parameter_name: use_fake_hardware}.items(),
-            condition=IfCondition(load_gripper)
-
-        ),
-
         Node(
             package='rviz2',
             executable='rviz2',
@@ -156,10 +158,10 @@ def generate_launch_description():
             executable='gridtransform',
             output='screen',
         ),
-        # Node(
-        #     package='lut_gen_cpp',
-        #     executable='searchresp',
-        #     output='screen',
-        # ),
+        Node(
+            package='lut_gen_cpp',
+            executable='searchresp',
+            output='screen',
+        ),
 
     ])

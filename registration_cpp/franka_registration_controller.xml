@@ -11,4 +11,10 @@
             This controller moves the robot arm to a predetermined location in order to determine the velocity of the robot
         </description>
     </class>
+    <class name="registration_cpp/HPCResponseController"
+           type="hpc_response_controllers::HPCResponseController" base_class_type="controller_interface::ControllerInterface">
+        <description>
+            This controller takes the output from the connected cluster and moves the robot according to the output joints
+        </description>
+    </class>
 </library>

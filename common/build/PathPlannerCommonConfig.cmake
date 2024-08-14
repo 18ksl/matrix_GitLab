@@ -45,13 +45,13 @@ unset(_expectedTargets)
 add_library(PathPlannerCommon SHARED IMPORTED)
 
 set_target_properties(PathPlannerCommon PROPERTIES
-  INTERFACE_INCLUDE_DIRECTORIES "/home/mithril/franka_ros2_ws/src/common/include"
+  INTERFACE_INCLUDE_DIRECTORIES "/home/mithril/Documents/matrix/common/include"
 )
 
 # Import target "PathPlannerCommon" for configuration ""
 set_property(TARGET PathPlannerCommon APPEND PROPERTY IMPORTED_CONFIGURATIONS NOCONFIG)
 set_target_properties(PathPlannerCommon PROPERTIES
-  IMPORTED_LOCATION_NOCONFIG "/home/mithril/franka_ros2_ws/src/common/build/libPathPlannerCommon.so.1.0.0"
+  IMPORTED_LOCATION_NOCONFIG "/home/mithril/Documents/matrix/common/build/libPathPlannerCommon.so.1.0.0"
   IMPORTED_SONAME_NOCONFIG "libPathPlannerCommon.so.1"
   )
 

@@ -1,8 +1,8 @@
-# Install script for directory: /home/mithril/franka_ros2_ws/src/common
+# Install script for directory: /home/mithril/Documents/matrix/common
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/mithril/franka_ros2_ws/install/hpc_comm")
+  set(CMAKE_INSTALL_PREFIX "/usr/local")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -12,7 +12,7 @@ if(NOT DEFINED CMAKE_INSTALL_CONFIG_NAME)
     string(REGEX REPLACE "^[^A-Za-z0-9_]+" ""
            CMAKE_INSTALL_CONFIG_NAME "${BUILD_TYPE}")
   else()
-    set(CMAKE_INSTALL_CONFIG_NAME "")
+    set(CMAKE_INSTALL_CONFIG_NAME "Debug")
   endif()
   message(STATUS "Install configuration: \"${CMAKE_INSTALL_CONFIG_NAME}\"")
 endif()
@@ -55,8 +55,8 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
     endif()
   endforeach()
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE SHARED_LIBRARY FILES
-    "/home/mithril/franka_ros2_ws/src/common/build/libPathPlannerCommon.so.1.0.0"
-    "/home/mithril/franka_ros2_ws/src/common/build/libPathPlannerCommon.so.1"
+    "/home/mithril/Documents/matrix/common/build/libPathPlannerCommon.so.1.0.0"
+    "/home/mithril/Documents/matrix/common/build/libPathPlannerCommon.so.1"
     )
   foreach(file
       "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libPathPlannerCommon.so.1.0.0"
@@ -78,7 +78,7 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
          FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libPathPlannerCommon.so"
          RPATH "")
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE SHARED_LIBRARY FILES "/home/mithril/franka_ros2_ws/src/common/build/libPathPlannerCommon.so")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE SHARED_LIBRARY FILES "/home/mithril/Documents/matrix/common/build/libPathPlannerCommon.so")
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libPathPlannerCommon.so" AND
      NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/libPathPlannerCommon.so")
     if(CMAKE_INSTALL_DO_STRIP)
@@ -88,14 +88,14 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/include/PathPlannerCommon" TYPE FILE FILES "/home/mithril/franka_ros2_ws/src/common/PathPlannerCommon")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/include/PathPlannerCommon" TYPE FILE FILES "/home/mithril/Documents/matrix/common/PathPlannerCommon")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig.cmake")
     file(DIFFERENT EXPORT_FILE_CHANGED FILES
          "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig.cmake"
-         "/home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/Export/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig.cmake")
+         "/home/mithril/Documents/matrix/common/build/CMakeFiles/Export/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig.cmake")
     if(EXPORT_FILE_CHANGED)
       file(GLOB OLD_CONFIG_FILES "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig-*.cmake")
       if(OLD_CONFIG_FILES)
@@ -104,9 +104,9 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
       endif()
     endif()
   endif()
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon" TYPE FILE FILES "/home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/Export/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig.cmake")
-  if("${CMAKE_INSTALL_CONFIG_NAME}" MATCHES "^()$")
-    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon" TYPE FILE FILES "/home/mithril/franka_ros2_ws/src/common/build/CMakeFiles/Export/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig-noconfig.cmake")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon" TYPE FILE FILES "/home/mithril/Documents/matrix/common/build/CMakeFiles/Export/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig.cmake")
+  if("${CMAKE_INSTALL_CONFIG_NAME}" MATCHES "^([Dd][Ee][Bb][Uu][Gg])$")
+    file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/cmake/PathPlannerCommon" TYPE FILE FILES "/home/mithril/Documents/matrix/common/build/CMakeFiles/Export/lib/cmake/PathPlannerCommon/PathPlannerCommonConfig-debug.cmake")
   endif()
 endif()
 

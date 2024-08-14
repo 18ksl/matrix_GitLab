@@ -9,10 +9,8 @@ all: build
 
 ${BUILD_DIR}/Makefile:
 	cmake \
-		-DCMAKE_C_COMPILER=gcc\
-		-DCMAKE_CXX_COMPILER=g++\
+		# -DCMAKE_C_COMPILER=g++\
 		-B${BUILD_DIR} \
-		-S.
 		-DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
 		-DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 		-G "Unix Makefiles" \

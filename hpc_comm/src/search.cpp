@@ -56,6 +56,10 @@ extern "C"
 #define PORT 8085
 #endif
 
+#ifndef ELBOW_POSITIONS
+#define ELBOW_POSITIONS 8UL
+#endif
+
 // Number of iterations to send and recv grid + responce
 #define LOOP_ITERATIONS 100
 using namespace std::chrono_literals;
@@ -83,11 +87,18 @@ public:
 
         publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 10);
 
-        subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
-            "Search_Request", 10, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
+        // subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
+        //     "Search_Request", 10, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
 
-        joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
-            "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
+        // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
+        //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
+
+        timer_ = this->create_wall_timer(
+            1000ms, std::bind(&SearchNode::search_request, this));
+
+        tf2_timer_ = this->create_wall_timer(
+            1ms, std::bind(&SearchNode::tf2_timer_callback, this));
+        flip = true;
     }
 
 private:
@@ -154,31 +165,14 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void search_request(const messages_cpp::msg::Searchreq &msg)
+
+    double shift_calc(long unsigned int i)
+    {
+        return atan((vec_S_W[0] * vec_S_W.norm()) / (vec_S_W[1] * vec_S_W[2])) - ((1.5) / (ELBOW_POSITIONS - 2)) * (ELBOW_POSITIONS / 2 - i);
+    }
+    void search_request() // const messages_cpp::msg::Searchreq &msg
     {
         /****************** BEGIN GET BLASTER INFO *********************/
-
-        geometry_msgs::msg::TransformStamped t;
-
-        // Get transform from blaster to base of robot
-        // Since grid is centered at robot base, the blaster position and orientation needs to
-        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion
-        // capture frame
-        try
-        {
-            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
-        // assign the transform position and orientation to global variables
-        blasterPos << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
-        // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
-        Eigen::Vector3f v(0, 1, 0);                                                                                         // forward unit vector of blaster
-        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
 
         // Create grid struct for grid search
         Grid3D grid((Eigen::Vector3f){0, 0, 0}, (Eigen::Vector3f){SIZE_X, SIZE_Y, SIZE_Z}, SIZE_X, SIZE_Y, SIZE_Z);
@@ -205,7 +199,7 @@ private:
 
         long long time_request_init = UTCTimeMS();
 
-        amanatidesWooAlgorithm(ray, grid, 0.0, 1.0, pGrid->array);
+        // amanatidesWooAlgorithm(ray, grid, 0.0, 1.0, pGrid->array);
 
         // cartesian_t start = {msg.start.position.x, msg.start.position.y, msg.start.position.z},
         //             target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
@@ -213,10 +207,20 @@ private:
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
-        requestMsg.start = {msg.start.position.x, msg.start.position.y, msg.start.position.z};
-        requestMsg.start_wrist_rads=wrist_pos;
-        requestMsg.target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
-        requestMsg.orientation = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w};
+        if (flip == true)
+        {
+            flip = false;
+            requestMsg.start = {70, 70, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {70, 20, 60};
+        }
+        else
+        {
+            flip = true;
+            requestMsg.start = {70, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {70, 60, 60};
+        }
+        requestMsg.start_wrist_rads = shift_calc(ELBOW_POSITIONS / 2);
+        requestMsg.orientation = {0.92, -0.38, 1.32E-12, 3.12E-12};
         requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
         printf("Packed Size: %d\n", requestMsg.packed_size);
@@ -235,79 +239,86 @@ private:
         // Server only responds with OK
         // @WARN UNIMPL
 
-        uint8_t rx_buf[4] = {0, 0, 0, 0};
-        while (rx_buf[0] != 'O' && rx_buf[1] != 'K')
-            recv(soc, rx_buf, 3, MSG_WAITALL);
-        printf("%s\n", rx_buf);
+        msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
+        recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
+        pResp->path = (vec7d_t *)malloc(pResp->path_size);
+        recv(soc, pResp->path, pResp->path_size, MSG_WAITALL);
 
-        long long responce_time = UTCTimeMS();
-        printf("Took %lld ms to receive responce to request %d\n", responce_time - request_time, iter);
+        // long long responce_time = UTCTimeMS();
 
-        long long tResponce = responce_time - request_time;
+        messages_cpp::msg::Searchresp response = messages_cpp::msg::Searchresp();
+        messages_cpp::msg::Vector7 vec = messages_cpp::msg::Vector7();
+        // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
 
-        iteration_times[iter] = tResponce;
-
-        if (tResponce > max_time)
+        for (int i = 0; i < pResp->path_size / sizeof(vec7d_t); i++)
         {
-            max_time = tResponce;
-            max_time_iter = iter;
+            for (int j = 0; j < 7; j++)
+            {
+                vec.q[j] = pResp->path[i][j];
+            }
+            // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
+            response.path.push_back(vec);
         }
-        if (tResponce < min_time && tResponce > 5)
-        {
-            min_time = tResponce;
-            min_time_iter = iter;
-        }
-        iter++;
+        // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest end loop");
+        publisher_->publish(response);
+        // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest published");
 
-        // long long time_final = UTCTimeMS();
-
-        // printf("Program Runtime: %lld ms\n", time_final - time_init);
-        // printf("Average runtime per cycle = %lf\n", (double)(time_final - time_init) / (double)LOOP_ITERATIONS);
-
-        // printf("Max time %lld, min time: %lld\n", max_time, min_time);
-
-        // long long quarter_time = 0;
-        // for (int i = 0; i < LOOP_ITERATIONS / 4; i++)
-        // {
-        //     quarter_time += iteration_times[i];
-        // }
-        // quarter_time /= (LOOP_ITERATIONS / 4);
-        // printf("First Quarter Average: %lld ms\n", quarter_time);
-
-        // quarter_time = 0;
-        // for (int i = LOOP_ITERATIONS / 4; i < LOOP_ITERATIONS / 2; i++)
-        // {
-        //     quarter_time += iteration_times[i];
-        // }
-        // quarter_time /= (LOOP_ITERATIONS / 4);
-
-        // printf("Second Quarter Average: %lld ms\n", quarter_time);
-
-        // quarter_time = 0;
-        // for (int i = LOOP_ITERATIONS / 2; i < LOOP_ITERATIONS * 3 / 4; i++)
-        // {
-        //     quarter_time += iteration_times[i];
-        // }
-        // quarter_time /= (LOOP_ITERATIONS / 4);
-
-        // printf("Third Quarter Average: %lld ms\n", quarter_time);
-
-        // quarter_time = 0;
-        // for (int i = LOOP_ITERATIONS * 3 / 4; i < LOOP_ITERATIONS; i++)
-        // {
-        //     quarter_time += iteration_times[i];
-        // }
-        // quarter_time /= (LOOP_ITERATIONS / 4);
-
-        // printf("Fourth Quarter Average: %lld ms\n", quarter_time);
-
-        close(soc);
+        // close(soc);
         grid_free(&pGrid);
         FREE(iteration_times);
+        // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest done");
     }
-    void joint_update(const sensor_msgs::msg::JointState &msg) {
-        wrist_pos=msg.position[6];
-    }
+    void tf2_timer_callback()
+    {
+        geometry_msgs::msg::TransformStamped t;
+
+        // Get transform from blaster to base of robot
+        // Since grid is centered at robot base, the blaster position and orientation needs to
+        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion
+        // capture frame
+        // try
+        // {
+        //     t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
+        // }
+        // catch (const tf2::TransformException &ex)
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+        //                 ex.what());
+        //     return;
+        // }
+
+        // assign the transform position and orientation to global variables
+        blasterPos << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+        // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
+        Eigen::Vector3f v(0, 1, 0);                                                                                         // forward unit vector of blaster
+        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
+
+        try
+        {
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link5", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        // ex.what());
+                        return;
+        }
+
+        vec_S_W << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+
+        try
+        {
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        // ex.what());
+                        return;
+        }
+        q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
+
+    } // TODO: add in t value to send
 
     rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<messages_cpp::msg::Searchreq>::SharedPtr subscription_;
@@ -316,9 +327,13 @@ private:
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
-    Eigen::Vector3f blasterPos, blasterDir;
+    Eigen::Vector3f blasterPos, blasterDir, vec_S_W;
     int soc;
     float wrist_pos;
+    rclcpp::TimerBase::SharedPtr timer_;
+    rclcpp::TimerBase::SharedPtr tf2_timer_;
+    bool flip;
+    quaternion_t q;
 };
 
 int main(int argc, char *argv[])
