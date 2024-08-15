@@ -32,7 +32,7 @@ namespace franka_registration_controllers
 
         for (int i = 1; i <= num_joints; ++i)
         {
-            config.names.push_back(arm_id_ + "_joint" + std::to_string(i) + "/effort");
+            config.names.push_back(arm_id_ + "_joint" + std::to_string(i) + "/velocity");
         }
         return config;
     }
@@ -75,22 +75,22 @@ namespace franka_registration_controllers
         //
 
         err = path[counter] - q_;
-        // err = q_goal_ - q_;
-        derr = (err - err_last);
-        err_last = err;
-        p = k_gains_.cwiseProduct(err);
-        d = d_gains_.cwiseProduct(derr);
+        // derr = (err - err_last);
+        // err_last = err;
+        // p = k_gains_.cwiseProduct(err);
+        // d = d_gains_.cwiseProduct(derr);
+        Vector7d err_vel=err/(double)start_time_.seconds();
 
-        motorPower = p + d;
+        // motorPower = p + d;
         for (int i = 0; i < 7; i++)
         {
-            if (motorPower(i) < -max_torque(i))
+            if (err_vel(i) < -max_vel(i))
             {
-                motorPower(i) = -max_torque(i) * speed_factor;
+                err_vel(i) = -max_vel(i) * speed_factor;
             }
-            if (motorPower(i) > max_torque(i))
+            if (err_vel(i) > max_vel(i))
             {
-                motorPower(i) = max_torque(i) * speed_factor;
+                err_vel(i) = max_vel(i) * speed_factor;
             }
         }
 
@@ -98,7 +98,7 @@ namespace franka_registration_controllers
         {
             // RCLCPP_INFO(get_node()->get_logger(), "desired pos %d: %f", i + 1, err(i));
 
-            command_interfaces_[i].set_value(motorPower(i));
+            command_interfaces_[i].set_value(err_vel(i));
             avg_error += err(i);
             // RCLCPP_INFO(get_node()->get_logger(), "torque %f", motorPower(i));
         }
