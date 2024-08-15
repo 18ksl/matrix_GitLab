@@ -10,7 +10,7 @@
 
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
-namespace hpc_response_controllers
+namespace franka_registration_controllers
 {
     class HPCResponseController : public controller_interface::ControllerInterface
     {
@@ -36,10 +36,8 @@ namespace hpc_response_controllers
         Vector7d k_gains_;
         Vector7d d_gains_;
         Vector7d tau_d_calculated;
-        Vector7d speeds;
-        float speed_factor = 0.25;
         rclcpp::Time start_time_;
-        rclcpp::Time wait_time_;
+        float speed_factor = 0.25;
         std::unique_ptr<MotionGenerator> motion_generator_;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
@@ -47,8 +45,9 @@ namespace hpc_response_controllers
         void updateJointStates();
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
         std::vector<Vector7d> path;
-        int counter=0; //counter for element of path
+        int counter = 0; // counter for element of path
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
+        Vector7d max_torque = {87, 87, 87, 87, 12, 12, 12};
     };
 
 }

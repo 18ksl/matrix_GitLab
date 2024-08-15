@@ -1,23 +1,27 @@
+// Copyright (c) 2021 Franka Emika GmbH
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 #include <registration_cpp/hpc_response_controller.hpp>
-#include <Eigen/Eigen>
-#include <unistd.h>
+
 #include <cassert>
 #include <cmath>
 #include <exception>
+
+// #include <Eigen/Eigen>
 #include <controller_interface/controller_interface.hpp>
-#include <chrono>
-#include <functional>
-#include <memory>
-#include <string>
-#include <fstream>
 
-#include "rclcpp/rclcpp.hpp"
-#include "std_msgs/msg/string.hpp"
-#include "tf2_ros/transform_listener.h"
-#include "tf2_ros/buffer.h"
-#include "tf2/exceptions.h"
-
-namespace hpc_response_controllers
+namespace franka_registration_controllers
 {
 
     controller_interface::InterfaceConfiguration
@@ -50,13 +54,7 @@ namespace hpc_response_controllers
         const rclcpp::Time & /*time*/,
         const rclcpp::Duration & /*period*/)
     {
-        RCLCPP_INFO(get_node()->get_logger(), "update");
-
         updateJointStates();
-
-        // auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
-        // Vector7d q_desired = motion_generator_output.first;
-
         Vector7d q_desired = path[counter];
 
         const double kAlpha = 0.99;
@@ -67,10 +65,14 @@ namespace hpc_response_controllers
         for (int j = 0; j < 7; ++j)
         {
             avg_error += q_desired[j] - q_[j];
+            if (tau_d_calculated(j) >= max_torque(j))
+            {
+                tau_d_calculated(j) = max_torque(j) * 0.95;
+            }
             command_interfaces_[j].set_value(tau_d_calculated(j));
         }
         avg_error = avg_error / 7;
-        if (counter == path.size() - 1)
+        if (counter >= path.size() - 1)
         {
         }
         else if (avg_error <= abs(0.2))
@@ -83,21 +85,11 @@ namespace hpc_response_controllers
 
     CallbackReturn HPCResponseController::on_init()
     {
-        RCLCPP_INFO(get_node()->get_logger(), "on_init");
+        q_goal_ << 0.4, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
+        path.push_back(q_goal_);
 
-        counter = 0;
-        q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
-        updateJointStates();
-        RCLCPP_INFO(get_node()->get_logger(), "on_init2");
-
-        // path.push_back(q_);
-        RCLCPP_INFO(get_node()->get_logger(), "on_init3");
-
-        tf_buffer_ = std::make_unique<tf2_ros::Buffer>(get_node()->get_clock());
-        tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
         try
         {
-            auto_declare<bool>("process_finished", false);
             auto_declare<std::string>("arm_id", "panda");
             auto_declare<std::vector<double>>("k_gains", {});
             auto_declare<std::vector<double>>("d_gains", {});
@@ -113,11 +105,14 @@ namespace hpc_response_controllers
     CallbackReturn HPCResponseController::on_configure(
         const rclcpp_lifecycle::State & /*previous_state*/)
     {
-        RCLCPP_INFO(get_node()->get_logger(), "on_configure");
-
         arm_id_ = get_node()->get_parameter("arm_id").as_string();
         auto k_gains = get_node()->get_parameter("k_gains").as_double_array();
         auto d_gains = get_node()->get_parameter("d_gains").as_double_array();
+        if (k_gains.empty())
+        {
+            RCLCPP_FATAL(get_node()->get_logger(), "k_gains parameter not set");
+            return CallbackReturn::FAILURE;
+        }
         if (k_gains.size() != static_cast<uint>(num_joints))
         {
             RCLCPP_FATAL(get_node()->get_logger(), "k_gains should be of size %d but is of size %ld",
@@ -147,46 +142,28 @@ namespace hpc_response_controllers
     CallbackReturn HPCResponseController::on_activate(
         const rclcpp_lifecycle::State & /*previous_state*/)
     {
-        RCLCPP_INFO(get_node()->get_logger(), "on_activate");
         updateJointStates();
+        motion_generator_ = std::make_unique<MotionGenerator>(0.2, q_, q_goal_);
+        start_time_ = this->get_node()->now();
         return CallbackReturn::SUCCESS;
     }
 
     void HPCResponseController::updateJointStates()
     {
-        RCLCPP_INFO(get_node()->get_logger(), "updateJointStates");
-
         for (auto i = 0; i < num_joints; ++i)
         {
-            RCLCPP_INFO(get_node()->get_logger(), "1");
             const auto &position_interface = state_interfaces_.at(2 * i);
-            RCLCPP_INFO(get_node()->get_logger(), "2");
             const auto &velocity_interface = state_interfaces_.at(2 * i + 1);
-            RCLCPP_INFO(get_node()->get_logger(), "3");
+
             assert(position_interface.get_interface_name() == "position");
-            RCLCPP_INFO(get_node()->get_logger(), "4");
             assert(velocity_interface.get_interface_name() == "velocity");
-            RCLCPP_INFO(get_node()->get_logger(), "5");
+
             q_(i) = position_interface.get_value();
-            RCLCPP_INFO(get_node()->get_logger(), "6");
             dq_(i) = velocity_interface.get_value();
         }
     }
-    void HPCResponseController::searchresp_callback(const messages_cpp::msg::Searchresp &msg)
-    { // callback function to listen to Search Response topic and get the entire path which is loaded into a global variable
-        RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
-
-        auto path_size = msg.path.size();
-        path.erase(path.begin(), path.end());
-
-        for (int j = 0; j < path_size; j++)
-        {
-            // path.push_back(msg.path[j]);
-            path.push_back((Vector7d){msg.path[j].q[0], msg.path[j].q[1], msg.path[j].q[2], msg.path[j].q[3], msg.path[j].q[4], msg.path[j].q[5], msg.path[j].q[6]});
-        }
-    }
-}
+} // namespace franka_registration_controllers
 #include "pluginlib/class_list_macros.hpp"
 // NOLINTNEXTLINE
-PLUGINLIB_EXPORT_CLASS(hpc_response_controllers::HPCResponseController,
+PLUGINLIB_EXPORT_CLASS(franka_registration_controllers::HPCResponseController,
                        controller_interface::ControllerInterface)

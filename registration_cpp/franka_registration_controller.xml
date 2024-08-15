@@ -12,9 +12,9 @@
         </description>
     </class>
     <class name="registration_cpp/HPCResponseController"
-           type="hpc_response_controllers::HPCResponseController" base_class_type="controller_interface::ControllerInterface">
+           type="franka_registration_controllers::HPCResponseController" base_class_type="controller_interface::ControllerInterface">
         <description>
-            This controller takes the output from the connected cluster and moves the robot according to the output joints
+            This controller takes the output from the connected cluster and moves the robot according to the output path
         </description>
     </class>
 </library>
