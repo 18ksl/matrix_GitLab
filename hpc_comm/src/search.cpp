@@ -94,7 +94,8 @@ public:
         //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
 
         timer_ = this->create_wall_timer(
-            1000ms, std::bind(&SearchNode::search_request, this));
+            5000ms, std::bind(&SearchNode::search_request, this));
+        // search_request();
 
         tf2_timer_ = this->create_wall_timer(
             1ms, std::bind(&SearchNode::tf2_timer_callback, this));
@@ -166,10 +167,10 @@ private:
         return vout;
     }
 
-    double shift_calc(long unsigned int i)
-    {
-        return atan((vec_S_W[0] * vec_S_W.norm()) / (vec_S_W[1] * vec_S_W[2])) - ((1.5) / (ELBOW_POSITIONS - 2)) * (ELBOW_POSITIONS / 2 - i);
-    }
+    // double shift_calc(long unsigned int i)
+    // {
+    //     return atan((vec_S_W[0] * vec_S_W.norm()) / (vec_S_W[1] * vec_S_W[2])) - ((1.5) / (ELBOW_POSITIONS - 2)) * (ELBOW_POSITIONS / 2 - i);
+    // }
     void search_request() // const messages_cpp::msg::Searchreq &msg
     {
         /****************** BEGIN GET BLASTER INFO *********************/
@@ -210,17 +211,17 @@ private:
         if (flip == true)
         {
             flip = false;
-            requestMsg.start = {70, 70, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {70, 20, 60};
+            requestMsg.start = {80, 70, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {80, 20, 60};
         }
         else
         {
             flip = true;
-            requestMsg.start = {70, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {70, 60, 60};
+            requestMsg.start = {80, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {80, 70, 60};
         }
-        requestMsg.start_wrist_rads = shift_calc(ELBOW_POSITIONS / 2);
-        requestMsg.orientation = {0.92, -0.38, 1.32E-12, 3.12E-12};
+        requestMsg.elbow_shift = 4;
+        requestMsg.orientation = {0,0,0,1}; //0.92, -0.38, 1.32E-12, 3.12E-12
         requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
         printf("Packed Size: %d\n", requestMsg.packed_size);
@@ -300,8 +301,8 @@ private:
         catch (const tf2::TransformException &ex)
         {
             // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        // ex.what());
-                        return;
+            // ex.what());
+            return;
         }
 
         vec_S_W << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
@@ -313,8 +314,8 @@ private:
         catch (const tf2::TransformException &ex)
         {
             // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        // ex.what());
-                        return;
+            // ex.what());
+            return;
         }
         q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
 

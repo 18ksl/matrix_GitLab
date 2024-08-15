@@ -4,6 +4,8 @@
 #include <Eigen/Eigen>
 #include "motion_generator.hpp"
 #include <messages_cpp/msg/searchresp.hpp>
+#include <franka_msgs/srv/set_full_collision_behavior.hpp>
+
 #include "tf2_ros/transform_listener.h"
 #include "tf2_ros/buffer.h"
 #include "tf2/exceptions.h"
@@ -37,7 +39,7 @@ namespace franka_registration_controllers
         Vector7d d_gains_;
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
-        float speed_factor = 0.25;
+        double speed_factor = 0.3;
         std::unique_ptr<MotionGenerator> motion_generator_;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
@@ -48,6 +50,7 @@ namespace franka_registration_controllers
         int counter = 0; // counter for element of path
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
         Vector7d max_torque = {87, 87, 87, 87, 12, 12, 12};
+        Vector7d err, derr, err_last, motorPower, p, d;
     };
 
 }

@@ -1,0 +1,135 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.9 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Found rclcpp: 16.0.9 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.5 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.5 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.5 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.6 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.2")  
+-- Found FastRTPS: /opt/ros/humble/include  
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found controller_interface: 2.41.0 (/opt/ros/humble/share/controller_interface/cmake)
+-- Found franka_msgs: 0.0.0 (/home/mithril/franka_ros2_ws/install/franka_msgs/share/franka_msgs/cmake)
+-- Found messages_cpp: 0.0.0 (/home/mithril/franka_ros2_ws/install/messages_cpp/share/messages_cpp/cmake)
+-- Found tf2: 0.25.7 (/opt/ros/humble/share/tf2/cmake)
+-- Found tf2_ros: 0.25.7 (/opt/ros/humble/share/tf2_ros/cmake)
+-- Found generate_parameter_library: 0.3.8 (/opt/ros/humble/share/generate_parameter_library/cmake)
+-- Found parameter_traits: 0.3.8 (/opt/ros/humble/share/parameter_traits/cmake)
+-- Found ament_cmake_clang_format: 0.12.11 (/opt/ros/humble/share/ament_cmake_clang_format/cmake)
+-- Found ament_cmake_copyright: 0.12.11 (/opt/ros/humble/share/ament_cmake_copyright/cmake)
+-- Found ament_cmake_cppcheck: 0.12.11 (/opt/ros/humble/share/ament_cmake_cppcheck/cmake)
+-- Found ament_cmake_flake8: 0.12.11 (/opt/ros/humble/share/ament_cmake_flake8/cmake)
+-- Found ament_cmake_lint_cmake: 0.12.11 (/opt/ros/humble/share/ament_cmake_lint_cmake/cmake)
+-- Found ament_cmake_pep257: 0.12.11 (/opt/ros/humble/share/ament_cmake_pep257/cmake)
+-- Found ament_cmake_xmllint: 0.12.11 (/opt/ros/humble/share/ament_cmake_xmllint/cmake)
+-- Found ament_cmake_gmock: 1.3.9 (/opt/ros/humble/share/ament_cmake_gmock/cmake)
+-- Found controller_manager: 2.41.0 (/opt/ros/humble/share/controller_manager/cmake)
+-- Found ros2_control_test_assets: 2.41.0 (/opt/ros/humble/share/ros2_control_test_assets/cmake)
+-- Found gmock sources under '/opt/ros/humble/src/gmock_vendor': C++ tests using 'Google Mock' will be built
+-- Found ament_cmake_gtest: 1.3.9 (/opt/ros/humble/share/ament_cmake_gtest/cmake)
+-- Found gtest sources under '/opt/ros/humble/src/gtest_vendor': C++ tests using 'Google Test' will be built
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/mithril/franka_ros2_ws/src/build/registration_cpp
+[  7%] [34m[1mRunning `/opt/ros/humble/bin/generate_parameter_library_cpp /home/mithril/franka_ros2_ws/src/build/registration_cpp/franka_registration_controllers_parameters/include//franka_registration_controllers_parameters.hpp /home/mithril/franka_ros2_ws/src/registration_cpp/src/franka_registration_controller_parameters.yaml `[0m
+[ 15%] [32mBuilding CXX object gmock/CMakeFiles/gmock_main.dir/src/gmock_main.cc.o[0m
+[ 23%] [32mBuilding CXX object gmock/CMakeFiles/gmock.dir/src/gmock-all.cc.o[0m
+[ 30%] [32mBuilding CXX object gmock/CMakeFiles/gmock.dir/opt/ros/humble/src/gtest_vendor/src/gtest-all.cc.o[0m
+[ 30%] Built target franka_registration_controllers_parameters
+[ 38%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/franka_registration_controller.cpp.o[0m
+[ 46%] [32m[1mLinking CXX static library libgmock_main.a[0m
+[ 46%] Built target gmock_main
+[ 53%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/test_hpc_controller.cpp.o[0m
+[ 61%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o[0m
+[ 69%] [32m[1mLinking CXX static library libgmock.a[0m
+[ 69%] Built target gmock
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/franka_registration_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type franka_registration_controllers::FrankaRegistrationController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/franka_registration_controller.cpp:370:22:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kfinished[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+  370 |                 bool [01;35m[Kfinished[m[K = motion_generator_output.second;
+      |                      [01;35m[K^~~~~~~~[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/franka_registration_controller.cpp:389:18:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kfinished[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+  389 |             bool [01;35m[Kfinished[m[K = motion_generator_output.second;
+      |                  [01;35m[K^~~~~~~~[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/franka_registration_controller.cpp:[m[K In member function ‘[01m[Kvoid franka_registration_controllers::FrankaRegistrationController::calculateTransform()[m[K’:
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/franka_registration_controller.cpp:561:29:[m[K [01;35m[Kwarning: [m[Kvariable ‘[01m[KS[m[K’ set but not used [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-but-set-variable-Wunused-but-set-variable]8;;[m[K]
+  561 |             Eigen::Vector3d [01;35m[KS[m[K = svd.singularValues();
+      |                             [01;35m[K^[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/test_hpc_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type test_hpc_controllers::TestHPCController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/test_hpc_controller.cpp:190:22:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kfinished[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+  190 |                 bool [01;35m[Kfinished[m[K = motion_generator_output.second;
+      |                      [01;35m[K^~~~~~~~[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/test_hpc_controller.cpp:207:18:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kfinished[m[K’ [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-variable-Wunused-variable]8;;[m[K]
+  207 |             bool [01;35m[Kfinished[m[K = motion_generator_output.second;
+      |                  [01;35m[K^~~~~~~~[m[K
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type franka_registration_controllers::HPCResponseController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
+[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:74:41:[m[K [01;35m[Kwarning: [m[Kcomparison of integer expressions of different signedness: ‘[01m[Kint[m[K’ and ‘[01m[Kstd::vector<Eigen::Matrix<double, 7, 1> >::size_type[m[K’ {aka ‘[01m[Klong unsigned int[m[K’} [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wsign-compare-Wsign-compare]8;;[m[K]
+   74 |         else if ((finished) && ([01;35m[Kcounter < path.size()[m[K))
+      |                                 [01;35m[K~~~~~~~~^~~~~~~~~~~~~[m[K
+[ 76%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/motion_generator.cpp.o[0m
+[ 84%] [32m[1mLinking CXX shared library libregistration_cpp.so[0m
+[ 84%] Built target registration_cpp
+[ 92%] [32mBuilding CXX object CMakeFiles/registration_cpp_test.dir/test/test_load_franka_registration_controller.cpp.o[0m
+[100%] [32m[1mLinking CXX executable registration_cpp_test[0m
+[100%] Built target registration_cpp_test
+-- Install configuration: ""
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/include/franka_registration_controllers_parameters
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/include/franka_registration_controllers_parameters/franka_registration_controllers_parameters.hpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/franka_registration_controller.xml
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/lib/libregistration_cpp.so
+-- Set runtime path of "/home/mithril/franka_ros2_ws/src/install/registration_cpp/lib/libregistration_cpp.so" to ""
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/hpc_response_controller.hpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/test_hpc_controller.hpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/franka_registration_controller.hpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/motion_generator.hpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/test_hpc.py
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/low_level_controller_collision_launch.py
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/franka_registration.py
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/collision_launch.py
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/__pycache__
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/__pycache__/franka_registration.cpython-310.pyc
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/config
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/config/controllers.yaml
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/library_path.sh
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/library_path.dsv
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/package_run_dependencies/registration_cpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/parent_prefix_path/registration_cpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/ament_prefix_path.sh
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/ament_prefix_path.dsv
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/path.sh
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/path.dsv
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.bash
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.sh
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.zsh
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.dsv
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/package.dsv
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/packages/registration_cpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/controller_interface__pluginlib__plugin/registration_cpp
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_libraries-extras.cmake
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/registration_cppConfig.cmake
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/registration_cppConfig-version.cmake
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/package.xml

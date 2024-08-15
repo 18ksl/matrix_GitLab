@@ -36,7 +36,7 @@ typedef struct msg_init_t {
 typedef struct msg_request_t {
     msg_header_t header;
     cartesian_t start;
-    float start_wrist_rads;
+    unsigned int elbow_shift;
     cartesian_t target;
     quaternion_t orientation;
     uint32_t packed_size;

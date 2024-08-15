@@ -51,6 +51,7 @@ ament_target_dependencies(
         messages_cpp
         Franka
         tf2_ros
+        franka_msgs
         #franka_semantic_components
 )
 

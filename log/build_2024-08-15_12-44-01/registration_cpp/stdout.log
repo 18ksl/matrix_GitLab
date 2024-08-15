@@ -1,0 +1,51 @@
+[  7%] Built target franka_registration_controllers_parameters
+[ 30%] Built target gmock
+[35m[1mConsolidate compiler generated dependencies of target registration_cpp[0m
+[ 38%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o[0m
+[ 46%] [32m[1mLinking CXX shared library libregistration_cpp.so[0m
+[ 69%] Built target registration_cpp
+[ 84%] Built target gmock_main
+[ 92%] [32m[1mLinking CXX executable registration_cpp_test[0m
+[100%] Built target registration_cpp_test
+-- Install configuration: ""
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/include/franka_registration_controllers_parameters
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/include/franka_registration_controllers_parameters/franka_registration_controllers_parameters.hpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/franka_registration_controller.xml
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/lib/libregistration_cpp.so
+-- Set runtime path of "/home/mithril/franka_ros2_ws/src/install/registration_cpp/lib/libregistration_cpp.so" to ""
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/hpc_response_controller.hpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/test_hpc_controller.hpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/franka_registration_controller.hpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/motion_generator.hpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/test_hpc.py
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/low_level_controller_collision_launch.py
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/franka_registration.py
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/collision_launch.py
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/__pycache__
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/__pycache__/franka_registration.cpython-310.pyc
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/config
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/config/controllers.yaml
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/library_path.sh
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/library_path.dsv
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/package_run_dependencies/registration_cpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/parent_prefix_path/registration_cpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/ament_prefix_path.sh
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/ament_prefix_path.dsv
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/path.sh
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/path.dsv
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.bash
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.sh
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.zsh
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.dsv
+-- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/package.dsv
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/packages/registration_cpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/controller_interface__pluginlib__plugin/registration_cpp
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_libraries-extras.cmake
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/registration_cppConfig.cmake
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/registration_cppConfig-version.cmake
+-- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/package.xml

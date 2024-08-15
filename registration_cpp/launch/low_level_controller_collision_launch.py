@@ -153,11 +153,11 @@ def generate_launch_description():
         #     executable='detector',
         #     output='screen',
         # ),
-        # Node(
-        #     package='hpc_comm',
-        #     executable='search_node',
-        #     output='screen',
-        # ),
+        Node(
+            package='hpc_comm',
+            executable='search_node',
+            output='screen',
+        ),
         # Node(
         #     package='hpc_comm',
         #     executable='gridtransform',
