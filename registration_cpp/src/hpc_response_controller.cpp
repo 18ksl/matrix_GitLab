@@ -55,43 +55,44 @@ namespace franka_registration_controllers
         const rclcpp::Duration & /*period*/)
     {
         updateJointStates();
-        // Vector7d q_desired = path[counter];
+        Vector7d q_desired = path[counter];
+        auto trajectory_time = this->get_node()->now() - start_time_;
 
-        // const double kAlpha = 0.99;
-        // dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
-        // tau_d_calculated =
-        //     k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
+        auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
+        const double kAlpha = 0.99;
+        dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
+        tau_d_calculated =
+            k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
         double avg_error = 0;
-        // for (int j = 0; j < 7; ++j)
-        // {
-        //     avg_error += q_desired[j] - q_[j];
-        //     if (tau_d_calculated(j) >= max_torque(j))
-        //     {
-        //         tau_d_calculated(j) = max_torque(j) * 0.95;
-        //     }
-        //     command_interfaces_[j].set_value(tau_d_calculated(j));
-        // }
-        // avg_error = avg_error / 7;
-        //
-
-        err = path[counter] - q_;
-        derr = (err - err_last);
-        err_last = err;
-        p = k_gains_.cwiseProduct(err);
-        d = d_gains_.cwiseProduct(derr);
-
-        motorPower = p + d;
-        for (int i = 0; i < 7; i++)
+        for (int j = 0; j < 7; ++j)
         {
-            if (motorPower(i) < -max_torque(i))
+            avg_error += q_desired[j] - q_[j];
+            if (tau_d_calculated(j) >= max_torque(j))
             {
-                motorPower(i) = -max_torque(i) * speed_factor;
+                tau_d_calculated(j) = max_torque(j) * 0.95;
             }
-            if (motorPower(i) > max_torque(i))
-            {
-                motorPower(i) = max_torque(i) * speed_factor;
-            }
+            command_interfaces_[j].set_value(tau_d_calculated(j));
         }
+        avg_error = avg_error / 7;
+
+        // err = path[counter] - q_;
+        // derr = (err - err_last);
+        // err_last = err;
+        // p = k_gains_.cwiseProduct(err);
+        // d = d_gains_.cwiseProduct(derr);
+
+        // motorPower = p + d;
+        // for (int i = 0; i < 7; i++)
+        // {
+        //     if (motorPower(i) < -max_torque(i))
+        //     {
+        //         motorPower(i) = -max_torque(i) * speed_factor;
+        //     }
+        //     if (motorPower(i) > max_torque(i))
+        //     {
+        //         motorPower(i) = max_torque(i) * speed_factor;
+        //     }
+        // }
 
         for (int i = 0; i < 7; i++)
         {
@@ -117,7 +118,7 @@ namespace franka_registration_controllers
         q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
         err_last << 0, 0, 0, 0, 0, 0, 0;
         counter = 0;
-        path.push_back(q_goal_);
+        // path.push_back(q_goal_);
         search_resp_subscription = get_node()->create_subscription<messages_cpp::msg::Searchresp>(
             "/Search_Response", 10,
             std::bind(&HPCResponseController::searchresp_callback, this, std::placeholders::_1));
@@ -212,7 +213,7 @@ namespace franka_registration_controllers
         const rclcpp_lifecycle::State & /*previous_state*/)
     {
         updateJointStates();
-
+        motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_goal_);
         start_time_ = this->get_node()->now();
         return CallbackReturn::SUCCESS;
     }
