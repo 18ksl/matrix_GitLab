@@ -74,10 +74,10 @@ private:
 
         //     RCLCPP_INFO(this->get_logger(), "I heard: '%s'", msg->data.c_str());
         auto path_size = msg->path.size();
-        std::vector<Waypoint<JointState>> path;
+        std::vector<JointState> path;
         Vector7d temp;
-        // for (int i = 0; i < path_size; i++)
-        // {
+        for (int i = 0; i < path_size; i++)
+        {
         // for (int j = 0; j < 7; j++)
         // {
 
@@ -85,14 +85,13 @@ private:
         // }
         Vector7d vec;
         vec << msg->path[path_size-1].q[0], msg->path[path_size-1].q[1], msg->path[path_size-1].q[2], msg->path[path_size-1].q[3], msg->path[path_size-1].q[4], msg->path[path_size-1].q[5], msg->path[path_size-1].q[6];
-        Waypoint<JointState> w({JointState((vec)),
+        
+
+        auto motion = std::make_shared<JointMotion>({JointState((vec)),
                                 ReferenceType::Absolute,
                                 RelativeDynamicsFactor(0.25)});
-        path.push_back(w);
-        // }
-
-        auto motion = std::make_shared<JointWaypointMotion>(path);
-        robot.move(motion, false);
+        robot.move(motion, true);
+        }
         // RCLCPP_INFO(this->get_logger(), "Done Motion.");
     }
     franky::Affine mk_affine(double x, double y, double z, double a = 0, double b = 0, double c = 0)
