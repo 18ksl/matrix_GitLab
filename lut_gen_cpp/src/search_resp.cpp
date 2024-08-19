@@ -72,7 +72,7 @@ private:
     void topic_callback(const messages_cpp::msg::Searchresp::SharedPtr msg)
     {
         auto path_size = msg->path.size();
-        std::vector<Waypoint<JointState>> path;
+        std::vector<JointState> path;
         Vector7d temp;
 
         for (int i = 0; i < path_size; i++)
@@ -104,6 +104,8 @@ private:
         //                                                  RelativeDynamicsFactor(0.25));
         //     robot.move(motion, true);
         // }
+        
+        // RCLCPP_INFO(this->get_logger(), "Done Motion.");
     }
     franky::Affine mk_affine(double x, double y, double z, double a = 0, double b = 0, double c = 0)
     {
