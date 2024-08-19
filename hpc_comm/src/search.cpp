@@ -211,17 +211,17 @@ private:
         if (flip == true)
         {
             flip = false;
-            requestMsg.start = {80, 70, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {80, 20, 60};
+            requestMsg.start = {20, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {70, 20, 60};
         }
         else
         {
             flip = true;
-            requestMsg.start = {80, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {80, 70, 60};
+            requestMsg.start = {70, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {20, 20, 60};
         }
         requestMsg.elbow_shift = 4;
-        requestMsg.orientation = {0,0,0,1}; //0.92, -0.38, 1.32E-12, 3.12E-12
+        requestMsg.orientation = {0.92, -0.38, 1.32E-12, 3.12E-12}; //0.92, -0.38, 1.32E-12, 3.12E-12
         requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
         printf("Packed Size: %d\n", requestMsg.packed_size);

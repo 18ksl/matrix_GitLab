@@ -56,8 +56,8 @@ static inline cartesian_t grid_point(int idx, cartesian_t max)
     cartesian_t c;
     c.z = idx / (max.x * max.y);
     idx -= (c.z * max.x * max.y);
-    c.y = idx / max.x;
-    c.x = idx % max.x;
+    c.x = idx /max.x; // Flip x and y because thats the only way it works
+    c.y = idx % max.x;
     return c;
 }
 
