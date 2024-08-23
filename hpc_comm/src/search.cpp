@@ -22,6 +22,7 @@
 // System includes
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 #include <sys/time.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -48,6 +49,7 @@ extern "C"
 #include "util/benchmark.h"
 #include "util/coordinates.h"
 #include "util/definitions.h"
+#include "util/linalg.h"
 #include "msgs.h"
 }
 
@@ -87,22 +89,41 @@ public:
 
         publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 10);
 
-        // subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
-        //     "Search_Request", 10, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
+        subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
+            "Search_Request", 10, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
 
         // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
         //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
 
-        timer_ = this->create_wall_timer(
-            5000ms, std::bind(&SearchNode::search_request, this));
-        // search_request();
+        // //Timer to test search requests to HPC
+        // timer_ = this->create_wall_timer(
+        //     2000ms, std::bind(&SearchNode::search_request, this));
 
         tf2_timer_ = this->create_wall_timer(
             1ms, std::bind(&SearchNode::tf2_timer_callback, this));
-        flip = true;
+        flip = false;
+        counter = 0;
     }
 
 private:
+    vector_t to_nearest_voxel(vector_t point)
+    {
+        return (vector_t){round(point.x), round(point.y), round(point.z)};
+    }
+
+    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
+    {
+        ray_ort = vec_normalize(ray_ort);
+        for (int i = 0; i < (int)(sqrt(3) * size); i++)
+        {
+            // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
+            ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
+            // ray_vals[i] = round_nearest_half(ray_vals[i]);
+        }
+
+        return;
+    }
+
     void init()
     {
         /************* BEGIN Network Init *****************/
@@ -171,15 +192,18 @@ private:
     // {
     //     return atan((vec_S_W[0] * vec_S_W.norm()) / (vec_S_W[1] * vec_S_W[2])) - ((1.5) / (ELBOW_POSITIONS - 2)) * (ELBOW_POSITIONS / 2 - i);
     // }
-    void search_request() // const messages_cpp::msg::Searchreq &msg
+    void search_request(const messages_cpp::msg::Searchreq &msg) // const messages_cpp::msg::Searchreq &msg
     {
+
         /****************** BEGIN GET BLASTER INFO *********************/
 
         // Create grid struct for grid search
-        Grid3D grid((Eigen::Vector3f){0, 0, 0}, (Eigen::Vector3f){SIZE_X, SIZE_Y, SIZE_Z}, SIZE_X, SIZE_Y, SIZE_Z);
+        // Grid3D grid((Eigen::Vector3f){0, 0, 0}, (Eigen::Vector3f){SIZE_X, SIZE_Y, SIZE_Z}, SIZE_X, SIZE_Y, SIZE_Z);
 
         // initialize blaster as an infinite ray
-        Ray ray(blasterPos, blasterDir);
+        // Ray ray(blasterPos, blasterDir);
+
+        ray_points(ray_orientation, ray_origin, ray_values, SIZE_X);
         /****************** END GET BLASTER INFO *********************/
 
         /****************** BEGIN GRID INIT *********************/
@@ -199,8 +223,16 @@ private:
         int iter = 0;
 
         long long time_request_init = UTCTimeMS();
+        RCLCPP_INFO(this->get_logger(), "Timer Search Reguest");
+        memset(pGrid->array, 1, sizeof(pGrid->array));
 
-        // amanatidesWooAlgorithm(ray, grid, 0.0, 1.0, pGrid->array);
+        for (int i; i < (int)(sqrt(3) * SIZE_X); i++)
+        {
+            if ((ray_values[i].x < SIZE_X) && (ray_values[i].x > 0) && (ray_values[i].y < SIZE_Y) && (ray_values[i].y > 0) && (ray_values[i].z < SIZE_Z) && (ray_values[i].z > 0))
+            {
+                pGrid->array[to1D(ray_values[i])] = 0;
+            }
+        }
 
         // cartesian_t start = {msg.start.position.x, msg.start.position.y, msg.start.position.z},
         //             target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
@@ -208,20 +240,31 @@ private:
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
-        if (flip == true)
-        {
-            flip = false;
-            requestMsg.start = {20, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {70, 20, 60};
-        }
-        else
-        {
-            flip = true;
-            requestMsg.start = {70, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {20, 20, 60};
-        }
-        requestMsg.elbow_shift = 4;
-        requestMsg.orientation = {0.92, -0.38, 1.32E-12, 3.12E-12}; //0.92, -0.38, 1.32E-12, 3.12E-12
+        // if (flip == true)
+        // {
+        //     flip = false;
+        //     requestMsg.start = {70, 50, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        //     requestMsg.target = {70, 20, 60};
+        // }
+        // else
+        // {
+        //     flip = true;
+        //     requestMsg.start = {70, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        //     requestMsg.target = {70, 50, 60};
+        // }
+
+        requestMsg.start = (cartesian_t){msg.start.position.x, msg.start.position.y, msg.start.position.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.target = (cartesian_t){msg.start.position.x, msg.start.position.y, msg.start.position.z};
+        requestMsg.elbow_shift = 0;
+
+        // counter++;
+        // if (counter >= 7)
+        // {
+        //     // counter = 0;
+        // }
+        requestMsg.elbow_shift = 3;
+
+        requestMsg.orientation = q; // 0.92, -0.38, 1.32E-12, 3.12E-12
         requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
         printf("Packed Size: %d\n", requestMsg.packed_size);
@@ -269,6 +312,21 @@ private:
         FREE(iteration_times);
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest done");
     }
+    const Eigen::Vector3i to3D(unsigned int idx)
+    {
+        int x, y, z;
+        z = idx / (SIZE_X * SIZE_Y);
+        idx -= (z * SIZE_X * SIZE_Y);
+        y = idx / SIZE_X;
+        x = idx % SIZE_X;
+        Eigen::Vector3i res;
+        res << x, y, z;
+        return res;
+    }
+    int to1D(vector_t t)
+    {
+        return (t.z * SIZE_X * SIZE_Y) + (t.y * SIZE_X) + t.x;
+    }
     void tf2_timer_callback()
     {
         geometry_msgs::msg::TransformStamped t;
@@ -277,22 +335,25 @@ private:
         // Since grid is centered at robot base, the blaster position and orientation needs to
         // be transformed to that frame, as opposed to its current frame - the vicon frame/motion
         // capture frame
-        // try
-        // {
-        //     t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
-        // }
-        // catch (const tf2::TransformException &ex)
-        // {
-        //     RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-        //                 ex.what());
-        //     return;
-        // }
+        try
+        {
+            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
 
         // assign the transform position and orientation to global variables
-        blasterPos << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+        ray_origin = (vector_t){t.transform.translation.x, t.transform.translation.y, t.transform.translation.z};
+        ray_origin = (vector_t){(int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z};
         // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
         Eigen::Vector3f v(0, 1, 0);                                                                                         // forward unit vector of blaster
         blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
+        ray_orientation = (vector_t){blasterDir(0), blasterDir(1), blasterDir(2)};
+        ray_orientation = (vector_t){round(ray_orientation.x), round(ray_orientation.y), round(ray_orientation.z)};
 
         try
         {
@@ -300,12 +361,10 @@ private:
         }
         catch (const tf2::TransformException &ex)
         {
-            // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-            // ex.what());
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
             return;
         }
-
-        vec_S_W << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
 
         try
         {
@@ -334,7 +393,11 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::TimerBase::SharedPtr tf2_timer_;
     bool flip;
+    int counter;
     quaternion_t q;
+    vector_t ray_orientation;
+    vector_t ray_origin;
+    vector_t *ray_values = (vector_t *)malloc(sizeof(vector_t) * (int)(sqrt(3) * SIZE_X));
 };
 
 int main(int argc, char *argv[])

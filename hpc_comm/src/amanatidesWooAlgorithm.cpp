@@ -6,8 +6,6 @@
 // Macro defined to avoid unnecessary checks with NaNs when using std::max
 #define MAX(a, b) ((a > b ? a : b))
 
-
-
 // Uses the improved version of Smit's algorithm to determine if the given ray will intersect
 // the grid between tMin and tMax. This version causes an additional efficiency penalty,
 // but takes into account the negative zero case.
@@ -19,6 +17,7 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
 {
     float tYMin, tYMax, tZMin, tZMax;
     const float x_inv_dir = 1 / ray.direction().x();
+    printf("x inv_ %f", x_inv_dir);
     if (x_inv_dir >= 0)
     {
         tMin = (grid.minBound().x() - ray.origin().x()) * x_inv_dir;
@@ -31,6 +30,8 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     }
 
     const float y_inv_dir = 1 / ray.direction().y();
+    printf("y inv_ %f", x_inv_dir);
+
     if (y_inv_dir >= 0)
     {
         tYMin = (grid.minBound().y() - ray.origin().y()) * y_inv_dir;
@@ -50,6 +51,8 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
         tMax = tYMax;
 
     const float z_inv_dir = 1 / ray.direction().z();
+    printf("z inv_ %f", x_inv_dir);
+
     if (z_inv_dir >= 0)
     {
         tZMin = (grid.minBound().z() - ray.origin().z()) * z_inv_dir;
@@ -70,14 +73,20 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     return (tMin < t1 && tMax > t0);
 }
 
-void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, unsigned int accessed[]) noexcept
+void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, unsigned int *accessed) noexcept
 {
 
     float tMin;
     float tMax;
     const bool ray_intersects_grid = rayBoxIntersection(ray, grid, tMin, tMax, t0, t1);
+    // printf("BEFORE");
+    memset(accessed, 1, sizeof(&accessed));
+    // printf("AFTER");
     if (!ray_intersects_grid)
+    {
+        printf("returned?");
         return;
+    }
 
     tMin = MAX(tMin, t0);
     tMax = MAX(tMax, t1);

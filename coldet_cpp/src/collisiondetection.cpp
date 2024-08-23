@@ -61,12 +61,13 @@ private:
         messages_cpp::msg::Searchreq EE;
 
         // Get end effector location using ROS TF2
-        while (!tf_buffer_->canTransform("grid_start", "panda_link7", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
-        {
-        }
+        // while (!tf_buffer_->canTransform("grid_start", "panda_link7", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "tryna find link 7");
+        // }
         try
         {
-            t = tf_buffer_->lookupTransform("grid_start", "panda_link7", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("panda_link7", "grid_start", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
@@ -132,6 +133,8 @@ private:
         // Send link0 cylinder to be checked if it is colliding with the blaster's direction
         if (check_capsule(link, cyl_axis, 0.125, 0.4, blasterPos, blasterDir))
         {
+            // RCLCPP_INFO(this->get_logger(), "CYLINDER 1");
+
             col_pub->publish(EE);
         }
 
@@ -141,9 +144,10 @@ private:
         // could result in delays to calculating collisions of future cylinders
 
         // Get the current location of the link with respect to the base
-        while (!tf_buffer_->canTransform("world", "panda_link3", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
-        {
-        }
+        // while (!tf_buffer_->canTransform("world", "panda_link3", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "tryna find link 3");
+        // }
         try
         {
             t = tf_buffer_->lookupTransform("world", "panda_link3", tf2::TimePoint(), 0ms);
@@ -197,11 +201,9 @@ private:
         cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.3, blasterPos, blasterDir))
         {
+            // RCLCPP_INFO(this->get_logger(), "CYLINDER 2");
+
             col_pub->publish(EE);
-        }
-        else
-        {
-            // RCLCPP_INFO(this->get_logger(), " ");
         }
 
         // Third Cylinder--------------------------------------------
@@ -210,9 +212,10 @@ private:
         // could result in delays to calculating collisions of future cylinders
 
         // Get the current location of link 5 with respect to the base
-        while (!tf_buffer_->canTransform("world", "panda_link5", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
-        {
-        }
+        // while (!tf_buffer_->canTransform("world", "panda_link5", tf2::TimePointZero, 0ms, &msg) && rclcpp::ok())
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "tryna find link 5");
+        // }
         try
         {
             t = tf_buffer_->lookupTransform("world", "panda_link5", tf2::TimePoint(), 0ms);
@@ -268,10 +271,9 @@ private:
         cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.5, blasterPos, blasterDir))
         {
-            RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
+            // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
             col_pub->publish(EE);
         }
-        
 
         // {    // Fourth Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
         //     // Note: Same as 2nd and 3rd cylinders

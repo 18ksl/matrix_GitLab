@@ -9,7 +9,6 @@
 #include <fstream>
 #include "constants.hpp"
 
-
 class GridPublisher : public rclcpp::Node
 {
 public:
@@ -37,14 +36,14 @@ private:
         t.header.frame_id = "panda_link0";
         t.child_frame_id = "grid_start";
 
-        t.transform.translation.x = -(float)SIZE_X / 100; // divided by 100 to convert from cm to metres
-        t.transform.translation.y = (float)SIZE_Y / 100;
-        t.transform.translation.z = -(float)SIZE_Z / 100;
+        t.transform.translation.x = -(double)SIZE_X / 200.0; // divided by 100 to convert from cm to metres and by 2 because its 80 total in both directions
+        t.transform.translation.y = -(double)SIZE_Y / 200.0;
+        t.transform.translation.z = 0.0;
 
         t.transform.rotation.x = 0;
         t.transform.rotation.y = 0;
-        t.transform.rotation.z = -0.7071068;
-        t.transform.rotation.w = 0.7071068;
+        t.transform.rotation.z = 0; //-0.7071068
+        t.transform.rotation.w = 1; // 0.7071068
 
         // broadcast transform to ros2
         tf_stat_bcr_->sendTransform(t);
@@ -57,20 +56,19 @@ private:
 
         // RCLCPP_INFO(this->get_logger(), "max_bound %f", max_bound(0));
 
-        t.transform.translation.x = (float)SIZE_X / 100; // divided by 100 to convert from cm to metres
-        t.transform.translation.y = -(float)SIZE_Y / 100;
-        t.transform.translation.z = (float)SIZE_Z / 100;
+        t.transform.translation.x = (double)SIZE_X / 200.0; // divided by 100 to convert from cm to metres
+        t.transform.translation.y = (double)SIZE_Y / 200.0;
+        t.transform.translation.z = (double)SIZE_Z / 100.0; // not the z axis tho, thats still 80 from the base of the robot to the top
 
         t.transform.rotation.x = 0;
         t.transform.rotation.y = 0;
-        t.transform.rotation.z = -0.7071068;
-        t.transform.rotation.w = 0.7071068;
+        t.transform.rotation.z = 0; //-0.7071068
+        t.transform.rotation.w = 1; // 0.7071068
 
         // broadcast transform to ros2
         tf_stat_bcr_->sendTransform(t);
         RCLCPP_INFO(this->get_logger(), "transform set");
     }
-    
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
 };
 

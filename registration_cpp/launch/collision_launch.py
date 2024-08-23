@@ -38,10 +38,10 @@ def generate_launch_description():
     
     franka_xacro_file = os.path.join(get_package_share_directory('franka_description'), 'robots',
                                      'panda_arm.urdf.xacro')
-    # robot_description = Command(
-    #     [FindExecutable(name='xacro'), ' ', franka_xacro_file, ' hand:=', load_gripper,
-    #      ' robot_ip:=', robot_ip, ' use_fake_hardware:=', use_fake_hardware,
-    #      ' fake_sensor_commands:=', fake_sensor_commands])
+    robot_description = Command(
+        [FindExecutable(name='xacro'), ' ', franka_xacro_file, ' hand:=', load_gripper,
+         ' robot_ip:=', robot_ip, ' use_fake_hardware:=', use_fake_hardware,
+         ' fake_sensor_commands:=', fake_sensor_commands])
 
     rviz_file = os.path.join(get_package_share_directory('franka_description'), 'rviz',
                              'visualize_franka.rviz')
@@ -78,89 +78,95 @@ def generate_launch_description():
                         'without an end-effector.'),
 
         
-        # Node(
-        #     package='robot_state_publisher',
-        #     executable='robot_state_publisher',
-        #     name='robot_state_publisher',
-        #     output='screen',
-        #     parameters=[{'robot_description': robot_description}],
-        # ),
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            output='screen',
+            parameters=[{'robot_description': robot_description}],
+        ),
         
-        # Node(
-        #     package='controller_manager',
-        #     executable='ros2_control_node',
-        #     parameters=[{'robot_description': robot_description}, franka_controllers],
-        #     remappings=[('joint_states', 'franka/joint_states')],
-        #     output={
-        #         'stdout': 'screen',
-        #         'stderr': 'screen',
-        #     },
-        #     on_exit=Shutdown(),
-        # ),
-        # Node(
-        #     package='controller_manager',
-        #     executable='spawner',
-        #     arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
-        #     output='screen',
-        # ),
+        Node(
+            package='controller_manager',
+            executable='ros2_control_node',
+            parameters=[{'robot_description': robot_description}, franka_controllers],
+            remappings=[('joint_states', 'franka/joint_states')],
+            output={
+                'stdout': 'screen',
+                'stderr': 'screen',
+            },
+            on_exit=Shutdown(),
+        ),
+        Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
+            output='screen',
+        ),
 
-        # IncludeLaunchDescription(
-        #     PythonLaunchDescriptionSource([PathJoinSubstitution(
-        #         [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
-        #     launch_arguments={robot_ip_parameter_name: robot_ip,
-        #                       use_fake_hardware_parameter_name: use_fake_hardware}.items(),
-        #     condition=IfCondition(load_gripper)
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource([PathJoinSubstitution(
+                [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
+            launch_arguments={robot_ip_parameter_name: robot_ip,
+                              use_fake_hardware_parameter_name: use_fake_hardware}.items(),
+            condition=IfCondition(load_gripper)
 
-        # ),
+        ),
         Node(
             package='joint_state_publisher',
             executable='joint_state_publisher',
             name='joint_state_publisher',
             parameters=[
                 {'source_list': ['franka/joint_states', 'panda_gripper/joint_states'],
-                 'rate': 30}],
+                 'rate': 300}],
         ),
-        # Node(
-        #     package='rviz2',
-        #     executable='rviz2',
-        #     name='rviz2',
-        #     arguments=['--display-config', rviz_file],
-        #     condition=IfCondition(use_rviz)
-        # ),
-        # Node(
-        #     package='udp_receiver',
-        #     executable='receiver',
-            
-        #     output='screen',
-        # ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='blasterpub',
-        #     output='screen',
-        # ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='mocaptransform_bcr',
-        #     output='screen',
-        # ),
-        # Node(
-        #     package='coldet_cpp',
-        #     executable='detector',
-        #     output='screen',
-        # ),
         Node(
-            package='hpc_comm',
-            executable='search_node',
+            package='rviz2',
+            executable='rviz2',
+            name='rviz2',
+            arguments=['--display-config', rviz_file],
+            condition=IfCondition(use_rviz)
+        ),
+        Node(
+            package='udp_receiver',
+            executable='receiver',
+            
+            output='screen',
+        ),
+        Node(
+            package='vicontransformpub_cpp',
+            executable='blasterpub',
+            output='screen',
+        ),
+        Node(
+            package='vicontransformpub_cpp',
+            executable='mocaptransform_bcr',
+            output='screen',
+        ),
+        Node(
+            package='coldet_cpp',
+            executable='detector',
             output='screen',
         ),
         # Node(
         #     package='hpc_comm',
-        #     executable='gridtransform',
+        #     executable='search_node',
         #     output='screen',
         # ),
         Node(
-            package='lut_gen_cpp',
-            executable='searchresp',
+            package='hpc_comm',
+            executable='gridtransform',
+            output='screen',
+        ),
+        # Node(
+        #     package='lut_gen_cpp',
+        #     executable='searchresp',
+        #     output='screen',
+        # ),
+        # old node used for testing if the blaster was being voxelized
+        Node(
+            package='hpc_comm',
+            executable='blaster2voxel_conv',
             output='screen',
         ),
 

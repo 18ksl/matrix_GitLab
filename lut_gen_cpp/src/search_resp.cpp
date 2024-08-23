@@ -79,33 +79,20 @@ private:
         {
             Vector7d vec;
             vec << msg->path[i].q[0], msg->path[i].q[1], msg->path[i].q[2], msg->path[i].q[3], msg->path[i].q[4], msg->path[i].q[5], msg->path[i].q[6];
+            for (int j = 0; j < 7; j++)
+            {
+                if (isnan(vec(j)))
+                    vec(j) = 0;
+            }
             Waypoint<JointState> w({JointState(vec),
                                     ReferenceType::Absolute,
-                                    RelativeDynamicsFactor(0.5)});
+                                    RelativeDynamicsFactor(0.95)});
 
-            path.push_back(w);
+            // path.push_back(w);
             auto motion = std::make_shared<JointWaypointMotion>(std::vector{w});
-            // auto motion = std::make_shared<JointMotion>(JointState(vec),
-            //                                             ReferenceType::Absolute,
-            //                                             RelativeDynamicsFactor(0.25));
+
             robot.move(motion, true);
         }
-
-        // auto path_size = msg->path.size();
-        // std::vector<JointState> path;
-        // Vector7d temp;
-        // for (int i = 0; i < path_size; i++)
-        // {
-        //     Vector7d vec;
-        //     vec << msg->path[i].q[0], msg->path[i].q[1], msg->path[i].q[2], msg->path[i].q[3], msg->path[i].q[4], msg->path[i].q[5], msg->path[i].q[6];
-
-        //     auto motion = std::make_shared<JointMotion>(JointState(vec),
-        //                                                  ReferenceType::Absolute,
-        //                                                  RelativeDynamicsFactor(0.25));
-        //     robot.move(motion, true);
-        // }
-        
-        // RCLCPP_INFO(this->get_logger(), "Done Motion.");
     }
     franky::Affine mk_affine(double x, double y, double z, double a = 0, double b = 0, double c = 0)
     {

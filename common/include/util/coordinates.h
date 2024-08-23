@@ -20,7 +20,7 @@ typedef struct {
 // Struct to hold an exact position in 3D space
 typedef struct {
     double x, y, z;
-} position_t;
+} vector_t;
 
 // Struct to hold a quaternion orientation
 typedef struct {

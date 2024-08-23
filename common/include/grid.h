@@ -71,10 +71,10 @@ static inline cartesian_t grid_point(int idx, cartesian_t max)
  * @param max The maximum range of the array (typically array.max)
  * @returns The 3D position referenced to the robot base
  */
-static inline position_t grid_position(int idx, cartesian_t max)
+static inline vector_t grid_position(int idx, cartesian_t max)
 {
     cartesian_t c = grid_point(idx, max);
-    return (position_t){(float)(c.x - (max.x >> 1)), (float)(c.y - (max.y >> 1)), (float)(c.z)};
+    return (vector_t){(float)(c.x - (max.x >> 1)), (float)(c.y - (max.y >> 1)), (float)(c.z)};
 }
 
 /**

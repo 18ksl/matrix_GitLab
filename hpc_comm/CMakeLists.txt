@@ -16,6 +16,7 @@ find_package(vicontransformpub_cpp REQUIRED)
 find_package(kinematics REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(visualization_msgs REQUIRED)
 #find_package(Protobuf REQUIRED)
 include_directories(${PROTOBUF_INCLUDE_DIR})
 
@@ -34,8 +35,8 @@ add_library(libgrid src/amanatidesWooAlgorithm.cpp)
 ament_target_dependencies(libgrid rclcpp Eigen3 messages_cpp)
 target_include_directories(libgrid PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-# add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
-# ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs)
+add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
+ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
 
 add_executable(search_node src/search.cpp)
 ament_target_dependencies(search_node rclcpp Eigen3 messages_cpp vicontransformpub_cpp tf2 tf2_ros geometry_msgs sensor_msgs)
@@ -46,7 +47,7 @@ ament_target_dependencies(gridtransform rclcpp geometry_msgs messages_cpp tf2 tf
 
 target_link_libraries(search_node HPCclient pthread libgrid)
 
-# target_link_libraries(blaster2voxel_conv libgrid)
+target_link_libraries(blaster2voxel_conv HPCclient libgrid)
 
 target_include_directories(
 	libgrid
@@ -59,6 +60,14 @@ target_include_directories(
 )
 target_include_directories(
 	gridtransform
+        PUBLIC
+        include/hpc_comm
+        ${EIGEN3_INCLUDE_DIRS}
+	${tf2_ros_INCLUDE_DIRS}
+)
+
+target_include_directories(
+	blaster2voxel_conv
         PUBLIC
         include/hpc_comm
         ${EIGEN3_INCLUDE_DIRS}
@@ -97,7 +106,7 @@ include_directories(/home/mithril)
 #   DESTINATION include/
 # )
 
-install(TARGETS  search_node gridtransform# blaster2voxel_conv
+install(TARGETS  search_node gridtransform blaster2voxel_conv
 LIBRARY DESTINATION lib/${PROJECT_NAME}
 RUNTIME DESTINATION lib/${PROJECT_NAME})
 
