@@ -44,8 +44,11 @@ public:
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
         // Create subscriber that retrieves blaster position and orientation from topic
-        blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
-            "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
+        // blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
+        //     "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
+
+        // Create timer that updates local blaster position and orientation
+        blaster_timer_ = this->create_wall_timer(100ms, std::bind(&Blaster2Voxel_Converter::blaster_callback, this));
 
         // minimum and maximum coords of the grid
         // min_bound << 0, 0, 0;
@@ -151,13 +154,11 @@ private:
 
         // assign the transform position and orientation to global variables
         ray_origin = (vector_t){t.transform.translation.x * 100, t.transform.translation.y * 100, t.transform.translation.z * 100};
-        ray_origin = (vector_t){(int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z};
+        ray_origin = (vector_t){round(ray_origin.x), round(ray_origin.y), round(ray_origin.z)};
         // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
-        Eigen::Vector3f v(0, 1, 0);                                                                                         // forward unit vector of blaster
-        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
-        blasterDir = blasterDir.normalized();
-        ray_orientation = (vector_t){blasterDir(0), blasterDir(1), blasterDir(2)};
-        ray_orientation = (vector_t){round(ray_orientation.x), round(ray_orientation.y), round(ray_orientation.z)};
+        // forward unit vector of blaster
+        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3f){0, 1, 0}).normalized(); // Orientation
+        ray_orientation = (vector_t){round(blasterDir(0)), round(blasterDir(1)), round(blasterDir(2))};
 
         RCLCPP_INFO(get_logger(), "\n\norientation: %d %d %d\n", (int)ray_orientation.x, (int)ray_orientation.y, (int)ray_orientation.z);
         RCLCPP_INFO(get_logger(), "origin: %d %d %d\n\n\n", (int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z);
@@ -177,7 +178,7 @@ private:
         visualization_msgs::msg::MarkerArray list;
         RCLCPP_INFO(get_logger(), "\n");
 
-        for (int i; i < 138; i++)
+        for (int i=0; i < 138; i++)
         {
             // if ((ray_values[i].x < SIZE_X) && (ray_values[i].x > 0) && (ray_values[i].y < SIZE_Y) && (ray_values[i].y > 0) && (ray_values[i].z < SIZE_Z) && (ray_values[i].z > 0))
             // {
@@ -214,22 +215,22 @@ private:
         // Print time to log
         // RCLCPP_INFO(get_logger(), "  Time: %f millisec\n", time);
     }
-    // stores blaster information
-    void blaster_callback(const messages_cpp::msg::Objectros &msg)
-    {
-        geometry_msgs::msg::TransformStamped t;
+    // // stores blaster information
+    // void blaster_callback()
+    // {
+    //     geometry_msgs::msg::TransformStamped t;
 
-        try
-        {
-            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
-    }
+    //     try
+    //     {
+    //         t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
+    //     }
+    //     catch (const tf2::TransformException &ex)
+    //     {
+    //         RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+    //                     ex.what());
+    //         return;
+    //     }
+    // }
 
     const Eigen::Vector3i to3D(int idx)
     {
