@@ -76,6 +76,8 @@ def generate_launch_description():
             default_value='true',
             description='Use Franka Gripper as an end-effector, otherwise, the robot is loaded '
                         'without an end-effector.'),
+
+        
         Node(
             package='robot_state_publisher',
             executable='robot_state_publisher',
@@ -83,14 +85,7 @@ def generate_launch_description():
             output='screen',
             parameters=[{'robot_description': robot_description}],
         ),
-        Node(
-            package='joint_state_publisher',
-            executable='joint_state_publisher',
-            name='joint_state_publisher',
-            parameters=[
-                {'source_list': ['franka/joint_states', 'panda_gripper/joint_states'],
-                 'rate': 30}],
-        ),
+        
         Node(
             package='controller_manager',
             executable='ros2_control_node',
@@ -117,7 +112,14 @@ def generate_launch_description():
             condition=IfCondition(load_gripper)
 
         ),
-
+        Node(
+            package='joint_state_publisher',
+            executable='joint_state_publisher',
+            name='joint_state_publisher',
+            parameters=[
+                {'source_list': ['franka/joint_states', 'panda_gripper/joint_states'],
+                 'rate': 300}],
+        ),
         Node(
             package='rviz2',
             executable='rviz2',
@@ -141,11 +143,6 @@ def generate_launch_description():
             executable='mocaptransform_bcr',
             output='screen',
         ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='transform_pub',
-        #     output='screen',
-        # ),
         Node(
             package='coldet_cpp',
             executable='detector',
@@ -153,8 +150,24 @@ def generate_launch_description():
         ),
         # Node(
         #     package='hpc_comm',
-        #     executable='hpc_comm_node',
+        #     executable='search_node',
         #     output='screen',
         # ),
+        Node(
+            package='hpc_comm',
+            executable='gridtransform',
+            output='screen',
+        ),
+        # Node(
+        #     package='lut_gen_cpp',
+        #     executable='searchresp',
+        #     output='screen',
+        # ),
+        # old node used for testing if the blaster was being voxelized
+        Node(
+            package='hpc_comm',
+            executable='blaster2voxel_conv',
+            output='screen',
+        ),
 
     ])

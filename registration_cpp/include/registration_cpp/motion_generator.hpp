@@ -67,7 +67,9 @@ class MotionGenerator {
 
   double time_ = 0.0;
 
-  Vector7d dq_max_ = (Vector7d() << 2.0, 2.0, 2.0, 2.0, 2.5, 2.5, 2.5).finished();  // in m/s
-  Vector7d ddq_max_start_ = (Vector7d() << 5, 5, 5, 5, 5, 5, 5).finished();         // in m/s^2
-  Vector7d ddq_max_goal_ = (Vector7d() << 5, 5, 5, 5, 5, 5, 5).finished();          // in m/s^2
+  Vector7d dq_max_ = (Vector7d() << 2.07, 2.07, 2.07, 2.07, 2.48, 2.48, 2.48).finished();  // in m/s
+  // dq_max_ was originally 2.0, 2.0, 2.0, 2.0, 2.5, 2.5, 2.5
+  Vector7d ddq_max_start_ = (Vector7d() << 14.25, 7.125, 9.5, 11.875, 14.25, 19, 19).finished();         // in m/s^2
+  // ddq_max_start and ddq_max_goal_ were originally 5, 5, 5, 5, 5, 5, 5
+  Vector7d ddq_max_goal_ = (Vector7d() << 14.25, 7.125, 9.5, 11.875, 14.25, 19, 19).finished();          // in m/s^2
 };

@@ -1,0 +1,28 @@
+[0.020s] Invoking command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --build /home/mithril/franka_ros2_ws/src/build/registration_cpp -- -j4 -l4
+[0.114s] [  7%] Built target franka_registration_controllers_parameters
+[0.158s] [ 30%] Built target gmock
+[0.185s] [35m[1mConsolidate compiler generated dependencies of target registration_cpp[0m
+[0.244s] [ 38%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o[0m
+[4.434s] In file included from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/logging.hpp:24[m[K,
+[4.434s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/client.hpp:40[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/callback_group.hpp:24[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/any_executable.hpp:20[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/memory_strategy.hpp:25[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/memory_strategies.hpp:18[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/executor_options.hpp:20[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/executor.hpp:37[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/executors/multi_threaded_executor.hpp:25[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/executors.hpp:21[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/rclcpp/rclcpp/rclcpp.hpp:155[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/controller_interface/controller_interface_base.hpp:28[m[K,
+[4.435s]                  from [01m[K/opt/ros/humble/include/controller_interface/controller_interface.hpp:22[m[K,
+[4.435s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:1[m[K,
+[4.436s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.436s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type franka_registration_controllers::HPCResponseController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
+[4.436s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:106:96:[m[K [01;31m[Kerror: [m[Kinvalid use of void expression
+[4.436s]   106 |             RCLCPP_INFO(get_node()->get_logger(), "torque %f", [01;31m[Kcommand_interfaces_[i].set_value(motorPower(i))[m[K);
+[4.436s]       |                                                                [01;31m[K~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~[m[K
+[5.203s] gmake[2]: *** [CMakeFiles/registration_cpp.dir/build.make:104: CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o] Error 1
+[5.204s] gmake[1]: *** [CMakeFiles/Makefile2:178: CMakeFiles/registration_cpp.dir/all] Error 2
+[5.205s] gmake: *** [Makefile:146: all] Error 2
+[5.208s] Invoked command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp' returned '2': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --build /home/mithril/franka_ros2_ws/src/build/registration_cpp -- -j4 -l4

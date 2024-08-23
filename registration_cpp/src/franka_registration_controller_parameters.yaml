@@ -3,3 +3,4 @@ franka_registration_controller:
     type: string,
     default_value: "panda",
   }
+

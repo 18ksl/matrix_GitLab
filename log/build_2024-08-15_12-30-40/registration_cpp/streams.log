@@ -1,0 +1,62 @@
+[0.019s] Invoking command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --build /home/mithril/franka_ros2_ws/src/build/registration_cpp -- -j4 -l4
+[0.122s] [ 23%] Built target gmock
+[0.123s] [ 30%] Built target franka_registration_controllers_parameters
+[0.124s] [ 46%] Built target gmock_main
+[0.153s] [35m[1mConsolidate compiler generated dependencies of target registration_cpp[0m
+[0.218s] [ 53%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o[0m
+[4.496s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type franka_registration_controllers::HPCResponseController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
+[4.496s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:73:41:[m[K [01;35m[Kwarning: [m[Kcomparison of integer expressions of different signedness: ‘[01m[Kint[m[K’ and ‘[01m[Kstd::vector<Eigen::Matrix<double, 7, 1> >::size_type[m[K’ {aka ‘[01m[Klong unsigned int[m[K’} [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wsign-compare-Wsign-compare]8;;[m[K]
+[4.496s]    73 |         else if ((finished) && ([01;35m[Kcounter < path.size()[m[K))
+[4.496s]       |                                 [01;35m[K~~~~~~~~^~~~~~~~~~~~~[m[K
+[4.496s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:75:13:[m[K [01;35m[Kwarning: [m[Kstatement has no effect [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-value-Wunused-value]8;;[m[K]
+[4.496s]    75 |             [01;35m[Knot finished[m[K;
+[4.496s]       |             [01;35m[K^~~~~~~~~~~~[m[K
+[5.756s] [ 61%] [32m[1mLinking CXX shared library libregistration_cpp.so[0m
+[6.724s] [ 84%] Built target registration_cpp
+[6.772s] [ 92%] [32m[1mLinking CXX executable registration_cpp_test[0m
+[7.228s] [100%] Built target registration_cpp_test
+[7.253s] Invoked command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --build /home/mithril/franka_ros2_ws/src/build/registration_cpp -- -j4 -l4
+[7.432s] Invoking command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --install /home/mithril/franka_ros2_ws/src/build/registration_cpp
+[7.446s] -- Install configuration: ""
+[7.446s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/include/franka_registration_controllers_parameters
+[7.446s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/include/franka_registration_controllers_parameters/franka_registration_controllers_parameters.hpp
+[7.446s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/franka_registration_controller.xml
+[7.446s] -- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/lib/libregistration_cpp.so
+[7.463s] -- Set runtime path of "/home/mithril/franka_ros2_ws/src/install/registration_cpp/lib/libregistration_cpp.so" to ""
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/hpc_response_controller.hpp
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/test_hpc_controller.hpp
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/franka_registration_controller.hpp
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/registration_cpp/motion_generator.hpp
+[7.463s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/test_hpc.py
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/low_level_controller_collision_launch.py
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/franka_registration.py
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/collision_launch.py
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/__pycache__
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/launch/__pycache__/franka_registration.cpython-310.pyc
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/config
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/config/controllers.yaml
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/library_path.sh
+[7.464s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/library_path.dsv
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/package_run_dependencies/registration_cpp
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/parent_prefix_path/registration_cpp
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/ament_prefix_path.sh
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/ament_prefix_path.dsv
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/path.sh
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/environment/path.dsv
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.bash
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.sh
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.zsh
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/local_setup.dsv
+[7.465s] -- Installing: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/package.dsv
+[7.465s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/packages/registration_cpp
+[7.466s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/ament_index/resource_index/controller_interface__pluginlib__plugin/registration_cpp
+[7.466s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_include_directories-extras.cmake
+[7.466s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_libraries-extras.cmake
+[7.466s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/ament_cmake_export_dependencies-extras.cmake
+[7.466s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/registration_cppConfig.cmake
+[7.466s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/cmake/registration_cppConfig-version.cmake
+[7.467s] -- Up-to-date: /home/mithril/franka_ros2_ws/src/install/registration_cpp/share/registration_cpp/package.xml
+[7.470s] Invoked command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --install /home/mithril/franka_ros2_ws/src/build/registration_cpp

@@ -143,15 +143,5 @@ def generate_launch_description():
             executable='blasterpub',
             output='screen',
         ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='mocaptransform_bcr',
-        #     output='screen',
-        # ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='transform_pub',
-        #     output='screen',
-        # ),
 
     ])

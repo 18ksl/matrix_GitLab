@@ -28,6 +28,8 @@ find_package(generate_parameter_library)
 add_library(${PROJECT_NAME}
 		SHARED
 		src/franka_registration_controller.cpp
+                src/test_hpc_controller.cpp
+                src/hpc_response_controller.cpp
 		src/motion_generator.cpp)
 		
 target_include_directories(
@@ -49,7 +51,7 @@ ament_target_dependencies(
         messages_cpp
         Franka
         tf2_ros
-        
+        franka_msgs
         #franka_semantic_components
 )
 

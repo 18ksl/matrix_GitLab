@@ -1,0 +1,231 @@
+[0.019s] Invoking command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --build /home/mithril/franka_ros2_ws/src/build/registration_cpp -- -j4 -l4
+[0.144s] [  7%] Built target franka_registration_controllers_parameters
+[0.221s] [ 30%] Built target gmock
+[0.254s] [35m[1mConsolidate compiler generated dependencies of target registration_cpp[0m
+[0.317s] [ 38%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o[0m
+[4.534s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type franka_registration_controllers::HPCResponseController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
+[4.534s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:86:9:[m[K [01;31m[Kerror: [m[K‘[01m[Kp[m[K’ was not declared in this scope
+[4.534s]    86 |         [01;31m[Kp[m[K = (0.01 * err);
+[4.534s]       |         [01;31m[K^[m[K
+[4.563s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:87:9:[m[K [01;31m[Kerror: [m[K‘[01m[Kd[m[K’ was not declared in this scope
+[4.563s]    87 |         [01;31m[Kd[m[K = (0 * derr);
+[4.563s]       |         [01;31m[K^[m[K
+[4.565s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:94:47:[m[K [01;31m[Kerror: [m[Kno match for ‘[01m[Koperator=[m[K’ (operand types are ‘[01m[Kfranka_registration_controllers::HPCResponseController::Vector7d[m[K’ {aka ‘[01m[KEigen::Matrix<double, 7, 1>[m[K’} and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’})
+[4.565s]    94 |                 motorPower = -max_torque(i) * [01;31m[K0.95[m[K;
+[4.565s]       |                                               [01;31m[K^~~~[m[K
+[4.566s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.566s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.566s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.566s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.566s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.566s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:223:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::DenseBase<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.566s]   223 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const DenseBase<OtherDerived>& other)
+[4.566s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.566s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:223:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.566s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:94:47:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::DenseBase<Derived>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.566s]    94 |                 motorPower = -max_torque(i) * [01;36m[K0.95[m[K;
+[4.566s]       |                                               [01;36m[K^~~~[m[K
+[4.567s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.567s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.567s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.567s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.567s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.567s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:236:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::EigenBase<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.567s]   236 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const EigenBase<OtherDerived> &other)
+[4.567s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.567s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:236:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.567s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:94:47:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::EigenBase<Derived>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.567s]    94 |                 motorPower = -max_torque(i) * [01;36m[K0.95[m[K;
+[4.567s]       |                                               [01;36m[K^~~~[m[K
+[4.568s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.568s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.568s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.568s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.568s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.568s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:243:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::ReturnByValue<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.568s]   243 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const ReturnByValue<OtherDerived>& func)
+[4.568s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.572s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:243:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.572s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:94:47:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::ReturnByValue<Derived>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.572s]    94 |                 motorPower = -max_torque(i) * [01;36m[K0.95[m[K;
+[4.572s]       |                                               [01;36m[K^~~~[m[K
+[4.572s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.572s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.573s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.573s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.573s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.573s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:438:13:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::RotationBase<OtherDerived, Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::ColsAtCompileTime>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.573s]   438 |     Matrix& [01;36m[Koperator[m[K=(const RotationBase<OtherDerived,ColsAtCompileTime>& r);
+[4.573s]       |             [01;36m[K^~~~~~~~[m[K
+[4.573s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:438:13:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.573s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:94:47:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::RotationBase<OtherDerived, 1>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.573s]    94 |                 motorPower = -max_torque(i) * [01;36m[K0.95[m[K;
+[4.573s]       |                                               [01;36m[K^~~~[m[K
+[4.573s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.573s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.573s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.574s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.574s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.574s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:206:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[KEigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>&) [with _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.574s]   206 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const Matrix& other)
+[4.574s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.574s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:206:57:[m[K [01;36m[Knote: [m[K  no known conversion for argument 1 from ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’} to ‘[01m[Kconst Eigen::Matrix<double, 7, 1>&[m[K’
+[4.574s]   206 |     EIGEN_STRONG_INLINE Matrix& operator=([01;36m[Kconst Matrix& other[m[K)
+[4.574s]       |                                           [01;36m[K~~~~~~~~~~~~~~^~~~~[m[K
+[4.574s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:279:13:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[KEigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>&&) [with _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.574s]   279 |     Matrix& [01;36m[Koperator[m[K=(Matrix&& other) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)
+[4.574s]       |             [01;36m[K^~~~~~~~[m[K
+[4.574s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:279:32:[m[K [01;36m[Knote: [m[K  no known conversion for argument 1 from ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’} to ‘[01m[KEigen::Matrix<double, 7, 1>&&[m[K’
+[4.575s]   279 |     Matrix& operator=([01;36m[KMatrix&& other[m[K) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)
+[4.575s]       |                       [01;36m[K~~~~~~~~~^~~~~[m[K
+[4.575s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:96:28:[m[K [01;31m[Kerror: [m[Kno match for ‘[01m[Koperator>[m[K’ (operand types are ‘[01m[Kfranka_registration_controllers::HPCResponseController::Vector7d[m[K’ {aka ‘[01m[KEigen::Matrix<double, 7, 1>[m[K’} and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’})
+[4.575s]    96 |             if ([32m[KmotorPower[m[K [01;31m[K>[m[K [34m[Kmax_torque(i)[m[K)
+[4.575s]       |                 [32m[K~~~~~~~~~~[m[K [01;31m[K^[m[K [34m[K~~~~~~~~~~~~~[m[K
+[4.575s]       |                 [32m[K|[m[K                      [34m[K|[m[K
+[4.575s]       |                 [32m[K|[m[K                      [34m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar {aka double}[m[K
+[4.575s]       |                 [32m[Kfranka_registration_controllers::HPCResponseController::Vector7d {aka Eigen::Matrix<double, 7, 1>}[m[K
+[4.575s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:98:46:[m[K [01;31m[Kerror: [m[Kno match for ‘[01m[Koperator=[m[K’ (operand types are ‘[01m[Kfranka_registration_controllers::HPCResponseController::Vector7d[m[K’ {aka ‘[01m[KEigen::Matrix<double, 7, 1>[m[K’} and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’})
+[4.575s]    98 |                 motorPower = max_torque(i) * [01;31m[K0.95[m[K;
+[4.575s]       |                                              [01;31m[K^~~~[m[K
+[4.575s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.575s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.576s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.576s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.576s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.576s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:223:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::DenseBase<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.576s]   223 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const DenseBase<OtherDerived>& other)
+[4.576s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.576s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:223:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.580s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:98:46:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::DenseBase<Derived>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.580s]    98 |                 motorPower = max_torque(i) * [01;36m[K0.95[m[K;
+[4.580s]       |                                              [01;36m[K^~~~[m[K
+[4.580s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.581s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.581s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.581s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.581s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.581s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:236:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::EigenBase<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.581s]   236 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const EigenBase<OtherDerived> &other)
+[4.581s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.581s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:236:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.581s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:98:46:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::EigenBase<Derived>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.581s]    98 |                 motorPower = max_torque(i) * [01;36m[K0.95[m[K;
+[4.581s]       |                                              [01;36m[K^~~~[m[K
+[4.581s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.582s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.582s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.582s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.582s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.582s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:243:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::ReturnByValue<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.582s]   243 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const ReturnByValue<OtherDerived>& func)
+[4.582s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.582s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:243:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.582s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:98:46:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::ReturnByValue<Derived>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.582s]    98 |                 motorPower = max_torque(i) * [01;36m[K0.95[m[K;
+[4.583s]       |                                              [01;36m[K^~~~[m[K
+[4.583s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.583s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.583s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.583s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.583s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.583s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:438:13:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::RotationBase<OtherDerived, Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::ColsAtCompileTime>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.583s]   438 |     Matrix& [01;36m[Koperator[m[K=(const RotationBase<OtherDerived,ColsAtCompileTime>& r);
+[4.583s]       |             [01;36m[K^~~~~~~~[m[K
+[4.583s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:438:13:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.583s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:98:46:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::RotationBase<OtherDerived, 1>[m[K’ and ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’}
+[4.583s]    98 |                 motorPower = max_torque(i) * [01;36m[K0.95[m[K;
+[4.583s]       |                                              [01;36m[K^~~~[m[K
+[4.584s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.584s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.584s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.584s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.584s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.584s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:206:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[KEigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>&) [with _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.584s]   206 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const Matrix& other)
+[4.584s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.588s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:206:57:[m[K [01;36m[Knote: [m[K  no known conversion for argument 1 from ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’} to ‘[01m[Kconst Eigen::Matrix<double, 7, 1>&[m[K’
+[4.588s]   206 |     EIGEN_STRONG_INLINE Matrix& operator=([01;36m[Kconst Matrix& other[m[K)
+[4.588s]       |                                           [01;36m[K~~~~~~~~~~~~~~^~~~~[m[K
+[4.589s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:279:13:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[KEigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>&&) [with _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.589s]   279 |     Matrix& [01;36m[Koperator[m[K=(Matrix&& other) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)
+[4.589s]       |             [01;36m[K^~~~~~~~[m[K
+[4.589s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:279:32:[m[K [01;36m[Knote: [m[K  no known conversion for argument 1 from ‘[01m[KEigen::DenseCoeffsBase<Eigen::Matrix<double, 7, 1>, 1>::Scalar[m[K’ {aka ‘[01m[Kdouble[m[K’} to ‘[01m[KEigen::Matrix<double, 7, 1>&&[m[K’
+[4.589s]   279 |     Matrix& operator=([01;36m[KMatrix&& other[m[K) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)
+[4.589s]       |                       [01;36m[K~~~~~~~~~^~~~~[m[K
+[4.596s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:104:33:[m[K [01;31m[Kerror: [m[K‘[01m[Kj[m[K’ was not declared in this scope; did you mean ‘[01m[Kjn[m[K’?
+[4.596s]   104 |             command_interfaces_[[01;31m[Kj[m[K].set_value(motorPower(j));
+[4.596s]       |                                 [01;31m[K^[m[K
+[4.597s]       |                                 [32m[Kjn[m[K
+[4.597s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:[m[K In member function ‘[01m[Kvirtual CallbackReturn franka_registration_controllers::HPCResponseController::on_init()[m[K’:
+[4.597s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:113:20:[m[K [01;31m[Kerror: [m[Kno match for ‘[01m[Koperator=[m[K’ (operand types are ‘[01m[Kfranka_registration_controllers::HPCResponseController::Vector7d[m[K’ {aka ‘[01m[KEigen::Matrix<double, 7, 1>[m[K’} and ‘[01m[Kint[m[K’)
+[4.597s]   113 |         err_last = [01;31m[K0[m[K;
+[4.597s]       |                    [01;31m[K^[m[K
+[4.597s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.597s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.597s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.597s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.597s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.597s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:223:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::DenseBase<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.597s]   223 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const DenseBase<OtherDerived>& other)
+[4.598s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.598s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:223:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.598s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:113:20:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::DenseBase<Derived>[m[K’ and ‘[01m[Kint[m[K’
+[4.598s]   113 |         err_last = [01;36m[K0[m[K;
+[4.598s]       |                    [01;36m[K^[m[K
+[4.598s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.598s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.598s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.598s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.598s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.598s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:236:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::EigenBase<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.598s]   236 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const EigenBase<OtherDerived> &other)
+[4.598s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.599s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:236:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.599s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:113:20:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::EigenBase<Derived>[m[K’ and ‘[01m[Kint[m[K’
+[4.599s]   113 |         err_last = [01;36m[K0[m[K;
+[4.599s]       |                    [01;36m[K^[m[K
+[4.599s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.599s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.599s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.599s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.599s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.599s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:243:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::ReturnByValue<OtherDerived>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.599s]   243 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const ReturnByValue<OtherDerived>& func)
+[4.599s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.599s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:243:33:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.600s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:113:20:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::ReturnByValue<Derived>[m[K’ and ‘[01m[Kint[m[K’
+[4.600s]   113 |         err_last = [01;36m[K0[m[K;
+[4.600s]       |                    [01;36m[K^[m[K
+[4.600s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.600s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.600s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.600s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.600s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.600s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:438:13:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[Ktemplate<class OtherDerived> Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::RotationBase<OtherDerived, Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::ColsAtCompileTime>&) [with OtherDerived = OtherDerived; _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.600s]   438 |     Matrix& [01;36m[Koperator[m[K=(const RotationBase<OtherDerived,ColsAtCompileTime>& r);
+[4.600s]       |             [01;36m[K^~~~~~~~[m[K
+[4.600s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:438:13:[m[K [01;36m[Knote: [m[K  template argument deduction/substitution failed:
+[4.601s] [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:113:20:[m[K [01;36m[Knote: [m[K  mismatched types ‘[01m[Kconst Eigen::RotationBase<OtherDerived, 1>[m[K’ and ‘[01m[Kint[m[K’
+[4.601s]   113 |         err_last = [01;36m[K0[m[K;
+[4.601s]       |                    [01;36m[K^[m[K
+[4.601s] In file included from [01m[K/usr/include/eigen3/Eigen/Core:295[m[K,
+[4.601s]                  from [01m[K/usr/include/eigen3/Eigen/Dense:1[m[K,
+[4.601s]                  from [01m[K/usr/include/eigen3/Eigen/Eigen:1[m[K,
+[4.601s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/include/registration_cpp/hpc_response_controller.hpp:4[m[K,
+[4.601s]                  from [01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:15[m[K:
+[4.601s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:206:33:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[KEigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(const Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>&) [with _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.601s]   206 |     EIGEN_STRONG_INLINE Matrix& [01;36m[Koperator[m[K=(const Matrix& other)
+[4.601s]       |                                 [01;36m[K^~~~~~~~[m[K
+[4.601s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:206:57:[m[K [01;36m[Knote: [m[K  no known conversion for argument 1 from ‘[01m[Kint[m[K’ to ‘[01m[Kconst Eigen::Matrix<double, 7, 1>&[m[K’
+[4.601s]   206 |     EIGEN_STRONG_INLINE Matrix& operator=([01;36m[Kconst Matrix& other[m[K)
+[4.602s]       |                                           [01;36m[K~~~~~~~~~~~~~~^~~~~[m[K
+[4.602s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:279:13:[m[K [01;36m[Knote: [m[Kcandidate: ‘[01m[KEigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>& Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>::operator=(Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols>&&) [with _Scalar = double; int _Rows = 7; int _Cols = 1; int _Options = 0; int _MaxRows = 7; int _MaxCols = 1][m[K’
+[4.602s]   279 |     Matrix& [01;36m[Koperator[m[K=(Matrix&& other) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)
+[4.602s]       |             [01;36m[K^~~~~~~~[m[K
+[4.602s] [01m[K/usr/include/eigen3/Eigen/src/Core/Matrix.h:279:32:[m[K [01;36m[Knote: [m[K  no known conversion for argument 1 from ‘[01m[Kint[m[K’ to ‘[01m[KEigen::Matrix<double, 7, 1>&&[m[K’
+[4.602s]   279 |     Matrix& operator=([01;36m[KMatrix&& other[m[K) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)
+[4.602s]       |                       [01;36m[K~~~~~~~~~^~~~~[m[K
+[5.370s] gmake[2]: *** [CMakeFiles/registration_cpp.dir/build.make:104: CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o] Error 1
+[5.371s] gmake[1]: *** [CMakeFiles/Makefile2:178: CMakeFiles/registration_cpp.dir/all] Error 2
+[5.371s] gmake: *** [Makefile:146: all] Error 2
+[5.376s] Invoked command in '/home/mithril/franka_ros2_ws/src/build/registration_cpp' returned '2': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/mithril/franka_ros2_ws/install/udp_receiver:/home/mithril/ws_moveit2/install/moveit_configs_utils:/home/mithril/ws_moveit2/install/launch_param_builder:/opt/ros/humble /usr/bin/cmake --build /home/mithril/franka_ros2_ws/src/build/registration_cpp -- -j4 -l4

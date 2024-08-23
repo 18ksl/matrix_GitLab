@@ -18,7 +18,7 @@
 //
 // Notes:
 //     Assumes that indices for voxel coordinates begin at 1.
-void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, bool accessed[]) noexcept;
+void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, unsigned int accessed[]) noexcept;
 int to1D(const Eigen::Vector3i &pos);
 int to1D(int x, int y, int z);
 #endif // FAST_VOXEL_TRAVERSAL_ALGORITHM_AMANATIDESWOOALGORITHM_H

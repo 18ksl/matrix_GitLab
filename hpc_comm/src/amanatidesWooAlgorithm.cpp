@@ -2,14 +2,9 @@
 #include "hpc_comm/amanatidesWooAlgorithm.h"
 #include <numeric>
 #include <iostream>
-
+#include "constants.hpp"
 // Macro defined to avoid unnecessary checks with NaNs when using std::max
 #define MAX(a, b) ((a > b ? a : b))
-
-// Maximum xyz values of grid
-const short xMax = 50;
-const short yMax = 50;
-const short zMax = 50;
 
 // Uses the improved version of Smit's algorithm to determine if the given ray will intersect
 // the grid between tMin and tMax. This version causes an additional efficiency penalty,
@@ -22,6 +17,7 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
 {
     float tYMin, tYMax, tZMin, tZMax;
     const float x_inv_dir = 1 / ray.direction().x();
+    printf("x inv_ %f", x_inv_dir);
     if (x_inv_dir >= 0)
     {
         tMin = (grid.minBound().x() - ray.origin().x()) * x_inv_dir;
@@ -34,6 +30,8 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     }
 
     const float y_inv_dir = 1 / ray.direction().y();
+    printf("y inv_ %f", x_inv_dir);
+
     if (y_inv_dir >= 0)
     {
         tYMin = (grid.minBound().y() - ray.origin().y()) * y_inv_dir;
@@ -53,6 +51,8 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
         tMax = tYMax;
 
     const float z_inv_dir = 1 / ray.direction().z();
+    printf("z inv_ %f", x_inv_dir);
+
     if (z_inv_dir >= 0)
     {
         tZMin = (grid.minBound().z() - ray.origin().z()) * z_inv_dir;
@@ -73,14 +73,20 @@ bool rayBoxIntersection(const Ray &ray, const Grid3D &grid, float &tMin, float &
     return (tMin < t1 && tMax > t0);
 }
 
-void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, bool accessed[]) noexcept
+void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float t1, unsigned int *accessed) noexcept
 {
 
     float tMin;
     float tMax;
     const bool ray_intersects_grid = rayBoxIntersection(ray, grid, tMin, tMax, t0, t1);
+    // printf("BEFORE");
+    memset(accessed, 1, sizeof(&accessed));
+    // printf("AFTER");
     if (!ray_intersects_grid)
+    {
+        printf("returned?");
         return;
+    }
 
     tMin = MAX(tMin, t0);
     tMax = MAX(tMax, t1);
@@ -174,7 +180,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             current_X_index += stepX;
             tMaxX += tDeltaX;
 
-            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = 0;
             count++;
         }
         else if (tMaxY < tMaxZ)
@@ -183,7 +189,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             current_Y_index += stepY;
             tMaxY += tDeltaY;
 
-            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = 0;
             count++;
         }
         else
@@ -192,7 +198,7 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
             current_Z_index += stepZ;
             tMaxZ += tDeltaZ;
 
-            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = false;
+            accessed[to1D(current_X_index, current_Y_index, current_Z_index)] = 0;
             count++;
         }
     }
@@ -200,19 +206,19 @@ void amanatidesWooAlgorithm(const Ray &ray, const Grid3D &grid, float t0, float 
 const Eigen::Vector3i to3D(int idx)
 {
     int x, y, z;
-    z = idx / (xMax * yMax);
-    idx -= (z * xMax * yMax);
-    y = idx / xMax;
-    x = idx % xMax;
+    z = idx / (SIZE_X * SIZE_Y);
+    idx -= (z * SIZE_X * SIZE_Y);
+    y = idx / SIZE_X;
+    x = idx % SIZE_X;
     Eigen::Vector3i res;
     res << x, y, z;
     return res;
 }
 int to1D(const Eigen::Vector3i &pos)
 {
-    return (pos(2) * xMax * yMax) + (pos(1) * xMax) + pos(0);
+    return (pos(2) * SIZE_X * SIZE_Y) + (pos(1) * SIZE_X) + pos(0);
 }
 int to1D(int x, int y, int z)
 {
-    return (z * xMax * yMax) + (y * xMax) + x;
+    return (z * SIZE_X * SIZE_Y) + (y * SIZE_X) + x;
 }

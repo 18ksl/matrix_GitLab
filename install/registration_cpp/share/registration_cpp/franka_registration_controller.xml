@@ -1,0 +1,20 @@
+<library path="registration_cpp">
+    <class name="registration_cpp/FrankaRegistrationController"
+           type="franka_registration_controllers::FrankaRegistrationController" base_class_type="controller_interface::ControllerInterface">
+        <description>
+            This controller moves the robot arm along a predetermined trajectory in order to determine the transform from the motion capture space to the robot
+        </description>
+    </class>
+    <class name="registration_cpp/TestHPCController"
+           type="test_hpc_controllers::TestHPCController" base_class_type="controller_interface::ControllerInterface">
+        <description>
+            This controller moves the robot arm to a predetermined location in order to determine the velocity of the robot
+        </description>
+    </class>
+    <class name="registration_cpp/HPCResponseController"
+           type="franka_registration_controllers::HPCResponseController" base_class_type="controller_interface::ControllerInterface">
+        <description>
+            This controller takes the output from the connected cluster and moves the robot according to the output path
+        </description>
+    </class>
+</library>
