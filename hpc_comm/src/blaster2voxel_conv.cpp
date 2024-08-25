@@ -48,7 +48,7 @@ public:
         //     "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
 
         // Create timer that updates local blaster position and orientation
-        blaster_timer_ = this->create_wall_timer(100ms, std::bind(&Blaster2Voxel_Converter::blaster_callback, this));
+        // blaster_timer_ = this->create_wall_timer(100ms, std::bind(&Blaster2Voxel_Converter::blaster_callback, this));
 
         // minimum and maximum coords of the grid
         // min_bound << 0, 0, 0;
@@ -121,10 +121,11 @@ private:
     }
     void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
     {
-        for (int i = 0; i < 138; i++)
+        for (int i = 0; i < (int)(sqrt(3) * SIZE_X); i++)
         {
             // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
             ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
+
             // ray_vals[i] = round_nearest_half(ray_vals[i]);
         }
 
@@ -158,60 +159,73 @@ private:
         // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
         // forward unit vector of blaster
         blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3f){0, 1, 0}).normalized(); // Orientation
-        ray_orientation = (vector_t){round(blasterDir(0)), round(blasterDir(1)), round(blasterDir(2))};
+        ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
 
-        RCLCPP_INFO(get_logger(), "\n\norientation: %d %d %d\n", (int)ray_orientation.x, (int)ray_orientation.y, (int)ray_orientation.z);
-        RCLCPP_INFO(get_logger(), "origin: %d %d %d\n\n\n", (int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z);
+        // RCLCPP_INFO(get_logger(), "origin: %d %d %d\n\n\n", (int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z);
 
         // initialize variables to hold time
-        std::chrono::high_resolution_clock::time_point start, stop;
+        // std::chrono::high_resolution_clock::time_point start, stop;
         // get current time
-        start = std::chrono::high_resolution_clock::now();
+        // start = std::chrono::high_resolution_clock::now();
         // run conversion function
-        ray_points(ray_orientation, ray_origin, ray_values[138], SIZE_X);
+
+        ray_points(ray_orientation, ray_origin, &ray_values[0], SIZE_X);
 
         // get finish time
-        stop = std::chrono::high_resolution_clock::now();
+        // stop = std::chrono::high_resolution_clock::now();
 
         Eigen::Vector3i test;
         visualization_msgs::msg::Marker marker;
         visualization_msgs::msg::MarkerArray list;
-        RCLCPP_INFO(get_logger(), "\n");
 
-        for (int i=0; i < 138; i++)
+        for (int i = 0; i < (int)(sqrt(3) * SIZE_X); i++)
         {
-            // if ((ray_values[i].x < SIZE_X) && (ray_values[i].x > 0) && (ray_values[i].y < SIZE_Y) && (ray_values[i].y > 0) && (ray_values[i].z < SIZE_Z) && (ray_values[i].z > 0))
-            // {
-
-            RCLCPP_INFO(get_logger(), "marker: %d %d %d\n", ray_values[i]->x, ray_values[i]->y, ray_values[i]->z);
 
             marker.header.frame_id = "grid_start";
             marker.id = i + 1;
             marker.header.stamp = this->get_clock()->now();
             marker.type = visualization_msgs::msg::Marker::CUBE;
-            marker.scale.x = 0.01;
-            marker.scale.y = 0.01;
-            marker.scale.z = 0.01;
-            marker.color.r = 1.0f;
-            marker.color.g = 0.0f;
-            marker.color.b = 0.0f;
+
+            if (i == 0)
+            {
+                marker.scale.x = 0.05;
+                marker.scale.y = 0.05;
+                marker.scale.z = 0.05;
+                marker.color.r = 1.0f;
+                marker.color.g = 0.0f;
+                marker.color.b = 1.0f;
+            }
+            else
+            {
+                marker.scale.x = 0.01;
+                marker.scale.y = 0.01;
+                marker.scale.z = 0.01;
+                marker.color.r = 1.0f;
+                marker.color.g = 0.0f;
+                marker.color.b = 0.0f;
+            }
+
             marker.color.a = 1.0;
-            marker.pose.position.x = ray_values[i]->x;
-            marker.pose.position.y = ray_values[i]->y;
-            marker.pose.position.z = ray_values[i]->z;
+            marker.pose.position.x = (ray_values[i].x - ray_origin.x + SIZE_X / 2) / 100;
+            marker.pose.position.y = (ray_values[i].y - ray_origin.y + SIZE_X / 2) / 100;
+            marker.pose.position.z = (ray_values[i].z - ray_origin.z + SIZE_X / 2) / 100;
             marker.pose.orientation.x = 0.0;
             marker.pose.orientation.y = 0.0;
             marker.pose.orientation.z = 0.0;
             marker.pose.orientation.w = 1.0;
 
             list.markers.push_back(marker);
-            // }
+
+            if ((ray_values[i].x + ray_origin.x / 100 < SIZE_X) && (ray_values[i].x + ray_origin.x / 100 > 0) && (ray_values[i].y + ray_origin.y / 100 < SIZE_Y) && (ray_values[i].y + ray_origin.y / 100 > 0) && (ray_values[i].z + ray_origin.z / 100 < SIZE_Z) && (ray_values[i].z + ray_origin.z / 100 > 0))
+            {
+                RCLCPP_INFO(get_logger(), "inside grid!");
+            }
         }
 
         array_pub->publish(list);
 
         // elapsed time = stop - start time to get duration of run
-        double time = std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count() / 1000.0;
+        // double time = std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count() / 1000.0;
         // Print time to log
         // RCLCPP_INFO(get_logger(), "  Time: %f millisec\n", time);
     }
@@ -251,7 +265,7 @@ private:
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
     vector_t ray_orientation;
     vector_t ray_origin;
-    vector_t *ray_values[138]; //= (vector_t *)malloc(sizeof(vector_t) * 138);
+    vector_t ray_values[(int)(sqrt(3) * SIZE_X)]; //= (vector_t *)malloc(sizeof(vector_t) * 138);
     Eigen::Vector3f blasterPos, blasterDir;
     // maximum voxel dimensions
     // each voxel is 1 cm

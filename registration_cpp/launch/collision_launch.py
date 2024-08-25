@@ -164,10 +164,10 @@ def generate_launch_description():
         #     output='screen',
         # ),
         # old node used for testing if the blaster was being voxelized
-        Node(
-            package='hpc_comm',
-            executable='blaster2voxel_conv',
-            output='screen',
-        ),
+        # Node(
+        #     package='hpc_comm',
+        #     executable='blaster2voxel_conv',
+        #     output='screen',
+        # ),
 
     ])
