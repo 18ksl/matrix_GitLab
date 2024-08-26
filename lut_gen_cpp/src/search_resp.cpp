@@ -71,6 +71,7 @@ public:
 private:
     void topic_callback(const messages_cpp::msg::Searchresp::SharedPtr msg)
     {
+        RCLCPP_INFO(this->get_logger(), "search response timer callback");
         auto path_size = msg->path.size();
         std::vector<JointState> path;
         Vector7d temp;
@@ -86,7 +87,7 @@ private:
             }
             Waypoint<JointState> w({JointState(vec),
                                     ReferenceType::Absolute,
-                                    RelativeDynamicsFactor(0.95)});
+                                    RelativeDynamicsFactor(0.5)});
 
             // path.push_back(w);
             auto motion = std::make_shared<JointWaypointMotion>(std::vector{w});

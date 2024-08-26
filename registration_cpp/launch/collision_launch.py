@@ -104,21 +104,21 @@ def generate_launch_description():
             output='screen',
         ),
 
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource([PathJoinSubstitution(
-                [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
-            launch_arguments={robot_ip_parameter_name: robot_ip,
-                              use_fake_hardware_parameter_name: use_fake_hardware}.items(),
-            condition=IfCondition(load_gripper)
+        # IncludeLaunchDescription(
+        #     PythonLaunchDescriptionSource([PathJoinSubstitution(
+        #         [FindPackageShare('franka_gripper'), 'launch', 'gripper.launch.py'])]),
+        #     launch_arguments={robot_ip_parameter_name: robot_ip,
+        #                       use_fake_hardware_parameter_name: use_fake_hardware}.items(),
+        #     condition=IfCondition(load_gripper)
 
-        ),
+        # ),
         Node(
             package='joint_state_publisher',
             executable='joint_state_publisher',
             name='joint_state_publisher',
             parameters=[
                 {'source_list': ['franka/joint_states', 'panda_gripper/joint_states'],
-                 'rate': 300}],
+                 'rate': 30}],
         ),
         Node(
             package='rviz2',
@@ -163,6 +163,11 @@ def generate_launch_description():
         #     executable='searchresp',
         #     output='screen',
         # ),
+
+    ])
+
+
+
         # old node used for testing if the blaster was being voxelized
         # Node(
         #     package='hpc_comm',
@@ -170,4 +175,4 @@ def generate_launch_description():
         #     output='screen',
         # ),
 
-    ])
+

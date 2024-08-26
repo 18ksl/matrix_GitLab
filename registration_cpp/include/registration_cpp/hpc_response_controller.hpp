@@ -47,10 +47,12 @@ namespace franka_registration_controllers
         void updateJointStates();
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
         std::vector<Vector7d> path;
+        bool motion_set = true;
         int counter = 0; // counter for element of path
+        int path_size = 0;
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
         Vector7d max_torque = {87, 87, 87, 87, 12, 12, 12};
-        Vector7d max_vel={2.1750,2.1750,2.1750,2.1750,2.6100,2.6100,2.6100};
+        Vector7d max_vel = {2.1750, 2.1750, 2.1750, 2.1750, 2.6100, 2.6100, 2.6100};
         Vector7d err, derr, err_last, motorPower, p, d;
     };
 

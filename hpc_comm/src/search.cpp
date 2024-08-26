@@ -202,8 +202,8 @@ private:
 
         // initialize blaster as an infinite ray
         // Ray ray(blasterPos, blasterDir);
+        ray_points(ray_orientation, ray_origin, &ray_values[0], SIZE_X);
 
-        ray_points(ray_orientation, ray_origin, ray_values, SIZE_X);
         /****************** END GET BLASTER INFO *********************/
 
         /****************** BEGIN GRID INIT *********************/
@@ -223,12 +223,12 @@ private:
         int iter = 0;
 
         long long time_request_init = UTCTimeMS();
-        RCLCPP_INFO(this->get_logger(), "Timer Search Reguest");
+        RCLCPP_INFO(this->get_logger(), "Search Reguest");
         memset(pGrid->array, 1, sizeof(pGrid->array));
 
-        for (int i; i < (int)(sqrt(3) * SIZE_X); i++)
+        for (int i = 0; i < 500; i++)
         {
-            if ((ray_values[i].x < SIZE_X) && (ray_values[i].x > 0) && (ray_values[i].y < SIZE_Y) && (ray_values[i].y > 0) && (ray_values[i].z < SIZE_Z) && (ray_values[i].z > 0))
+            if ((ray_values[i].x + ray_origin.x / 100 < SIZE_X) && (ray_values[i].x + ray_origin.x / 100 > 0) && (ray_values[i].y + ray_origin.y / 100 < SIZE_Y) && (ray_values[i].y + ray_origin.y / 100 > 0) && (ray_values[i].z + ray_origin.z / 100 < SIZE_Z) && (ray_values[i].z + ray_origin.z / 100 > 0))
             {
                 pGrid->array[to1D(ray_values[i])] = 0;
             }
@@ -255,7 +255,6 @@ private:
 
         requestMsg.start = (cartesian_t){msg.start.position.x, msg.start.position.y, msg.start.position.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
         requestMsg.target = (cartesian_t){msg.start.position.x, msg.start.position.y, msg.start.position.z};
-        requestMsg.elbow_shift = 0;
 
         // counter++;
         // if (counter >= 7)
@@ -347,13 +346,12 @@ private:
         }
 
         // assign the transform position and orientation to global variables
-        ray_origin = (vector_t){t.transform.translation.x, t.transform.translation.y, t.transform.translation.z};
-        ray_origin = (vector_t){(int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z};
-        // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
-        Eigen::Vector3f v(0, 1, 0);                                                                                         // forward unit vector of blaster
-        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, v); // Orientation
-        ray_orientation = (vector_t){blasterDir(0), blasterDir(1), blasterDir(2)};
-        ray_orientation = (vector_t){round(ray_orientation.x), round(ray_orientation.y), round(ray_orientation.z)};
+        ray_origin = (vector_t){t.transform.translation.x * 100, t.transform.translation.y * 100, t.transform.translation.z * 100};
+        ray_origin = (vector_t){round(ray_origin.x), round(ray_origin.y), round(ray_origin.z)};
+
+        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3f){0, 1, 0}); // Orientation
+        blasterDir = blasterDir.normalized();
+        ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
 
         try
         {
@@ -377,8 +375,7 @@ private:
             return;
         }
         q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
-
-    } // TODO: add in t value to send
+    }
 
     rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<messages_cpp::msg::Searchreq>::SharedPtr subscription_;
@@ -397,7 +394,7 @@ private:
     quaternion_t q;
     vector_t ray_orientation;
     vector_t ray_origin;
-    vector_t *ray_values = (vector_t *)malloc(sizeof(vector_t) * (int)(sqrt(3) * SIZE_X));
+    vector_t ray_values[500]; // 5 metres
 };
 
 int main(int argc, char *argv[])

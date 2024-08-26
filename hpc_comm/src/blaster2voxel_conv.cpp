@@ -121,7 +121,7 @@ private:
     }
     void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
     {
-        for (int i = 0; i < (int)(sqrt(3) * SIZE_X); i++)
+        for (int i = 0; i < 500; i++)
         {
             // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
             ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
@@ -158,7 +158,9 @@ private:
         ray_origin = (vector_t){round(ray_origin.x), round(ray_origin.y), round(ray_origin.z)};
         // blasterPos = blasterPos * 100; //Conversion from metres to centimetres within the grid
         // forward unit vector of blaster
-        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3f){0, 1, 0}).normalized(); // Orientation
+        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3f){0, 1, 0}); // Orientation
+
+        blasterDir = blasterDir.normalized();
         ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
 
         // RCLCPP_INFO(get_logger(), "origin: %d %d %d\n\n\n", (int)ray_origin.x, (int)ray_origin.y, (int)ray_origin.z);
@@ -178,7 +180,25 @@ private:
         visualization_msgs::msg::Marker marker;
         visualization_msgs::msg::MarkerArray list;
 
-        for (int i = 0; i < (int)(sqrt(3) * SIZE_X); i++)
+        try
+        {
+            t = tf_buffer_->lookupTransform("panda_link0", "blaster", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
+
+        test << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+        int norm = (int)test.norm();
+
+        // RCLCPP_INFO(this->get_logger(), "transformx %f", t.transform.translation.x);
+        // RCLCPP_INFO(this->get_logger(), "transformy %f", t.transform.translation.y);
+        // RCLCPP_INFO(this->get_logger(), "transformz %f", t.transform.translation.z);
+
+        for (int i = 0; i < 500; i++)
         {
 
             marker.header.frame_id = "grid_start";
@@ -206,9 +226,9 @@ private:
             }
 
             marker.color.a = 1.0;
-            marker.pose.position.x = (ray_values[i].x - ray_origin.x + SIZE_X / 2) / 100;
-            marker.pose.position.y = (ray_values[i].y - ray_origin.y + SIZE_X / 2) / 100;
-            marker.pose.position.z = (ray_values[i].z - ray_origin.z + SIZE_X / 2) / 100;
+            marker.pose.position.x = ((ray_values[i].x) / 100);
+            marker.pose.position.y = ((ray_values[i].y) / 100);
+            marker.pose.position.z = ((ray_values[i].z) / 100);
             marker.pose.orientation.x = 0.0;
             marker.pose.orientation.y = 0.0;
             marker.pose.orientation.z = 0.0;
@@ -265,7 +285,7 @@ private:
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
     vector_t ray_orientation;
     vector_t ray_origin;
-    vector_t ray_values[(int)(sqrt(3) * SIZE_X)]; //= (vector_t *)malloc(sizeof(vector_t) * 138);
+    vector_t ray_values[500]; // 5 metres //= (vector_t *)malloc(sizeof(vector_t) * 138);
     Eigen::Vector3f blasterPos, blasterDir;
     // maximum voxel dimensions
     // each voxel is 1 cm
