@@ -67,7 +67,7 @@ private:
         // }
         try
         {
-            t = tf_buffer_->lookupTransform("panda_link7", "grid_start", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("grid_start", "panda_link8", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
@@ -77,23 +77,24 @@ private:
         }
 
         // Create a search request message with the desired start and target position of the end effector
-        EE.start.position.x = t.transform.translation.x;
-        EE.start.position.y = t.transform.translation.y;
-        EE.start.position.z = t.transform.translation.z;
+        EE.start.position.x = t.transform.translation.x * 100;
+        EE.start.position.y = t.transform.translation.y * 100;
+        EE.start.position.z = t.transform.translation.z * 100;
+
+        EE.target.position.x = t.transform.translation.x * 100;
+        EE.target.position.y = t.transform.translation.y * 100;
+        EE.target.position.z = t.transform.translation.z * 100;
 
         EE.start.orientation.x = t.transform.rotation.x;
         EE.start.orientation.y = t.transform.rotation.y;
         EE.start.orientation.z = t.transform.rotation.z;
         EE.start.orientation.w = t.transform.rotation.w;
 
-        EE.target.position.x = t.transform.translation.x;
-        EE.target.position.y = t.transform.translation.y;
-        EE.target.position.z = t.transform.translation.z;
-
         EE.target.orientation.x = t.transform.rotation.x;
         EE.target.orientation.y = t.transform.rotation.y;
         EE.target.orientation.z = t.transform.rotation.z;
         EE.target.orientation.w = t.transform.rotation.w;
+        // RCLCPP_INFO(this->get_logger(), "EE position %f %f %f", EE.start.position.x, EE.start.position.y, EE.start.position.z);
 
         // First Cylinder--------------------------------------------
         //  Create cylinder 1 at link 0

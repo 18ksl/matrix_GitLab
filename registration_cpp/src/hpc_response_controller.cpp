@@ -112,12 +112,11 @@ namespace franka_registration_controllers
         }
         else if (counter >= path_size)
         {
-            RCLCPP_INFO(get_node()->get_logger(), "motion stalling");
+            // RCLCPP_INFO(get_node()->get_logger(), "motion stalling");
 
             motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_);
         }
 
-        // RCLCPP_INFO(get_node()->get_logger(), "Waiting.");
         auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
         Vector7d q_desired = motion_generator_output.first;
         bool finished = motion_generator_output.second;
@@ -267,17 +266,22 @@ namespace franka_registration_controllers
 
         auto motion_generator_output = motion_generator_->getDesiredJointPositions(this->get_node()->now() - start_time_);
         bool finished = motion_generator_output.second;
-        if (finished)
+        path_size = msg.path.size();
+
+        if ((finished) && (msg.path[path_size].q[6] != q_[6]))
         {
             RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
 
-            path_size = msg.path.size();
             path.erase(path.begin(), path.end());
 
             for (int j = 0; j < path_size; j++)
             {
                 Vector7d temp;
-                temp << msg.path[j].q[0], msg.path[j].q[1], msg.path[j].q[2], msg.path[j].q[3], msg.path[j].q[4], msg.path[j].q[5], msg.path[j].q[6];
+                // temp << msg.path[j].q[0], msg.path[j].q[1], msg.path[j].q[2], msg.path[j].q[3], msg.path[j].q[4], msg.path[j].q[5], msg.path[j].q[6];
+                for (int k = 0; k < 7; k++)
+                {
+                    temp(k) = (isnan(msg.path[j].q[k])) ? 0 : msg.path[j].q[k];
+                }
                 path.push_back(temp);
             }
             counter = 0;

@@ -3,9 +3,9 @@
 
 // Maximum xyz values of grid
 
-#define SIZE_X 30
-#define SIZE_Y 30
-#define SIZE_Z 30
+#define SIZE_X 80
+#define SIZE_Y 80
+#define SIZE_Z 80
 
 
 

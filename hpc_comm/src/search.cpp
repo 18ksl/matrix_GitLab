@@ -113,11 +113,11 @@ private:
 
     void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
     {
-        ray_ort = vec_normalize(ray_ort);
-        for (int i = 0; i < (int)(sqrt(3) * size); i++)
+        for (int i = 0; i < 500; i++)
         {
             // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
             ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
+
             // ray_vals[i] = round_nearest_half(ray_vals[i]);
         }
 
@@ -253,8 +253,9 @@ private:
         //     requestMsg.target = {70, 50, 60};
         // }
 
-        requestMsg.start = (cartesian_t){msg.start.position.x, msg.start.position.y, msg.start.position.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        requestMsg.target = (cartesian_t){msg.start.position.x, msg.start.position.y, msg.start.position.z};
+        requestMsg.start = (cartesian_t){round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.target = (cartesian_t){round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z)};
+        // RCLCPP_INFO(this->get_logger(), "start position %f %f %f", round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z));
 
         // counter++;
         // if (counter >= 7)
