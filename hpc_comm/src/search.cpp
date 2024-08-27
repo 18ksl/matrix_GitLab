@@ -90,7 +90,7 @@ public:
         publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 10);
 
         subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
-            "Search_Request", 10, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
+            "Search_Request", 1, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
 
         // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
         //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
