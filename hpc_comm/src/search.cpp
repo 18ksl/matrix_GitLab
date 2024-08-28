@@ -253,8 +253,8 @@ private:
         //     requestMsg.target = {70, 50, 60};
         // }
 
-        requestMsg.start = (cartesian_t){round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        requestMsg.target = (cartesian_t){round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z)};
+        requestMsg.start = (cartesian_t){(round(msg.start.position.x) < 0) ? 0 : round(msg.start.position.x), (round(msg.start.position.y) < 0) ? 0 : round(msg.start.position.y), (round(msg.start.position.z) < 0) ? 0 : round(msg.start.position.z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.target = (cartesian_t){(round(msg.start.position.x) < 0) ? 0 : round(msg.start.position.x), (round(msg.start.position.y) < 0) ? 0 : round(msg.start.position.y), (round(msg.start.position.z) < 0) ? 0 : round(msg.start.position.z)};
         // RCLCPP_INFO(this->get_logger(), "start position %f %f %f", round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z));
 
         // counter++;
