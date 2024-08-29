@@ -52,5 +52,4 @@ namespace franka_registration_controllers
         int path_size = 0;
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
     };
-
 }
