@@ -13,7 +13,7 @@
 #include "util/definitions.h"
 #include <iostream>
 #include <string>
-#include "narval.pb.h"
+// #include "narval.pb.h"
 
 extern "C"{
 #include "grid.h"

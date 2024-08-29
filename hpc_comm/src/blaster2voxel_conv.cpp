@@ -1,9 +1,6 @@
 #include <iostream>
 #include <Eigen/Eigen>
-#include "hpc_comm/amanatidesWooAlgorithm.h"
 #include <vector>
-#include "hpc_comm/Ray.h"
-#include "hpc_comm/Grid3D.h"
 #include "messages_cpp/msg/objectros.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tf2_ros/transform_broadcaster.h"

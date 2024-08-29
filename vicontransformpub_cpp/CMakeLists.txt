@@ -15,6 +15,10 @@ find_package(sensor_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(messages_cpp REQUIRED)
+find_package(hpc_comm REQUIRED)
+
+add_executable(gridtransform src/gridtransform_bcr.cpp)
+ament_target_dependencies(gridtransform rclcpp geometry_msgs messages_cpp tf2 tf2_ros hpc_comm)
 
 add_executable(transform_pub src/transform_pub.cpp)
 ament_target_dependencies(transform_pub rclcpp geometry_msgs)
@@ -55,6 +59,7 @@ target_include_directories(
         include
         ${EIGEN3_INCLUDE_DIRS}
 	${tf2_ros_INCLUDE_DIRS}
+
 )
 
 target_include_directories(
@@ -65,11 +70,21 @@ target_include_directories(
 	${tf2_ros_INCLUDE_DIRS}
 )
 
+target_include_directories(
+	gridtransform
+        PUBLIC
+        include
+        include/vicontransformpub_cpp
+        ${EIGEN3_INCLUDE_DIRS}
+	${tf2_ros_INCLUDE_DIRS}
+)
+
 install(TARGETS
 transform_pub
 blasterpub
 mocaptransform_bcr
 cyl_pub
+gridtransform
 DESTINATION lib/${PROJECT_NAME})
 
 

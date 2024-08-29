@@ -7,7 +7,7 @@
 #include "tf2/LinearMath/Quaternion.h"
 #include "tf2_ros/static_transform_broadcaster.h"
 #include <fstream>
-#include "constants.hpp"
+#include "hpc_comm/constants.hpp"
 
 class GridPublisher : public rclcpp::Node
 {

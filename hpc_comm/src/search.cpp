@@ -10,14 +10,11 @@
  */
 
 // Custom includes
-#include "hpc_comm/comms.hpp"
+// #include "hpc_comm/comms.hpp"
 #include "hpc_comm/main.hpp"
-#include "hpc_comm/Ray.h"
-#include "hpc_comm/Grid3D.h"
 #include "messages_cpp/msg/searchresp.hpp"
 #include "messages_cpp/msg/searchreq.hpp"
 #include "constants.hpp"
-#include "hpc_comm/amanatidesWooAlgorithm.h"
 
 // System includes
 #include <stdlib.h>
