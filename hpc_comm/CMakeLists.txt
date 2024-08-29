@@ -13,7 +13,6 @@ find_package(messages_cpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 # find_package(vicontransformpub_cpp REQUIRED)
-find_package(kinematics REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(visualization_msgs REQUIRED)
@@ -74,7 +73,6 @@ target_include_directories(
 
 )
 
-
 include_directories(/home/mithril)
 
 install(TARGETS search_node blaster2voxel_conv
@@ -83,13 +81,11 @@ RUNTIME DESTINATION lib/${PROJECT_NAME})
 
 ament_export_include_directories(include)
 
-
 install(
 DIRECTORY include/
 DESTINATION include/
 # DESTINATION share/${PROJECT_NAME}
 )
-
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

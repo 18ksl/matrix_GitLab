@@ -144,7 +144,6 @@ namespace franka_registration_controllers
     CallbackReturn HPCResponseController::on_init()
     {
         q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
-        err_last << 0, 0, 0, 0, 0, 0, 0;
         counter = 0;
         // path.push_back(q_goal_);
         search_resp_subscription = get_node()->create_subscription<messages_cpp::msg::Searchresp>(
