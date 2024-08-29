@@ -1,3 +1,6 @@
 [submodule "matrix"]
 	path = matrix
 	url = https://github.com/labcaesar/matrix.git
+[submodule "matrix-ros-2-vicon-bridge"]
+	path = matrix-ros-2-vicon-bridge
+	url = https://code.engineering.queensu.ca/mithril/robot-panda/matrix-ros-2-vicon-bridge.git
