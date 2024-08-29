@@ -37,6 +37,9 @@
   <test_depend>controller_manager</test_depend>
   <test_depend>hardware_interface</test_depend>
   <test_depend>ros2_control_test_assets</test_depend>
+
+  <build_depend>messages_cpp</build_depend>
+
   
   <exec_depend>ros2launch</exec_depend>
   <exec_depend>franka_description</exec_depend>

@@ -1,4 +1,0 @@
-[  7%] Built target franka_registration_controllers_parameters
-[ 30%] Built target gmock
-[35m[1mConsolidate compiler generated dependencies of target registration_cpp[0m
-[ 38%] [32mBuilding CXX object CMakeFiles/registration_cpp.dir/src/hpc_response_controller.cpp.o[0m

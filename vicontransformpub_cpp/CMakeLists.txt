@@ -19,14 +19,15 @@ find_package(messages_cpp REQUIRED)
 add_executable(transform_pub src/transform_pub.cpp)
 ament_target_dependencies(transform_pub rclcpp geometry_msgs)
 
+add_executable(cyl_pub src/cyl_pub.cpp)
+ament_target_dependencies(cyl_pub rclcpp geometry_msgs tf2_ros visualization_msgs messages_cpp)
+
 add_library(libblasterpub src/blasterpub.cpp)
 ament_target_dependencies(libblasterpub Eigen3 rclcpp geometry_msgs messages_cpp tf2 tf2_ros visualization_msgs)
 include_directories(libblasterpub include)
 add_executable(blasterpub src/blasterpub_node.cpp)
 ament_target_dependencies(blasterpub Eigen3 rclcpp geometry_msgs messages_cpp tf2 tf2_ros visualization_msgs)
 target_link_libraries(blasterpub libblasterpub)
-
-
 
 add_executable(mocaptransform_bcr src/mocaptransform_bcr.cpp)
 ament_target_dependencies(mocaptransform_bcr rclcpp geometry_msgs messages_cpp tf2 tf2_ros)
@@ -49,6 +50,14 @@ target_include_directories(
 )
 
 target_include_directories(
+	cyl_pub
+        PUBLIC
+        include
+        ${EIGEN3_INCLUDE_DIRS}
+	${tf2_ros_INCLUDE_DIRS}
+)
+
+target_include_directories(
 	mocaptransform_bcr
         PUBLIC
         include
@@ -60,6 +69,7 @@ install(TARGETS
 transform_pub
 blasterpub
 mocaptransform_bcr
+cyl_pub
 DESTINATION lib/${PROJECT_NAME})
 
 

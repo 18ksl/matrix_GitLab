@@ -1,7 +1,0 @@
-[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:[m[K In member function ‘[01m[Kvirtual controller_interface::return_type franka_registration_controllers::HPCResponseController::update(const rclcpp::Time&, const rclcpp::Duration&)[m[K’:
-[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:74:41:[m[K [01;35m[Kwarning: [m[Kcomparison of integer expressions of different signedness: ‘[01m[Kint[m[K’ and ‘[01m[Kstd::vector<Eigen::Matrix<double, 7, 1> >::size_type[m[K’ {aka ‘[01m[Klong unsigned int[m[K’} [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wsign-compare-Wsign-compare]8;;[m[K]
-   74 |         else if ((finished) && ([01;35m[Kcounter < path.size()[m[K))
-      |                                 [01;35m[K~~~~~~~~^~~~~~~~~~~~~[m[K
-[01m[K/home/mithril/franka_ros2_ws/src/registration_cpp/src/hpc_response_controller.cpp:76:13:[m[K [01;35m[Kwarning: [m[Kstatement has no effect [[01;35m[K]8;;https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wunused-value-Wunused-value]8;;[m[K]
-   76 |             [01;35m[Knot finished[m[K;
-      |             [01;35m[K^~~~~~~~~~~~[m[K

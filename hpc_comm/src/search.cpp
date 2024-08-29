@@ -253,8 +253,8 @@ private:
         //     requestMsg.target = {70, 50, 60};
         // }
 
-        requestMsg.start = (cartesian_t){(round(msg.start.position.x) < 0) ? 0 : round(msg.start.position.x), (round(msg.start.position.y) < 0) ? 0 : round(msg.start.position.y), (round(msg.start.position.z) < 0) ? 0 : round(msg.start.position.z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        requestMsg.target = (cartesian_t){(round(msg.start.position.x) < 0) ? 0 : round(msg.start.position.x), (round(msg.start.position.y) < 0) ? 0 : round(msg.start.position.y), (round(msg.start.position.z) < 0) ? 0 : round(msg.start.position.z)};
+        requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.target = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)};
         // RCLCPP_INFO(this->get_logger(), "start position %f %f %f", round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z));
 
         // counter++;
@@ -326,6 +326,15 @@ private:
     int to1D(vector_t t)
     {
         return (t.z * SIZE_X * SIZE_Y) + (t.y * SIZE_X) + t.x;
+    }
+    int shift(int num, int SIZE)
+    {
+        if (num < 0)
+            return 0;
+        else if (num > SIZE)
+            return SIZE;
+        else
+            return num;
     }
     void tf2_timer_callback()
     {
