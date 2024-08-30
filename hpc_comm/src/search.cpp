@@ -84,7 +84,7 @@ public:
         tf_listener_ =
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
-        publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 10);
+        publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 1);
 
         subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
             "Search_Request", 1, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
@@ -237,23 +237,23 @@ private:
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
-        if (flip == true)
-        {
-            flip = false;
-            // requestMsg.start = {70, 50, 60};
-            requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {70, 20, 60};
-        }
-        else
-        {
-            flip = true;
-            // requestMsg.start = {70, 20, 60};
-            requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-            requestMsg.target = {70, 50, 60};
-        }
+        // if (flip == true)
+        // {
+        //     flip = false;
+        //     // requestMsg.start = {70, 50, 60};
+        //     requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        //     requestMsg.target = {70, 20, 60};
+        // }
+        // else
+        // {
+        //     flip = true;
+        //     // requestMsg.start = {70, 20, 60};
+        //     requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        //     requestMsg.target = {70, 50, 60};
+        // }
 
-        // requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        // requestMsg.target = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), (shift(round(msg.start.position.z), SIZE_Z) <= 10) ? SIZE_Z / 2 : (shift(round(msg.start.position.z), SIZE_Z))};
+        requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.target = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), (shift(round(msg.start.position.z), SIZE_Z) <= 10) ? SIZE_Z / 2 : (shift(round(msg.start.position.z), SIZE_Z))};
 
         // counter++;
         // if (counter >= 7)
@@ -262,7 +262,7 @@ private:
         // }
         requestMsg.elbow_shift = 3;
 
-        requestMsg.orientation = q; // 0.92, -0.38, 1.32E-12, 3.12E-12
+        requestMsg.orientation = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
         requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
         printf("Packed Size: %d\n", requestMsg.packed_size);
@@ -363,28 +363,28 @@ private:
         blasterDir = blasterDir.normalized();
         ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
 
-        try
-        {
-            t = tf_buffer_->lookupTransform("panda_link0", "panda_link5", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
+        // try
+        // {
+        //     t = tf_buffer_->lookupTransform("panda_link0", "panda_link5", tf2::TimePoint(), 0ms);
+        // }
+        // catch (const tf2::TransformException &ex)
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+        //                 ex.what());
+        //     return;
+        // }
 
-        try
-        {
-            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-            // ex.what());
-            return;
-        }
-        q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
+        // try
+        // {
+        //     t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
+        // }
+        // catch (const tf2::TransformException &ex)
+        // {
+        //     // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+        //     // ex.what());
+        //     return;
+        // }
+        // q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
     }
 
     rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;

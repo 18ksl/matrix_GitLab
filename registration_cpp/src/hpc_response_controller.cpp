@@ -271,7 +271,7 @@ namespace franka_registration_controllers
         {
             RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
 
-            path.erase(path.begin(), path.end());
+            (path_size <= 1) ? path.erase(path.begin(), path.end()) : path.erase(path.begin(), path.end() - 1);
 
             for (int j = 0; j < path_size; j++)
             {
