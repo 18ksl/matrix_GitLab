@@ -1,5 +1,5 @@
 /**
- * @file main.c
+ * @file search.cpp
  * @author Jacob Chisholm (https://Jchisholm204.github.io) and Kieran Lachmansingh
  * @brief
  * @version 0.1
@@ -237,22 +237,23 @@ private:
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
-        // if (flip == true)
-        // {
-        //     flip = false;
-        //     requestMsg.start = {70, 50, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        //     requestMsg.target = {70, 20, 60};
-        // }
-        // else
-        // {
-        //     flip = true;
-        //     requestMsg.start = {70, 20, 60}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        //     requestMsg.target = {70, 50, 60};
-        // }
+        if (flip == true)
+        {
+            flip = false;
+            // requestMsg.start = {70, 50, 60};
+            requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {70, 20, 60};
+        }
+        else
+        {
+            flip = true;
+            // requestMsg.start = {70, 20, 60};
+            requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+            requestMsg.target = {70, 50, 60};
+        }
 
-        requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        requestMsg.target = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)};
-        // RCLCPP_INFO(this->get_logger(), "start position %f %f %f", round(msg.start.position.x), round(msg.start.position.y), round(msg.start.position.z));
+        // requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        // requestMsg.target = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), (shift(round(msg.start.position.z), SIZE_Z) <= 10) ? SIZE_Z / 2 : (shift(round(msg.start.position.z), SIZE_Z))};
 
         // counter++;
         // if (counter >= 7)
@@ -270,6 +271,8 @@ private:
 
         send(soc, &requestMsg, sizeof(msg_request_t), 0);
         send(soc, requestMsg.packed_grid, requestMsg.packed_size * sizeof(uint32_t), 0);
+        sent = true;
+
         // END Send Request
 
         printf("Request sent at %lld\n", request_time);
@@ -397,6 +400,7 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::TimerBase::SharedPtr tf2_timer_;
     bool flip;
+    bool sent = false;
     int counter;
     quaternion_t q;
     vector_t ray_orientation;
