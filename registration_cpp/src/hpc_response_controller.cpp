@@ -106,13 +106,12 @@ namespace franka_registration_controllers
         if ((counter < path_size) && (!motion_set))
         {
             RCLCPP_INFO(get_node()->get_logger(), "motion_set true");
-
             motion_set = true;
             motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, (Vector7d)(path[counter]));
         }
         else if (counter >= path_size)
         {
-            // RCLCPP_INFO(get_node()->get_logger(), "motion stalling");
+            RCLCPP_INFO(get_node()->get_logger(), "motion stalling");
 
             motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_);
         }
@@ -130,10 +129,9 @@ namespace franka_registration_controllers
             command_interfaces_[i].set_value(tau_d_calculated(i));
         }
 
-        if ((finished) && (counter < path_size))
+        if ((motion_set) && (counter < path_size) && (counter >= 0) && (q_diff((Vector7d)(path[counter]), q_) <= 0.5))
         {
             RCLCPP_INFO(get_node()->get_logger(), "finished");
-
             counter++;
             motion_set = false;
             start_time_ = this->get_node()->now();
@@ -287,6 +285,18 @@ namespace franka_registration_controllers
             start_time_ = this->get_node()->now();
             motion_set = false;
         }
+    }
+    double HPCResponseController::q_diff(const Vector7d &v1, const Vector7d &v2)
+    {
+        double sum = 0;
+
+        for (int i = 0; i < 7; i++)
+        {
+            sum += abs(v1(i) - v2(i));
+        }
+        RCLCPP_INFO(get_node()->get_logger(), "sum : %f", sum);
+
+        return sum;
     }
 }
 // namespace franka_registration_controllers

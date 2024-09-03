@@ -77,6 +77,7 @@
         "regex": "cpp",
         "valarray": "cpp",
         "eulerangles": "cpp",
-        "*.inc": "cpp"
+        "*.inc": "cpp",
+        "*.ipp": "cpp"
     }
 }

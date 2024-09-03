@@ -56,7 +56,7 @@ extern "C"
 #endif
 
 #ifndef ELBOW_POSITIONS
-#define ELBOW_POSITIONS 8UL
+#define ELBOW_POSITIONS 8U
 #endif
 
 // Number of iterations to send and recv grid + responce
@@ -163,9 +163,10 @@ private:
         /****************** BEGIN Send Init Message *********************/
         msg_init_t initMsg;
         initMsg.header.msgtype = eMSGINIT;
-        initMsg.header.msg_size = MSG_SIZE(msg_init_t);
+        // initMsg.header.msg_size = MSG_SIZE(msg_init_t);
         initMsg.grid_size = pGrid->max;
         initMsg.grid_len = pGrid->len;
+        initMsg.n_elbow_variations = ELBOW_POSITIONS;
 
         send(soc, &initMsg, sizeof(initMsg), 0);
         // send(soc, init_buff, n_init_buff, 0);
@@ -184,21 +185,30 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
+    vector_t shiftEE(vector_t EE, vector_t dir)
+    {
+        vector_t temp;
+        temp = vec_cross(vec_normalize(EE), vec_normalize(dir));
 
-    // double shift_calc(long unsigned int i)
-    // {
-    //     return atan((vec_S_W[0] * vec_S_W.norm()) / (vec_S_W[1] * vec_S_W[2])) - ((1.5) / (ELBOW_POSITIONS - 2)) * (ELBOW_POSITIONS / 2 - i);
-    // }
+        if (temp.z > SIZE_Z)
+        {
+            temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
+        }
+        else if (temp.x > SIZE_X)
+        {
+            temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
+        }
+        else if (temp.y > SIZE_Y)
+        {
+            temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
+        }
+        return temp;
+    }
     void search_request(const messages_cpp::msg::Searchreq &msg) // const messages_cpp::msg::Searchreq &msg
     {
 
         /****************** BEGIN GET BLASTER INFO *********************/
 
-        // Create grid struct for grid search
-        // Grid3D grid((Eigen::Vector3f){0, 0, 0}, (Eigen::Vector3f){SIZE_X, SIZE_Y, SIZE_Z}, SIZE_X, SIZE_Y, SIZE_Z);
-
-        // initialize blaster as an infinite ray
-        // Ray ray(blasterPos, blasterDir);
         ray_points(ray_orientation, ray_origin, &ray_values[0], SIZE_X);
 
         /****************** END GET BLASTER INFO *********************/
@@ -220,7 +230,7 @@ private:
         int iter = 0;
 
         long long time_request_init = UTCTimeMS();
-        RCLCPP_INFO(this->get_logger(), "Search Reguest");
+        // RCLCPP_INFO(this->get_logger(), "Search Reguest");
         memset(pGrid->array, 1, sizeof(pGrid->array));
 
         for (int i = 0; i < 500; i++)
@@ -252,9 +262,25 @@ private:
         //     requestMsg.target = {70, 50, 60};
         // }
 
-        requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        requestMsg.target = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), (shift(round(msg.start.position.z), SIZE_Z) <= 10) ? SIZE_Z / 2 : (shift(round(msg.start.position.z), SIZE_Z))};
+        requestMsg.start = {shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
 
+        // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
+        requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z))};
+
+        if (previous_request_check(prev_start, requestMsg.start))
+        {
+            RCLCPP_INFO(this->get_logger(), "start is same as prev!");
+
+            return;
+        }
+
+        if (vec_dot(requestMsg.start, requestMsg.target) == 0)
+        {
+            RCLCPP_INFO(this->get_logger(), "shifting EE!");
+            requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
+        }
+
+        prev_start = requestMsg.start;
         // counter++;
         // if (counter >= 7)
         // {
@@ -263,15 +289,17 @@ private:
         requestMsg.elbow_shift = 3;
 
         requestMsg.orientation = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
-        requestMsg.packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
-        requestMsg.header.msg_size = MSG_SIZE(msg_request_t) + requestMsg.packed_size * sizeof(uint32_t);
-        printf("Packed Size: %d\n", requestMsg.packed_size);
+        size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
+        size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
+        printf("Packed Size: %ld\n", msg_size);
 
         long long request_time = UTCTimeMS();
-
+        // if (!sent)
+        // {
         send(soc, &requestMsg, sizeof(msg_request_t), 0);
-        send(soc, requestMsg.packed_grid, requestMsg.packed_size * sizeof(uint32_t), 0);
-        sent = true;
+        send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
+        // }
+        // sent = true;
 
         // END Send Request
 
@@ -284,25 +312,30 @@ private:
         // @WARN UNIMPL
 
         msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
+        // Receive main message
         recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
-        pResp->path = (vec7d_t *)malloc(pResp->path_size);
-        recv(soc, pResp->path, pResp->path_size, MSG_WAITALL);
+        // Allocate and receive the path
+        pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
+        recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
 
         // long long responce_time = UTCTimeMS();
 
         messages_cpp::msg::Searchresp response = messages_cpp::msg::Searchresp();
         messages_cpp::msg::Vector7 vec = messages_cpp::msg::Vector7();
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
+        printf("Got to just before the loop.\n");
 
-        for (int i = 0; i < pResp->path_size / sizeof(vec7d_t); i++)
+        for (int i = 0; i < pResp->n_path; i++)
         {
             for (int j = 0; j < 7; j++)
             {
-                vec.q[j] = pResp->path[i][j];
+                vec.q[j] = pResp->path[i].joints[j];
             }
             // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
             response.path.push_back(vec);
         }
+        printf("Got to after the loop.\n");
+
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest end loop");
         publisher_->publish(response);
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest published");
@@ -327,14 +360,22 @@ private:
     {
         return (t.z * SIZE_X * SIZE_Y) + (t.y * SIZE_X) + t.x;
     }
-    int shift(int num, int SIZE)
+    double shift(double num, int SIZE)
     {
-        if (num < 0)
-            return 0;
-        else if (num > SIZE)
-            return SIZE;
+        if (num < 0.0)
+            return 0.0;
+        else if (num > (double)SIZE)
+            return (double)SIZE;
         else
             return num;
+    }
+    bool previous_request_check(vector_t prev, vector_t request)
+    {
+        if ((prev.x == request.x) && (prev.y == request.y) && (prev.z == request.z))
+
+            return true;
+        else
+            return false;
     }
     void tf2_timer_callback()
     {
@@ -346,7 +387,7 @@ private:
         // capture frame
         try
         {
-            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("panda_link0", "blaster", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
@@ -406,6 +447,7 @@ private:
     vector_t ray_orientation;
     vector_t ray_origin;
     vector_t ray_values[500]; // 5 metres
+    vector_t prev_start = {-1, -1, -1};
 };
 
 int main(int argc, char *argv[])

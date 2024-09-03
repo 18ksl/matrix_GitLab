@@ -48,8 +48,9 @@ namespace franka_registration_controllers
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
         std::vector<Vector7d> path;
         bool motion_set = true;
-        int counter = 0; // counter for element of path
+        int counter = -1; // counter for element of path
         int path_size = 0;
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
+        double q_diff(const Vector7d &v1, const Vector7d &v2);
     };
 }

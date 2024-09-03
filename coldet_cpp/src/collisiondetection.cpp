@@ -47,7 +47,7 @@ private:
         // Get end effector location using ROS TF2
         try
         {
-            t = tf_buffer_->lookupTransform("grid_start", "panda_link8", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
