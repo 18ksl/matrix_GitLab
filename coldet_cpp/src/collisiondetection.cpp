@@ -42,7 +42,7 @@ private:
     {
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
-        messages_cpp::msg::Searchreq EE;
+        messages_cpp::msg::Searchreq request;
 
         // Get end effector location using ROS TF2
         try
@@ -57,24 +57,24 @@ private:
         }
 
         // Create a search request message with the desired start and target position of the end effector
-        EE.start.position.x = t.transform.translation.x * 100;
-        EE.start.position.y = t.transform.translation.y * 100;
-        EE.start.position.z = t.transform.translation.z * 100;
+        request.start.position.x = t.transform.translation.x * 100;
+        request.start.position.y = t.transform.translation.y * 100;
+        request.start.position.z = t.transform.translation.z * 100;
 
-        EE.target.position.x = t.transform.translation.x * 100;
-        EE.target.position.y = t.transform.translation.y * 100;
-        EE.target.position.z = t.transform.translation.z * 100;
+        request.target.position.x = t.transform.translation.x * 100;
+        request.target.position.y = t.transform.translation.y * 100;
+        request.target.position.z = t.transform.translation.z * 100;
 
-        EE.start.orientation.x = t.transform.rotation.x;
-        EE.start.orientation.y = t.transform.rotation.y;
-        EE.start.orientation.z = t.transform.rotation.z;
-        EE.start.orientation.w = t.transform.rotation.w;
+        request.start.orientation.x = t.transform.rotation.x;
+        request.start.orientation.y = t.transform.rotation.y;
+        request.start.orientation.z = t.transform.rotation.z;
+        request.start.orientation.w = t.transform.rotation.w;
 
-        EE.target.orientation.x = t.transform.rotation.x;
-        EE.target.orientation.y = t.transform.rotation.y;
-        EE.target.orientation.z = t.transform.rotation.z;
-        EE.target.orientation.w = t.transform.rotation.w;
-        // RCLCPP_INFO(this->get_logger(), "EE position %f %f %f", EE.start.position.x, EE.start.position.y, EE.start.position.z);
+        request.target.orientation.x = t.transform.rotation.x;
+        request.target.orientation.y = t.transform.rotation.y;
+        request.target.orientation.z = t.transform.rotation.z;
+        request.target.orientation.w = t.transform.rotation.w;
+        // RCLCPP_INFO(this->get_logger(), "request position %f %f %f", request.start.position.x, request.start.position.y, request.start.position.z);
 
         // First Cylinder--------------------------------------------
         //  Create cylinder 1 at link 0
@@ -91,8 +91,8 @@ private:
         if (check_capsule(link, cyl_axis, 0.12, 0.25, blasterPos, blasterDir))
         {
             // RCLCPP_INFO(this->get_logger(), "CYLINDER 1");
-
-            col_pub->publish(EE);
+            request.effector = false;
+            col_pub->publish(request);
         }
 
         // Second Cylinder --------------------------------------------
@@ -114,8 +114,10 @@ private:
         cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.3, blasterPos, blasterDir))
         {
+            request.effector = false;
+
             // RCLCPP_INFO(this->get_logger(), "CYLINDER 2");
-            col_pub->publish(EE);
+            col_pub->publish(request);
         }
 
         // Third Cylinder--------------------------------------------
@@ -137,8 +139,10 @@ private:
         cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
         if (check_capsule(link, cyl_axis, 0.125, 0.5, blasterPos, blasterDir))
         {
+            request.effector = false;
+
             // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-            col_pub->publish(EE);
+            col_pub->publish(request);
         }
 
         // Elbow Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
@@ -158,8 +162,10 @@ private:
         link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         if (check_capsule(link, cyl_axis, 0.12, 0.25, blasterPos, blasterDir))
         {
+            request.effector = false;
+
             // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-            col_pub->publish(EE);
+            col_pub->publish(request);
         }
 
         // End Effector Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
@@ -179,8 +185,10 @@ private:
         link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         if (check_capsule(link, cyl_axis, 0.1, 0.2, blasterPos, blasterDir))
         {
+            request.effector = true;
+
             // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-            col_pub->publish(EE);
+            col_pub->publish(request);
         }
     }
     bool check_cyl(const Eigen::Vector3f &start, const Eigen::Vector3f &dir, const Eigen::Vector3f &Cpos, const Eigen::Vector4f &Cori, const float r, const float z)
@@ -390,7 +398,7 @@ private:
     }
     void blaster_callback(const messages_cpp::msg::Objectros &msg)
     {
-        // get robot EE and store it
+        // get robot request and store it
         if (msg.name == "blaster")
         {
             blasterPos << msg.x, msg.y, msg.z;

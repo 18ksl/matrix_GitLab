@@ -274,7 +274,7 @@ private:
             return;
         }
 
-        if (vec_dot(requestMsg.start, requestMsg.target) == 0)
+        if ((msg.effector) && (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
         {
             RCLCPP_INFO(this->get_logger(), "shifting EE!");
             requestMsg.target = shiftEE(requestMsg.target, ray_orientation);

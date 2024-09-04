@@ -111,7 +111,7 @@ namespace franka_registration_controllers
         }
         else if (counter >= path_size)
         {
-            RCLCPP_INFO(get_node()->get_logger(), "motion stalling");
+            // RCLCPP_INFO(get_node()->get_logger(), "motion stalling");
 
             motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, q_);
         }
@@ -129,10 +129,16 @@ namespace franka_registration_controllers
             command_interfaces_[i].set_value(tau_d_calculated(i));
         }
 
-        if ((motion_set) && (counter < path_size) && (counter >= 0) && (q_diff((Vector7d)(path[counter]), q_) <= 0.5))
+        if ((motion_set) && (counter < path_size-1) && (counter >= 0) && (q_diff((Vector7d)(path[counter]), q_) <= 0.1))
+        {
+            RCLCPP_INFO(get_node()->get_logger(), "continuing");
+            counter++;
+            motion_set = false;
+            start_time_ = this->get_node()->now();
+        }
+        else if ((motion_set) && (counter == path_size) && (counter > 0))
         {
             RCLCPP_INFO(get_node()->get_logger(), "finished");
-            counter++;
             motion_set = false;
             start_time_ = this->get_node()->now();
         }
@@ -269,8 +275,8 @@ namespace franka_registration_controllers
         {
             RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
 
-            (path_size <= 1) ? path.erase(path.begin(), path.end()) : path.erase(path.begin(), path.end() - 1);
-
+            // (path_size <= 2) ? path.erase(path.begin(), path.end()) : path.erase(path.begin(), path.end() - 1);
+            path.erase(path.begin(), path.end());
             for (int j = 0; j < path_size; j++)
             {
                 Vector7d temp;
@@ -294,7 +300,7 @@ namespace franka_registration_controllers
         {
             sum += abs(v1(i) - v2(i));
         }
-        RCLCPP_INFO(get_node()->get_logger(), "sum : %f", sum);
+        // RCLCPP_INFO(get_node()->get_logger(), "sum : %f", sum);
 
         return sum;
     }
