@@ -110,7 +110,7 @@ private:
 
     void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
     {
-        for (int i = 0; i < 500; i++)
+        for (int i = 0; i < RAY_LEN; i++)
         {
             // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
             ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
@@ -202,7 +202,7 @@ private:
         {
             temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
         }
-        return temp;
+        return {EE.x + temp.x, EE.y + temp.y, EE.z + temp.z};
     }
     void search_request(const messages_cpp::msg::Searchreq &msg) // const messages_cpp::msg::Searchreq &msg
     {
@@ -262,23 +262,26 @@ private:
         //     requestMsg.target = {70, 50, 60};
         // }
 
-        requestMsg.start = {shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        // if (previous_request_check(prev_start, requestMsg.start))
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "start is same as prev!");
 
-        // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
-        requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z))};
-
-        if (previous_request_check(prev_start, requestMsg.start))
-        {
-            RCLCPP_INFO(this->get_logger(), "start is same as prev!");
-
-            return;
-        }
-
-        if ((msg.effector) && (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
+        //     return;
+        // }
+        RCLCPP_INFO(this->get_logger(), "msg.effector is %d", msg.effector);
+        if ((msg.effector)) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
         {
             RCLCPP_INFO(this->get_logger(), "shifting EE!");
             requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
+            requestMsg.target = {shift(round(requestMsg.target.x), SIZE_X), shift(round(requestMsg.target.y), SIZE_Y), (shift(round(requestMsg.target.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(requestMsg.target.z), SIZE_Z))};
         }
+        else
+        {
+            // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
+            requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
+        }
+
+        requestMsg.start = {shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
 
         prev_start = requestMsg.start;
         // counter++;
@@ -286,6 +289,9 @@ private:
         // {
         //     // counter = 0;
         // }
+        printf("requested start: %f %f %f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+        printf("requested target: %f %f %f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+
         requestMsg.elbow_shift = 3;
 
         requestMsg.orientation = {msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
@@ -446,7 +452,7 @@ private:
     quaternion_t q;
     vector_t ray_orientation;
     vector_t ray_origin;
-    vector_t ray_values[500]; // 5 metres
+    vector_t ray_values[RAY_LEN]; // 6 metres
     vector_t prev_start = {-1, -1, -1};
 };
 

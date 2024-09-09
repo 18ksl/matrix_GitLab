@@ -47,10 +47,13 @@ namespace franka_registration_controllers
         void updateJointStates();
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
         std::vector<Vector7d> path;
+        std::vector<Vector7d> prev_path;
         bool motion_set = true;
-        int counter = -1; // counter for element of path
+        int counter = 0; // counter for element of path
         int path_size = 0;
+        int prev_path_size = 0;
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
         double q_diff(const Vector7d &v1, const Vector7d &v2);
+        bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
     };
 }
