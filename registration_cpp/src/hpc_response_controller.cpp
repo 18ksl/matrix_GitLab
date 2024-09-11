@@ -107,10 +107,10 @@ namespace franka_registration_controllers
         {
             motion_set = true;
 
-            RCLCPP_INFO(get_node()->get_logger(), "motion_set true");
+            // RCLCPP_INFO(get_node()->get_logger(), "motion_set true");
             Vector7d temp;
             temp << (Vector7d)(path[counter]);
-            RCLCPP_INFO(get_node()->get_logger(), "path is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
+            // RCLCPP_INFO(get_node()->get_logger(), "path is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
             motion_generator_ = std::make_unique<MotionGenerator>(speed_factor, q_, (Vector7d)(path[counter]));
             // RCLCPP_INFO(get_node()->get_logger(), "oopsie");
         }
@@ -146,7 +146,7 @@ namespace franka_registration_controllers
         //else 
         if ((finished) && (counter < path_size)) // Old controller to test pd gains
         {
-            RCLCPP_INFO(get_node()->get_logger(), "continuing");
+            // RCLCPP_INFO(get_node()->get_logger(), "continuing");
             counter++;
             motion_set = false;
             start_time_ = this->get_node()->now();
@@ -283,7 +283,7 @@ namespace franka_registration_controllers
 
         if ((finished) && (is_new_path(path, prev_path, path_size, prev_path_size)))
         {
-            RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
+            // RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
             prev_path = path;
             prev_path_size = path_size;
 
@@ -297,14 +297,14 @@ namespace franka_registration_controllers
                 {
                     temp(k) = (isnan(msg.path[j].q[k])) ? 0 : msg.path[j].q[k];
                 }
-                RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
+                // RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
 
                 path.push_back(temp);
             }
             counter = 0;
             start_time_ = this->get_node()->now();
             motion_set = false;
-            RCLCPP_INFO(get_node()->get_logger(), "motion_set false");
+            // RCLCPP_INFO(get_node()->get_logger(), "motion_set false");
         }
     }
     bool HPCResponseController::is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2)
@@ -312,7 +312,7 @@ namespace franka_registration_controllers
 
         if (size1 != size2)
         {
-            RCLCPP_INFO(get_node()->get_logger(), "is_new_path");
+            // RCLCPP_INFO(get_node()->get_logger(), "is_new_path");
             return true;
         }
         for (int i = 0; i < size1; ++i)
@@ -320,12 +320,12 @@ namespace franka_registration_controllers
 
             if (!(((Vector7d)(path1[i])).isApprox((Vector7d)(path2[i])))) // path[i].(j) != prev_path[i].(j)
             {
-                RCLCPP_INFO(get_node()->get_logger(), "is_new_path");
+                // RCLCPP_INFO(get_node()->get_logger(), "is_new_path");
 
                 return true;
             }
         }
-        RCLCPP_INFO(get_node()->get_logger(), "is_NOT_new_path");
+        // RCLCPP_INFO(get_node()->get_logger(), "is_NOT_new_path");
 
         return false;
     }

@@ -202,6 +202,9 @@ private:
         {
             temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
         }
+        printf("temp is %f %f %f", temp.x, temp.y, temp.z);
+        RCLCPP_INFO(this->get_logger(), "temp is %f %f %f", temp.x, temp.y, temp.z);
+
         return {EE.x + temp.x, EE.y + temp.y, EE.z + temp.z};
     }
     void search_request(const messages_cpp::msg::Searchreq &msg) // const messages_cpp::msg::Searchreq &msg
@@ -233,7 +236,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "Search Reguest");
         memset(pGrid->array, 1, sizeof(pGrid->array));
 
-        for (int i = 0; i < 500; i++)
+        for (int i = 0; i < RAY_LEN; i++)
         {
             if ((ray_values[i].x + ray_origin.x / 100 < SIZE_X) && (ray_values[i].x + ray_origin.x / 100 > 0) && (ray_values[i].y + ray_origin.y / 100 < SIZE_Y) && (ray_values[i].y + ray_origin.y / 100 > 0) && (ray_values[i].z + ray_origin.z / 100 < SIZE_Z) && (ray_values[i].z + ray_origin.z / 100 > 0))
             {
@@ -269,19 +272,21 @@ private:
         //     return;
         // }
         RCLCPP_INFO(this->get_logger(), "msg.effector is %d", msg.effector);
-        if ((msg.effector)) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
+        if (msg.effector) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
         {
             RCLCPP_INFO(this->get_logger(), "shifting EE!");
+            printf("shifting EE!\n");
             requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
-            requestMsg.target = {shift(round(requestMsg.target.x), SIZE_X), shift(round(requestMsg.target.y), SIZE_Y), (shift(round(requestMsg.target.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(requestMsg.target.z), SIZE_Z))};
+            requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+            printf("target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
         }
         else
         {
             // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
-            requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
+            requestMsg.target = {shift((msg.target.position.x), SIZE_X), shift((msg.target.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
         }
 
-        requestMsg.start = {shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.start = {shift((msg.start.position.x), SIZE_X), shift((msg.start.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
 
         prev_start = requestMsg.start;
         // counter++;
@@ -289,7 +294,7 @@ private:
         // {
         //     // counter = 0;
         // }
-        printf("requested start: %f %f %f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+        printf("requested start: %f %f %f\n", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
         printf("requested target: %f %f %f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         requestMsg.elbow_shift = 3;
@@ -329,7 +334,7 @@ private:
         messages_cpp::msg::Searchresp response = messages_cpp::msg::Searchresp();
         messages_cpp::msg::Vector7 vec = messages_cpp::msg::Vector7();
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
-        printf("Got to just before the loop.\n");
+        // printf("Got to just before the loop.\n");
 
         for (int i = 0; i < pResp->n_path; i++)
         {
@@ -340,7 +345,7 @@ private:
             // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
             response.path.push_back(vec);
         }
-        printf("Got to after the loop.\n");
+        // printf("Got to after the loop.\n");
 
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest end loop");
         publisher_->publish(response);
@@ -368,10 +373,10 @@ private:
     }
     double shift(double num, int SIZE)
     {
-        if (num < 0.0)
-            return 0.0;
-        else if (num > (double)SIZE)
-            return (double)SIZE;
+        if (num < -(double)SIZE / 2)
+            return -(double)SIZE / 2;
+        else if (num > (double)SIZE / 2)
+            return (double)SIZE / 2;
         else
             return num;
     }
