@@ -12,10 +12,13 @@
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "messages_cpp/msg/objectros.hpp"
 #include "messages_cpp/msg/searchreq.hpp"
+#include "hpc_comm/constants.hpp"
 
 using namespace std::chrono_literals;
 
 typedef Eigen::Matrix<float, 2, 1> Vector2f;
+typedef Eigen::Matrix<double, 3, 1> Vector3d;
+typedef Eigen::Matrix<double, 4, 1> Vector4d;
 class CollisionDetection : public rclcpp::Node
 {
 public:
@@ -35,9 +38,84 @@ public:
             "ViconSystem", 1, std::bind(&CollisionDetection::blaster_callback, this, std::placeholders::_1));
 
         col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+
+#ifdef DYNAMIC
+        RCLCPP_INFO(this->get_logger(), "DYNAMIC INITIALIZATION");
+
+        timer_ = this->create_wall_timer(
+            5000ms, std::bind(&CollisionDetection::swap, this));
+
+        // RCLCPP_INFO(this->get_logger(), "init start: %f %f %f", request.start.position.x, request.start.position.y, request.start.position.z);
+        // RCLCPP_INFO(this->get_logger(), "init target: %f %f %f", (request.target.position.x), (request.target.position.y), (request.target.position.z));
+        flip = false;
+        swap();
+
+#endif
     }
 
 private:
+#ifdef DYNAMIC
+    void swap()
+    {
+
+        if (flip)
+        {
+            target_loc << 30, -30, 60;
+            flip = false;
+        }
+        else
+        {
+            target_loc << 30, 30, 60;
+            flip = true;
+        }
+
+        RCLCPP_INFO(this->get_logger(), "SWAP");
+        // RCLCPP_INFO(this->get_logger(), "start: %f %f %f", start_loc(0), start_loc(1), start_loc(2));
+        // RCLCPP_INFO(this->get_logger(), "target: %f %f %f", target_loc(0), target_loc(1), target_loc(2));
+
+        messages_cpp::msg::Searchreq request;
+
+        geometry_msgs::msg::TransformStamped t;
+
+        // Get end effector location using ROS TF2
+        try
+        {
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
+
+        q << t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w;
+
+        request.start.position.x = t.transform.translation.x * 100;
+        request.start.position.y = t.transform.translation.y * 100;
+        request.start.position.z = t.transform.translation.z * 100;
+
+        request.target.position.x = target_loc(0);
+        request.target.position.y = target_loc(1);
+        request.target.position.z = target_loc(2);
+
+        request.start.orientation.x = q(0);
+        request.start.orientation.y = q(1);
+        request.start.orientation.z = q(2);
+        request.start.orientation.w = q(3);
+
+        request.target.orientation.x = q(0);
+        request.target.orientation.y = q(1);
+        request.target.orientation.z = q(2);
+        request.target.orientation.w = q(3);
+        request.effector = false;
+
+        // RCLCPP_INFO(this->get_logger(), "dynamic start: %f %f %f", request.start.position.x, request.start.position.y, request.start.position.z);
+        // RCLCPP_INFO(this->get_logger(), "dynamic target: %f %f %f", (request.target.position.x), (request.target.position.y), (request.target.position.z));
+
+        col_pub->publish(request);
+    }
+#endif
     void timer_callback()
     {
         // std::string msg;
@@ -60,20 +138,37 @@ private:
         request.start.position.x = t.transform.translation.x * 100;
         request.start.position.y = t.transform.translation.y * 100;
         request.start.position.z = t.transform.translation.z * 100;
-
+#ifndef DYNAMIC
         request.target.position.x = t.transform.translation.x * 100;
         request.target.position.y = t.transform.translation.y * 100;
         request.target.position.z = t.transform.translation.z * 100;
+#endif
+        // If DYNAMIC, override previous request target position
+#ifdef DYNAMIC
+        request.target.position.x = target_loc(0);
+        request.target.position.y = target_loc(1);
+        request.target.position.z = target_loc(2);
+#endif
 
         request.start.orientation.x = t.transform.rotation.x;
         request.start.orientation.y = t.transform.rotation.y;
         request.start.orientation.z = t.transform.rotation.z;
         request.start.orientation.w = t.transform.rotation.w;
 
+#ifndef DYNAMIC
         request.target.orientation.x = t.transform.rotation.x;
         request.target.orientation.y = t.transform.rotation.y;
         request.target.orientation.z = t.transform.rotation.z;
         request.target.orientation.w = t.transform.rotation.w;
+#endif
+
+#ifdef DYNAMIC
+        request.target.orientation.x = q(0);
+        request.target.orientation.y = q(1);
+        request.target.orientation.z = q(2);
+        request.target.orientation.w = q(3);
+
+#endif
         // RCLCPP_INFO(this->get_logger(), "request position %f %f %f", request.start.position.x, request.start.position.y, request.start.position.z);
 
         // First Cylinder--------------------------------------------
@@ -411,11 +506,16 @@ private:
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
-
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Matrix4f T;
     Eigen::Vector3f blasterPos, blasterDir;
     Eigen::Vector4f Tq;
+#ifdef DYNAMIC
+    Eigen::Vector3d start_loc;
+    Eigen::Vector3d target_loc;
+    Eigen::Vector4d q;
+    bool flip;
+#endif
 };
 
 int main(int argc, char *argv[])

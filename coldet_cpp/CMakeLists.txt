@@ -14,13 +14,15 @@ find_package(visualization_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(messages_cpp REQUIRED)
+find_package(hpc_comm REQUIRED)
+
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 add_executable(detector src/collisiondetection.cpp)
-ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msgs )
+ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msgs hpc_comm)
 target_include_directories(
-	detector
+	      detector
         PUBLIC
         include
         ${EIGEN3_INCLUDE_DIRS}
@@ -28,8 +30,7 @@ target_include_directories(
 )
 install(TARGETS
   detector
-  LIBRARY DESTINATION lib/${PROJECT_NAME}
-  RUNTIME DESTINATION lib/${PROJECT_NAME})
+  DESTINATION lib/${PROJECT_NAME})
 
 install(
   DIRECTORY include/

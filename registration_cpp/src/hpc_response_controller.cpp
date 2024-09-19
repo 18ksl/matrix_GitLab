@@ -127,8 +127,13 @@ namespace franka_registration_controllers
 
         const double kAlpha = 0.99;
         dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
+        if ((counter < path_size - 1) && (counter > 0))
+        {
+            dq_desired_ = (Vector7d)(path[counter + 1]) - (Vector7d)(path[counter - 1]);
+            dq_desired_ = dq_desired_ / 0.001; // Hz of control loop
+        }
         tau_d_calculated =
-            k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_);
+            k_gains_.cwiseProduct(q_desired - q_) + d_gains_.cwiseProduct(-dq_filtered_) + 0.1 * v_gains_.cwiseProduct(dq_desired_);
         for (int i = 0; i < 7; ++i)
         {
             command_interfaces_[i].set_value(tau_d_calculated(i));
@@ -143,13 +148,16 @@ namespace franka_registration_controllers
         //     // start_time_ = this->get_node()->now();
         // }
 
-        //else 
-        if ((finished) && (counter < path_size)) // Old controller to test pd gains
+        // else
+        if ((motion_set) && (counter < path_size)) // if ((finished) && (counter < path_size)) // Old controller to test pd gains
         {
-            // RCLCPP_INFO(get_node()->get_logger(), "continuing");
-            counter++;
-            motion_set = false;
-            start_time_ = this->get_node()->now();
+            if ((q_diff((Vector7d)(path[counter]), q_) <= 0.5) && (counter < path_size))
+            {
+                RCLCPP_INFO(get_node()->get_logger(), "continuing");
+                counter++;
+                motion_set = false;
+                start_time_ = this->get_node()->now();
+            }
         }
 
         return controller_interface::return_type::OK;
@@ -168,6 +176,7 @@ namespace franka_registration_controllers
             auto_declare<std::string>("arm_id", "panda");
             auto_declare<std::vector<double>>("k_gains", {});
             auto_declare<std::vector<double>>("d_gains", {});
+            auto_declare<std::vector<double>>("v_gains", {});
         }
         catch (const std::exception &e)
         {
@@ -183,6 +192,7 @@ namespace franka_registration_controllers
         arm_id_ = get_node()->get_parameter("arm_id").as_string();
         auto k_gains = get_node()->get_parameter("k_gains").as_double_array();
         auto d_gains = get_node()->get_parameter("d_gains").as_double_array();
+        auto v_gains = get_node()->get_parameter("v_gains").as_double_array();
         if (k_gains.empty())
         {
             RCLCPP_FATAL(get_node()->get_logger(), "k_gains parameter not set");
@@ -205,12 +215,16 @@ namespace franka_registration_controllers
                          num_joints, d_gains.size());
             return CallbackReturn::FAILURE;
         }
+
+        // I didn't add in checks for v_gains...
         for (int i = 0; i < num_joints; ++i)
         {
             d_gains_(i) = d_gains.at(i);
             k_gains_(i) = k_gains.at(i);
+            v_gains_(i) = v_gains.at(i);
         }
         dq_filtered_.setZero();
+        dq_desired_.setZero();
 
         // // Taken from franka_ros2 example controllers, not our code.
         // auto client = get_node()->create_client<franka_msgs::srv::SetFullCollisionBehavior>(
@@ -296,6 +310,9 @@ namespace franka_registration_controllers
                 for (int k = 0; k < 7; k++)
                 {
                     temp(k) = (isnan(msg.path[j].q[k])) ? 0 : msg.path[j].q[k];
+
+                    if ((k == 1) || (k == 3) || (k == 5))
+                        temp(k) = (isnan(msg.path[j].q[k])) ? M_PI_2 : msg.path[j].q[k];
                 }
                 // RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
 
