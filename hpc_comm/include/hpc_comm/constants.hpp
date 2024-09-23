@@ -5,8 +5,7 @@
 
 #define SIZE_X 100
 #define SIZE_Y 100
-#define SIZE_Z 100
-#define RAY_LEN 500
-#define DYNAMIC
+#define SIZE_Z 90
+#define RAY_LEN 600
 
 #endif

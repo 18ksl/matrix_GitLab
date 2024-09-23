@@ -35,10 +35,8 @@ namespace franka_registration_controllers
         Vector7d q_goal_;
         Vector7d dq_;
         Vector7d dq_filtered_;
-        Vector7d dq_desired_;
         Vector7d k_gains_;
         Vector7d d_gains_;
-        Vector7d v_gains_;
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
         double speed_factor = 0.95;
