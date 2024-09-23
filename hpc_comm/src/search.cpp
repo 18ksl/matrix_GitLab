@@ -86,20 +86,19 @@ public:
 
         publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 1);
 
+        subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
+            "Search_Request", 1, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
+
         // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
         //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
 
         // //Timer to test search requests to HPC
+        // timer_ = this->create_wall_timer(
+        //     2000ms, std::bind(&SearchNode::search_request, this));
 
         tf2_timer_ = this->create_wall_timer(
             1ms, std::bind(&SearchNode::tf2_timer_callback, this));
-
-        subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
-            "Search_Request", 1, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
-
-        // timer_ = this->create_wall_timer(
-        //     2000ms, std::bind(&SearchNode::search_request, this));
-        // flip = false;
+        flip = false;
         counter = 0;
     }
 
@@ -189,9 +188,6 @@ private:
     vector_t shiftEE(vector_t EE, vector_t dir)
     {
         vector_t temp;
-        RCLCPP_INFO(this->get_logger(), "EE is %f %f %f", EE.x, EE.y, EE.z);
-        RCLCPP_INFO(this->get_logger(), "dir is %f %f %f", dir.x, dir.y, dir.z);
-
         temp = vec_cross(vec_normalize(EE), vec_normalize(dir));
 
         if (temp.z > SIZE_Z)
@@ -206,19 +202,17 @@ private:
         {
             temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
         }
-        // printf("temp is %f %f %f", temp.x, temp.y, temp.z);
+        printf("temp is %f %f %f", temp.x, temp.y, temp.z);
         RCLCPP_INFO(this->get_logger(), "temp is %f %f %f", temp.x, temp.y, temp.z);
 
         return {EE.x + temp.x, EE.y + temp.y, EE.z + temp.z};
     }
-    void search_request(const messages_cpp::msg::Searchreq &msg)
+    void search_request(const messages_cpp::msg::Searchreq &msg) // const messages_cpp::msg::Searchreq &msg
     {
+
         /****************** BEGIN GET BLASTER INFO *********************/
-        vector_t ray_values[RAY_LEN]; // 6 metres
-        // RCLCPP_INFO(this->get_logger(), "blaster before");
 
         ray_points(ray_orientation, ray_origin, &ray_values[0], SIZE_X);
-        // RCLCPP_INFO(this->get_logger(), "blaster after");
 
         /****************** END GET BLASTER INFO *********************/
 
@@ -256,46 +250,52 @@ private:
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
-#ifndef DYNAMIC
-        if (previous_request_check(prev_start, requestMsg.start))
-        {
-            RCLCPP_INFO(this->get_logger(), "start is same as prev!");
-        }
-#endif
-        // RCLCPP_INFO(this->get_logger(), "msg.effector is %d", msg.effector);
-        if (msg.effector) //&& (requestMsg.start.x == round(requestMsg.target.x)) && (requestMsg.start.y == round(requestMsg.target.y)) && (requestMsg.start.z == round(requestMsg.target.z)) == 0)
-        {
-            RCLCPP_INFO(this->get_logger(), "shifting EE!");
-            printf("shifting EE!\n");
-            requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
-            requestMsg.target = {shift(round(requestMsg.target.x), SIZE_X), shift((round(requestMsg.target.y)), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : shift(round(requestMsg.target.z), 2 * SIZE_Z)};
-            printf("target is now %f %f %f\n", (requestMsg.target.x), (requestMsg.target.y), (requestMsg.target.z));
-        }
-        else
-        {
-            // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
-            requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : shift(round(requestMsg.target.z), 2 * SIZE_Z)};
-        }
-
-        requestMsg.start = {shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), (round(requestMsg.target.z) <= 10.0) ? SIZE_Z * 0.75 : round(requestMsg.target.z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-
-        prev_start = requestMsg.start;
-
         // if (flip == true)
         // {
         //     flip = false;
-        //     requestMsg.start = {30, 30, 70};
-        //     requestMsg.target = {30, -30, 60};
+        //     // requestMsg.start = {70, 50, 60};
+        //     requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        //     requestMsg.target = {70, 20, 60};
         // }
         // else
         // {
         //     flip = true;
-        //     requestMsg.start = = {30, -30, 60};
-        //     requestMsg.target = {30, 30, 70};
+        //     // requestMsg.start = {70, 20, 60};
+        //     requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        //     requestMsg.target = {70, 50, 60};
         // }
 
-        RCLCPP_INFO(this->get_logger(), "requested start: %f %f %f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
-        RCLCPP_INFO(this->get_logger(), "requested target: %f %f %f\n", round(requestMsg.target.x), round(requestMsg.target.y), round(requestMsg.target.z));
+        // if (previous_request_check(prev_start, requestMsg.start))
+        // {
+        //     RCLCPP_INFO(this->get_logger(), "start is same as prev!");
+
+        //     return;
+        // }
+        RCLCPP_INFO(this->get_logger(), "msg.effector is %d", msg.effector);
+        if (msg.effector) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
+        {
+            RCLCPP_INFO(this->get_logger(), "shifting EE!");
+            printf("shifting EE!\n");
+            requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
+            requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+            printf("target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        }
+        else
+        {
+            // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
+            requestMsg.target = {shift((msg.target.position.x), SIZE_X), shift((msg.target.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+        }
+
+        requestMsg.start = {shift((msg.start.position.x), SIZE_X), shift((msg.start.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+
+        prev_start = requestMsg.start;
+        // counter++;
+        // if (counter >= 7)
+        // {
+        //     // counter = 0;
+        // }
+        printf("requested start: %f %f %f\n", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+        printf("requested target: %f %f %f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         requestMsg.elbow_shift = 3;
 
@@ -457,7 +457,7 @@ private:
     quaternion_t q;
     vector_t ray_orientation;
     vector_t ray_origin;
-    // vector_t ray_values[RAY_LEN]; // 6 metres
+    vector_t ray_values[RAY_LEN]; // 6 metres
     vector_t prev_start = {-1, -1, -1};
 };
 

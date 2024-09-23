@@ -56,29 +56,21 @@ hpc_response_controller:
   ros__parameters:
     arm_id: panda
     k_gains:
-      - 450.0
-      - 450.0
-      - 450.0
-      - 450.0
+      - 600.0
+      - 600.0
+      - 600.0
+      - 600.0
       - 250.0
       - 150.0
       - 50.0
     d_gains:
-      - 20.0
-      - 20.0
-      - 20.0
-      - 20.0
+      - 30.0
+      - 30.0
+      - 30.0
+      - 30.0
       - 10.0
       - 10.0
       - 5.
-    v_gains:
-      - 10.0
-      - 10.0
-      - 10.0
-      - 10.0
-      - 5.0
-      - 5.0
-      - 2.5
 joint_impedance_example_controller:
   ros__parameters:
     arm_id: panda
