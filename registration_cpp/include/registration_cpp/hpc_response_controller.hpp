@@ -10,6 +10,8 @@
 #include "tf2_ros/buffer.h"
 #include "tf2/exceptions.h"
 
+#include <ruckig/ruckig.hpp>
+
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 namespace franka_registration_controllers
@@ -61,6 +63,6 @@ namespace franka_registration_controllers
         const double vel_limits[7] = {2.1750, 2.1750, 2.1750, 2.1750, 2.6100, 2.6100, 2.6100};
         const double accel_limits[7] = {15, 7.5, 10, 12.5, 15, 20, 20};
         const double jerk_limits[7] = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
-
+        ruckig.Trajectory<7> trajectory;
     };
 }
