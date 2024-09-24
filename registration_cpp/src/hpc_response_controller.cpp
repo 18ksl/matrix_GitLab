@@ -71,7 +71,7 @@ namespace franka_registration_controllers
             // RCLCPP_INFO(get_node()->get_logger(), "oopsie");
         }
         double new_time = this->get_node()->now() - start_time;
-        std::array<double, 3> new_position, new_velocity, new_acceleration;
+        std::array<double, 7> new_position, new_velocity, new_acceleration;
         trajectory.at_time(new_time, new_position, new_velocity, new_acceleration);
 
         tau_d_calculated =
