@@ -138,26 +138,26 @@ def generate_launch_description():
             
             output='screen',
         ),
-        Node(
-            package='vicontransformpub_cpp',
-            executable='blasterpub',
-            output='screen',
-        ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='blasterpub',
+        #     output='screen',
+        # ),
         Node(
             package='vicontransformpub_cpp',
             executable='mocaptransform_bcr',
             output='screen',
         ),
-        Node(
-            package='coldet_cpp',
-            executable='detector',
-            output='screen',
-        ),
-        Node(
-            package='hpc_comm',
-            executable='search_node',
-            output='screen',
-        ),
+        # Node(
+        #     package='coldet_cpp',
+        #     executable='detector',
+        #     output='screen',
+        # ),
+        # Node(
+        #     package='hpc_comm',
+        #     executable='search_node',
+        #     output='screen',
+        # ),
         Node(
             package='vicontransformpub_cpp',
             executable='gridtransform',
