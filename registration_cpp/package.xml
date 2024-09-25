@@ -39,7 +39,7 @@
   <test_depend>ros2_control_test_assets</test_depend>
 
   <build_depend>messages_cpp</build_depend>
-
+  <build_depend>ruckig</build_depend>
   
   <exec_depend>ros2launch</exec_depend>
   <exec_depend>franka_description</exec_depend>
