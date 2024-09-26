@@ -20,11 +20,8 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(Franka REQUIRED)
 find_package(ruckig REQUIRED)
-#find_package(franka_semantic_components)
 find_package(generate_parameter_library)
-#rosidl_generate_interfaces(${PROJECT_NAME}
-# "srv/transform_calc.srv"
-#)
+# add_subdirectory(ruckig)
 
 add_library(${PROJECT_NAME}
 		SHARED
@@ -54,12 +51,11 @@ ament_target_dependencies(
         tf2_ros
         franka_msgs
         ruckig
-        #franka_semantic_components
 )
 
 generate_parameter_library(franka_registration_controllers_parameters src/franka_registration_controller_parameters.yaml)
 
-target_link_libraries(${PROJECT_NAME} franka_registration_controllers_parameters)
+target_link_libraries(${PROJECT_NAME} franka_registration_controllers_parameters ruckig::ruckig) 
 
 pluginlib_export_plugin_description_file(
         controller_interface franka_registration_controller.xml)

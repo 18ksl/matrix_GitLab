@@ -37,16 +37,16 @@ namespace franka_registration_controllers
         Vector7d q_desired;
         Vector7d q_goal_;
         Vector7d dq_;
-        Vector7d dq_filtered_;
+        // Vector7d dq_filtered_;
         Vector7d k_gains_;
         Vector7d d_gains_;
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
         double speed_factor = 0.15;
-        std::unique_ptr<MotionGenerator> motion_generator_;
+        // std::unique_ptr<MotionGenerator> motion_generator_;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
-        std::string target_frame_;
+        // std::string target_frame_;
         void updateJointStates();
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
         std::vector<Vector7d> path;
@@ -63,7 +63,7 @@ namespace franka_registration_controllers
         std::array<double, 7> vel_limits = {2.1750, 2.1750, 2.1750, 2.1750, 2.6100, 2.6100, 2.6100};
         std::array<double, 7> accel_limits = {15, 7.5, 10, 12.5, 15, 20, 20};
         std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
-        ruckig::Trajectory<7> trajectory;
-        void ruckig_gen(const Vector7d &target_pos);
+        // ruckig::Trajectory<7> trajectory;
+        // ruckig::Trajectory<7> ruckig_gen(const Vector7d &target_pos);
     };
 }
