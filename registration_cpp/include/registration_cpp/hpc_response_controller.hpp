@@ -65,5 +65,7 @@ namespace franka_registration_controllers
         std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
         // ruckig::Trajectory<7> trajectory;
         // ruckig::Trajectory<7> ruckig_gen(const Vector7d &target_pos);
+        ruckig::OutputParameter<7> output;
+        ruckig::InputParameter<7> input;
     };
 }
