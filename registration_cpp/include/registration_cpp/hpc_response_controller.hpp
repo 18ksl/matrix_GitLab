@@ -9,9 +9,9 @@
 #include "tf2_ros/transform_listener.h"
 #include "tf2_ros/buffer.h"
 #include "tf2/exceptions.h"
-
+#include <iostream>
 #include <ruckig/ruckig.hpp>
-
+using namespace ruckig;
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
 namespace franka_registration_controllers
@@ -58,14 +58,15 @@ namespace franka_registration_controllers
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
         double q_diff(const Vector7d &v1, const Vector7d &v2);
         bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
-        std::array<double, 7> pos_position_limits = {2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973};
-        std::array<double, 7> neg_position_limits = {-2.8973, -1.7628, -2.8973, -3.0718, -2.8973, -0.0175, -2.8973};
-        std::array<double, 7> vel_limits = {2.1750, 2.1750, 2.1750, 2.1750, 2.6100, 2.6100, 2.6100};
-        std::array<double, 7> accel_limits = {15, 7.5, 10, 12.5, 15, 20, 20};
-        std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
+        const std::array<double, 7> pos_position_limits = {2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973};
+        const std::array<double, 7> neg_position_limits = {-2.8973, -1.7628, -2.8973, -3.0718, -2.8973, -0.0175, -2.8973};
+        const std::array<double, 7> vel_limits = {2.1750, 2.1750, 2.1750, 2.1750, 2.6100, 2.6100, 2.6100};
+        const std::array<double, 7> accel_limits = {15, 7.5, 10, 12.5, 15, 20, 20};
+        const std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
         // ruckig::Trajectory<7> trajectory;
         // ruckig::Trajectory<7> ruckig_gen(const Vector7d &target_pos);
-        ruckig::OutputParameter<7> output;
-        ruckig::InputParameter<7> input;
+        OutputParameter<7> output;
+        InputParameter<7> input;
+        Ruckig<7> otg;
     };
 }

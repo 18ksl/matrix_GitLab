@@ -13,12 +13,18 @@ find_package(Eigen3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 REQUIRED HINTS "${Python3_SITELIB}")
 find_package(messages_cpp REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 # Add subdirectory for franky
 add_subdirectory(franky)
 
 add_library(pandakin src/kinematics.cpp src/panda_kinematics.cpp)
 ament_target_dependencies(pandakin Eigen3)
+
+add_library(fkin src/fkin.cpp)
+ament_target_dependencies(fkin Eigen3)
+include_directories(fkin include ${EIGEN3_INCLUDE_DIRS})
 
 add_executable(ikin src/LUT_gen.cpp)
 ament_target_dependencies(ikin Eigen3 rclcpp)
@@ -28,8 +34,8 @@ add_executable(testfranky src/testfranky.cpp)
 ament_target_dependencies(testfranky Eigen3)
 
 add_executable(searchresp src/search_resp.cpp)
-ament_target_dependencies(searchresp rclcpp Eigen3 messages_cpp)
-target_link_libraries(searchresp franky)
+ament_target_dependencies(searchresp rclcpp Eigen3 messages_cpp tf2 tf2_ros)
+target_link_libraries(searchresp franky fkin)
 
 # Link the franky library to the testfranky executable
 target_link_libraries(testfranky franky)
@@ -69,7 +75,9 @@ target_include_directories(
 target_include_directories(
   searchresp
   PUBLIC
+  include
   ${EIGEN3_INCLUDE_DIRS}
+  include/lut_gen_cpp
 )
 
 # Export include directories
@@ -87,8 +95,7 @@ install( TARGETS
 ikin
 testfranky
 searchresp
-LIBRARY DESTINATION lib/${PROJECT_NAME}
-RUNTIME DESTINATION lib/${PROJECT_NAME}
+DESTINATION lib/${PROJECT_NAME}
 )
 
 install(

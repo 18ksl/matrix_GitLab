@@ -61,7 +61,6 @@ namespace franka_registration_controllers
         auto trajectory_time = this->get_node()->now() - start_time_;
         // Trajectory<7> trajectory;
         // Result result;
-        Ruckig<7> otg(0.001);
         if ((!motion_set) && (counter <= path_size))
         {
             // Throw path into ruckig
@@ -126,7 +125,7 @@ namespace franka_registration_controllers
                 k_gains_.cwiseProduct(eigen_new_position - q_) + d_gains_.cwiseProduct(eigen_new_velocity - dq_);
             for (int i = 0; i < 7; ++i)
             {
-                command_interfaces_[i].set_value(speed_factor * tau_d_calculated(i));
+                // command_interfaces_[i].set_value(speed_factor * tau_d_calculated(i));
             }
             if ((q_diff(eigen_new_position, q_) <= 0.1) && (counter < path_size)) // Old controller to test pd gains
             {
@@ -160,6 +159,9 @@ namespace franka_registration_controllers
         q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
         counter = 0;
         prev_path.push_back(q_goal_);
+        
+        Ruckig<7> otg(0.001);
+
         // ruckig_gen(q_);
 
         search_resp_subscription = get_node()->create_subscription<messages_cpp::msg::Searchresp>(

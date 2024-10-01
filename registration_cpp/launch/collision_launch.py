@@ -89,7 +89,8 @@ def generate_launch_description():
         Node(
             package='controller_manager',
             executable='ros2_control_node',
-            parameters=[{'robot_description': robot_description}, franka_controllers],
+            # parameters=[{'robot_description': robot_description}, franka_controllers],
+            # parameters=[{'robot_description': robot_description}],
             remappings=[('joint_states', 'franka/joint_states')],
             output={
                 'stdout': 'screen',
@@ -133,36 +134,36 @@ def generate_launch_description():
             
             output='screen',
         ),
-        Node(
-            package='vicontransformpub_cpp',
-            executable='blasterpub',
-            output='screen',
-        ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='blasterpub',
+        #     output='screen',
+        # ),
         Node(
             package='vicontransformpub_cpp',
             executable='mocaptransform_bcr',
             output='screen',
         ),
-        Node(
-            package='coldet_cpp',
-            executable='detector',
-            output='screen',
-        ),
+        # Node(
+        #     package='coldet_cpp',
+        #     executable='detector',
+        #     output='screen',
+        # ),
         # Node(
         #     package='hpc_comm',
         #     executable='search_node',
         #     output='screen',
         # ),
         Node(
-            package='hpc_comm',
+            package='vicontransformpub_cpp',
             executable='gridtransform',
             output='screen',
         ),
-        # Node(
-        #     package='lut_gen_cpp',
-        #     executable='searchresp',
-        #     output='screen',
-        # ),
+        Node(
+            package='lut_gen_cpp',
+            executable='searchresp',
+            output='screen',
+        ),
 
     ])
 

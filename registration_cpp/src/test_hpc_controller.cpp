@@ -16,6 +16,11 @@
 #include "tf2_ros/transform_listener.h"
 #include "tf2_ros/buffer.h"
 #include "tf2/exceptions.h"
+#include <iostream>
+
+#include <ruckig/ruckig.hpp>
+
+using namespace ruckig;
 
 namespace test_hpc_controllers
 {
@@ -224,6 +229,47 @@ namespace test_hpc_controllers
         q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
         tf_buffer_ = std::make_unique<tf2_ros::Buffer>(get_node()->get_clock());
         tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
+        {
+            InputParameter<3> input;
+            input.current_position = {0.0, 0.0, 0.5};
+            input.current_velocity = {0.0, -2.2, -0.5};
+            input.current_acceleration = {0.0, 2.5, -0.5};
+
+            input.target_position = {5.0, -2.0, -3.5};
+            input.target_velocity = {0.0, -0.5, -2.0};
+            input.target_acceleration = {0.0, 0.0, 0.5};
+
+            input.max_velocity = {3.0, 1.0, 3.0};
+            input.max_acceleration = {3.0, 2.0, 1.0};
+            input.max_jerk = {4.0, 3.0, 2.0};
+
+            // Set different constraints for negative direction
+            input.min_velocity = {-2.0, -0.5, -3.0};
+            input.min_acceleration = {-2.0, -2.0, -2.0};
+
+            // We don't need to pass the control rate (cycle time) when using only offline features
+            Ruckig<3> otg;
+            Trajectory<3> trajectory;
+
+            // Calculate the trajectory in an offline manner (outside of the control loop)
+            Result result = otg.calculate(input, trajectory);
+            if (result == Result::ErrorInvalidInput)
+            {
+                std::cout << "Invalid input!" << std::endl;
+                return CallbackReturn::ERROR;
+            }
+
+            // Get duration of the trajectory
+            std::cout << "Trajectory duration: " << trajectory.get_duration() << " [s]." << std::endl;
+
+            double new_time = 1.0;
+
+            // Then, we can calculate the kinematic state at a given time
+            std::array<double, 3> new_position, new_velocity, new_acceleration;
+            trajectory.at_time(new_time, new_position, new_velocity, new_acceleration);
+
+std::cout << "Position at time " << new_time << " [s]: " << ruckig::join(new_position, new_position.size()) << std::endl;
+        }
         try
         {
             auto_declare<bool>("process_finished", false);
