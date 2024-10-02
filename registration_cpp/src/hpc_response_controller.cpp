@@ -160,7 +160,11 @@ namespace franka_registration_controllers
         q_goal_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
         counter = 0;
         prev_path.push_back(q_goal_);
+<<<<<<< HEAD
 
+=======
+        
+>>>>>>> 4f4a27969c92f138e605587bc99a7f3afad36658
         Ruckig<7> otg(0.001);
 
         // ruckig_gen(q_);
