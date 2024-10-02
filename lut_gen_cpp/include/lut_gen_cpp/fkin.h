@@ -36,7 +36,7 @@ const std::array<std::array<double, 3>, 7> dh{{{0, 0, 0.333},
                                                {M_PI_2, 0.0825, 0},
                                                {-M_PI_2, -0.0825, 0.384},
                                                {M_PI_2, 0, 0},
-                                               {M_PI_2, 0.088, 0.107}}};
+                                               {M_PI_2, 0.088, 0}}};
 
 const Eigen::Vector4d R2q(const Eigen::Matrix3d &R);
 fkin_pose_t FKin(const Vector7d &joint);

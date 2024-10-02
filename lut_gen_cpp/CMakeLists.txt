@@ -19,24 +19,24 @@ find_package(tf2_ros REQUIRED)
 # Add subdirectory for franky
 add_subdirectory(franky)
 
-add_library(pandakin src/kinematics.cpp src/panda_kinematics.cpp)
-ament_target_dependencies(pandakin Eigen3)
+# add_library(pandakin src/kinematics.cpp src/panda_kinematics.cpp)
+# ament_target_dependencies(pandakin Eigen3)
 
-add_executable(ikin src/LUT_gen.cpp)
-ament_target_dependencies(ikin Eigen3 rclcpp)
-target_link_libraries(ikin pandakin)
+# add_executable(ikin src/LUT_gen.cpp)
+# ament_target_dependencies(ikin Eigen3 rclcpp)
+# target_link_libraries(ikin pandakin)
 
-set_target_properties(pandakin PROPERTIES
-    BUILD_RPATH "${CMAKE_BUILD_PREFIX}/lib"
-    INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
-)
+# set_target_properties(pandakin PROPERTIES
+#     BUILD_RPATH "${CMAKE_BUILD_PREFIX}/lib"
+#     INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
+# )
 
-target_include_directories(
-	pandakin
-        PUBLIC
-        include
-        ${EIGEN3_INCLUDE_DIRS}
-)
+# target_include_directories(
+# 	pandakin
+#         PUBLIC
+#         include
+#         ${EIGEN3_INCLUDE_DIRS}
+# )
 
 
 add_executable(testfranky src/testfranky.cpp)
@@ -45,7 +45,7 @@ ament_target_dependencies(testfranky Eigen3)
 # Link the franky library to the testfranky executable
 target_link_libraries(testfranky franky)
 
-add_library(fkin src/fkin.cpp)
+add_library(fkin SHARED src/fkin.cpp)
 ament_target_dependencies(fkin Eigen3)
 
 add_executable(searchresp src/search_resp.cpp)
@@ -84,14 +84,14 @@ target_include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/franky/examples/
 )
 
-target_include_directories(
-  ikin
-  PUBLIC
-  #${CMAKE_CURRENT_SOURCE_DIR}
-  #${CMAKE_CURRENT_SOURCE_DIR}/include/lut_gen_cpp
-  ${EIGEN3_INCLUDE_DIRS}
+# target_include_directories(
+#   ikin
+#   PUBLIC
+#   #${CMAKE_CURRENT_SOURCE_DIR}
+#   #${CMAKE_CURRENT_SOURCE_DIR}/include/lut_gen_cpp
+#   ${EIGEN3_INCLUDE_DIRS}
 
-)
+# )
 
 target_include_directories(
   searchresp
@@ -112,12 +112,15 @@ ament_export_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 #  ikin
 #  DESTINATION lib/${PROJECT_NAME}
 #)
-install( TARGETS
-ikin
+install(TARGETS
+# ikin
 testfranky
 searchresp
-fkin
-DESTINATION lib
+DESTINATION lib/${PROJECT_NAME}
+)
+
+install(TARGETS fkin
+  LIBRARY DESTINATION lib
 )
 
 install(

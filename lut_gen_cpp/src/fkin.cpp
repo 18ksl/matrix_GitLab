@@ -10,6 +10,7 @@
  */
 
 #include "lut_gen_cpp/fkin.h"
+#include <iostream>
 
 using namespace Eigen;
 const Eigen::Vector4d R2q(const Eigen::Matrix3d &R)
@@ -29,7 +30,7 @@ const Eigen::Vector4d R2q(const Eigen::Matrix3d &R)
         z = -z;
 
     Eigen::Vector4d q;
-    q << w, x, y, z;
+    q << x, y, z, w;
     return q;
 }
 fkin_pose_t FKin(const Vector7d &joint)
@@ -48,17 +49,18 @@ fkin_pose_t FKin(const Vector7d &joint)
 }
 Matrix4d TF(const int i, double joint)
 {
-
+    // std::cout << "TF" << std::to_string(i) << "\n";
     double alpha, a, d, q;
     alpha = dh[i][0];
     a = dh[i][1];
     d = dh[i][2];
     q = joint;
+    // std::cout << "Joint" << std::to_string(i) << "is :" << std::to_string(joint)<< "\n";
 
     Matrix4d TF{
-        {cos(q), -sin(q), 0, a},
-        {sin(q) * cos(alpha), cos(q) * cos(alpha), -sin(alpha), -sin(alpha) * d},
-        {sin(q) * sin(alpha), cos(q) * sin(alpha), cos(alpha), cos(alpha) * d},
+        {cos(q), -sin(q) * cos(alpha), sin(q) * sin(alpha), a * cos(q)},
+        {sin(q), cos(q) * cos(alpha), -cos(q) * sin(alpha), a * sin(q)},
+        {0, sin(alpha), cos(alpha), d},
         {0, 0, 0, 1}};
     return TF;
 }

@@ -110,26 +110,29 @@ private:
             Eigen::Vector3d::Ones());
     }
     void timer_callback()
-    {        
-        RCLCPP_INFO(this->get_logger(), "search response timer callback");
+    {
+        // RCLCPP_INFO(this->get_logger(), "search response timer callback");
 
         currentpose = robot.currentJointPositions();
         // Need to use forward kinematics to get positions and publish these
         fkin_pose_t currentgeometry = FKin(currentpose);
         geometry_msgs::msg::TransformStamped t;
+        // RCLCPP_INFO(this->get_logger(), "before for loop");
 
         for (int i = 1; i < 7; i++)
         {
             t.header.stamp = this->get_clock()->now();
             t.header.frame_id = "panda_link0";
-            t.child_frame_id = "panda_link" + i;
-            t.transform.translation.x = currentgeometry.link[i].translation(0);
-            t.transform.translation.y = currentgeometry.link[i].translation(1);
-            t.transform.translation.z = currentgeometry.link[i].translation(2);
-            t.transform.rotation.x = currentgeometry.link[i].rotation(0);
-            t.transform.rotation.y = currentgeometry.link[i].rotation(1);
-            t.transform.rotation.z = currentgeometry.link[i].rotation(2);
-            t.transform.rotation.w = currentgeometry.link[i].rotation(3);
+            t.child_frame_id = "panda_link" + std::to_string(i);
+            // RCLCPP_INFO(this->get_logger(), ("panda_link" + std::to_string(i)).c_str());
+
+            t.transform.translation.x = currentgeometry.link[i-1].translation(0);
+            t.transform.translation.y = currentgeometry.link[i-1].translation(1);
+            t.transform.translation.z = currentgeometry.link[i-1].translation(2);
+            t.transform.rotation.x = currentgeometry.link[i-1].rotation(0);
+            t.transform.rotation.y = currentgeometry.link[i-1].rotation(1);
+            t.transform.rotation.z = currentgeometry.link[i-1].rotation(2);
+            t.transform.rotation.w = currentgeometry.link[i-1].rotation(3);
             tf_broadcaster_->sendTransform(t);
         }
     }
