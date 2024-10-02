@@ -78,7 +78,7 @@ public:
 private:
     void topic_callback(const messages_cpp::msg::Searchresp::SharedPtr msg)
     {
-        RCLCPP_INFO(this->get_logger(), "search response timer callback");
+        RCLCPP_INFO(this->get_logger(), "search response topic callback");
         auto path_size = msg->path.size();
         std::vector<JointState> path;
         Vector7d temp;
@@ -110,7 +110,9 @@ private:
             Eigen::Vector3d::Ones());
     }
     void timer_callback()
-    {
+    {        
+        RCLCPP_INFO(this->get_logger(), "search response timer callback");
+
         currentpose = robot.currentJointPositions();
         // Need to use forward kinematics to get positions and publish these
         fkin_pose_t currentgeometry = FKin(currentpose);

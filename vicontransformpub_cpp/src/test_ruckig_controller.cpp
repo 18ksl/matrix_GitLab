@@ -44,7 +44,7 @@ int main() {
     std::array<double, 3> new_position, new_velocity, new_acceleration;
     trajectory.at_time(new_time, new_position, new_velocity, new_acceleration);
 
-    std::cout << "Position at time " << new_time << " [s]: " << join(new_position) << std::endl;
+    // std::cout << "Position at time " << new_time << " [s]: " << join(new_position) << std::endl;
 
     // // Get some info about the position extrema of the trajectory
     // std::array<Bound, 3> position_extrema = trajectory.get_position_extrema();
