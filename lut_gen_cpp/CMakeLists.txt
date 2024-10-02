@@ -13,37 +13,64 @@ find_package(Eigen3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 REQUIRED HINTS "${Python3_SITELIB}")
 find_package(messages_cpp REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 # Add subdirectory for franky
 add_subdirectory(franky)
 
-add_library(pandakin src/kinematics.cpp src/panda_kinematics.cpp)
-ament_target_dependencies(pandakin Eigen3)
+# add_library(pandakin src/kinematics.cpp src/panda_kinematics.cpp)
+# ament_target_dependencies(pandakin Eigen3)
 
-add_executable(ikin src/LUT_gen.cpp)
-ament_target_dependencies(ikin Eigen3 rclcpp)
-target_link_libraries(ikin pandakin)
+# add_executable(ikin src/LUT_gen.cpp)
+# ament_target_dependencies(ikin Eigen3 rclcpp)
+# target_link_libraries(ikin pandakin)
+
+# set_target_properties(pandakin PROPERTIES
+#     BUILD_RPATH "${CMAKE_BUILD_PREFIX}/lib"
+#     INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
+# )
+
+# target_include_directories(
+# 	pandakin
+#         PUBLIC
+#         include
+#         ${EIGEN3_INCLUDE_DIRS}
+# )
+
 
 add_executable(testfranky src/testfranky.cpp)
 ament_target_dependencies(testfranky Eigen3)
 
-add_executable(searchresp src/search_resp.cpp)
-ament_target_dependencies(searchresp rclcpp Eigen3 messages_cpp)
-target_link_libraries(searchresp franky)
-
 # Link the franky library to the testfranky executable
 target_link_libraries(testfranky franky)
 
-target_include_directories(
-	pandakin
-        PUBLIC
-        include
-        ${EIGEN3_INCLUDE_DIRS}
-)
-set_target_properties(pandakin PROPERTIES
-    BUILD_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
+add_library(fkin SHARED src/fkin.cpp)
+ament_target_dependencies(fkin Eigen3)
+
+add_executable(searchresp src/search_resp.cpp)
+ament_target_dependencies(searchresp rclcpp Eigen3 messages_cpp tf2 tf2_ros)
+target_link_libraries(searchresp fkin)
+target_link_libraries(searchresp franky)
+
+set_target_properties(fkin PROPERTIES
+    BUILD_RPATH "${CMAKE_BUILD_PREFIX}/lib"
     INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
 )
+
+target_include_directories(
+  fkin 
+        PUBLIC 
+        include 
+        ${EIGEN3_INCLUDE_DIRS}
+)
+
+
+
+# set_target_properties(fkin PROPERTIES
+#     BUILD_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
+#     INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib"
+# )
 
 
 # Include directories for the executable
@@ -57,19 +84,21 @@ target_include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/franky/examples/
 )
 
-target_include_directories(
-  ikin
-  PUBLIC
-  #${CMAKE_CURRENT_SOURCE_DIR}
-  #${CMAKE_CURRENT_SOURCE_DIR}/include/lut_gen_cpp
-  ${EIGEN3_INCLUDE_DIRS}
+# target_include_directories(
+#   ikin
+#   PUBLIC
+#   #${CMAKE_CURRENT_SOURCE_DIR}
+#   #${CMAKE_CURRENT_SOURCE_DIR}/include/lut_gen_cpp
+#   ${EIGEN3_INCLUDE_DIRS}
 
-)
+# )
 
 target_include_directories(
   searchresp
   PUBLIC
+  include
   ${EIGEN3_INCLUDE_DIRS}
+  # include/lut_gen_cpp
 )
 
 # Export include directories
@@ -83,17 +112,20 @@ ament_export_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 #  ikin
 #  DESTINATION lib/${PROJECT_NAME}
 #)
-install( TARGETS
-ikin
+install(TARGETS
+# ikin
 testfranky
 searchresp
-LIBRARY DESTINATION lib/${PROJECT_NAME}
-RUNTIME DESTINATION lib/${PROJECT_NAME}
+DESTINATION lib/${PROJECT_NAME}
+)
+
+install(TARGETS fkin
+  LIBRARY DESTINATION lib
 )
 
 install(
   DIRECTORY include/
-  DESTINATION include/lut_gen_cpp
+  # DESTINATION include/lut_gen_cpp
   DESTINATION share/${PROJECT_NAME}
   
 )

@@ -102,6 +102,7 @@ def generate_launch_description():
                 'stdout': 'screen',
                 'stderr': 'screen',
             },
+            # prefix=['xterm -e gdb -ex run --args'],
             on_exit=Shutdown(),
         ),
         Node(
@@ -132,22 +133,22 @@ def generate_launch_description():
             arguments=['--display-config', rviz_file],
             condition=IfCondition(use_rviz)
         ),
-        Node(
-            package='udp_receiver',
-            executable='receiver',
+        # Node(
+        #     package='udp_receiver',
+        #     executable='receiver',
             
-            output='screen',
-        ),
+        #     output='screen',
+        # ),
         # Node(
         #     package='vicontransformpub_cpp',
         #     executable='blasterpub',
         #     output='screen',
         # ),
-        Node(
-            package='vicontransformpub_cpp',
-            executable='mocaptransform_bcr',
-            output='screen',
-        ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='mocaptransform_bcr',
+        #     output='screen',
+        # ),
         # Node(
         #     package='coldet_cpp',
         #     executable='detector',
@@ -158,10 +159,10 @@ def generate_launch_description():
         #     executable='search_node',
         #     output='screen',
         # ),
-        Node(
-            package='vicontransformpub_cpp',
-            executable='gridtransform',
-            output='screen',
-        ),
+        # Node(
+        #     package='vicontransformpub_cpp',
+        #     executable='gridtransform',
+        #     output='screen',
+        # ),
 
     ])

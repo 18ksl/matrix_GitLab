@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.15)
 project(registration_cpp)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(-Wall -Wextra -Wpedantic -Wl,--verbose)
 endif()
 
 # find dependencies
@@ -28,7 +28,8 @@ add_library(${PROJECT_NAME}
 		src/franka_registration_controller.cpp
                 src/test_hpc_controller.cpp
                 src/hpc_response_controller.cpp
-		src/motion_generator.cpp)
+		src/motion_generator.cpp
+)
 		
 target_include_directories(
 	${PROJECT_NAME}
@@ -50,7 +51,6 @@ ament_target_dependencies(
         Franka
         tf2_ros
         franka_msgs
-        ruckig
 )
 
 generate_parameter_library(franka_registration_controllers_parameters src/franka_registration_controller_parameters.yaml)

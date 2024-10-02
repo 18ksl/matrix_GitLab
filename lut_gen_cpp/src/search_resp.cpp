@@ -7,12 +7,16 @@
 #include "messages_cpp/msg/searchresp.hpp"
 #include <array>
 #include <thread>
+#include "geometry_msgs/msg/transform_stamped.hpp"
+#include "tf2_ros/transform_broadcaster.h"
+#include "tf2/exceptions.h"
+#include "tf2_ros/transform_listener.h"
+#include "tf2_ros/buffer.h"
+#include "lut_gen_cpp/fkin.h"
 
 using std::placeholders::_1;
 using namespace std::chrono_literals;
 using namespace franky;
-typedef Eigen::Matrix<double, 7, 1> Vector7d;
-typedef Eigen::Matrix<double, 6, 1> Vector6d;
 
 class SearchResponse : public rclcpp::Node
 {
@@ -22,6 +26,9 @@ public:
     {
         subscription_ = this->create_subscription<messages_cpp::msg::Searchresp>(
             "Search_Response", 1, std::bind(&SearchResponse::topic_callback, this, _1));
+
+        tf_broadcaster_ =
+            std::make_unique<tf2_ros::TransformBroadcaster>(*this);
         // Set robot behaviour to allow for fastest response by modifying torque and force behaviour
         // robot.setCollisionBehavior(
         //     {{0.0, 20.0, 18.0, 18.0, 16.0, 14.0, 12.0}}, {{100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0}},
@@ -63,15 +70,15 @@ public:
         robot.automaticErrorRecovery();
         RCLCPP_INFO(this->get_logger(), "Connection established.");
 
-        // timer_ = this->create_wall_timer(
-        // 1ms, std::bind(&SearchResponse::timer_callback, this));
+        timer_ = this->create_wall_timer(
+            1ms, std::bind(&SearchResponse::timer_callback, this));
         // forward = 1;
     }
 
 private:
     void topic_callback(const messages_cpp::msg::Searchresp::SharedPtr msg)
     {
-        RCLCPP_INFO(this->get_logger(), "search response timer callback");
+        RCLCPP_INFO(this->get_logger(), "search response topic callback");
         auto path_size = msg->path.size();
         std::vector<JointState> path;
         Vector7d temp;
@@ -102,38 +109,41 @@ private:
             Eigen::EulerAngles<double, Eigen::EulerSystemXYZ>({a, b, c}),
             Eigen::Vector3d::Ones());
     }
-    // void timer_callback()
-    // {
-    //     Vector7d p1, p2, p3;
-    //     p1 << -1.5, -0.785, 0, -3 * 0.785, 0, M_PI_2, 0.785;
-    //     p2 << 1.5, -0.785, 0, -3 * 0.785, 0, M_PI_2, 0.785;
-    //     p3 << 0, -0.785, 0, -3 * 0.785, 0, M_PI_2, 0.785;
+    void timer_callback()
+    {
+        // RCLCPP_INFO(this->get_logger(), "search response timer callback");
 
-    //     // Create the waypoints
-    //     Waypoint<JointState> w1({
-    //         JointState(p1),             // JointState initialization
-    //         ReferenceType::Absolute,    // Reference type
-    //         RelativeDynamicsFactor(0.5) // Relative dynamics factor
-    //     });
-    //     Waypoint<JointState> w2({
-    //         JointState(p2),             // JointState initialization
-    //         ReferenceType::Absolute,    // Reference type
-    //         RelativeDynamicsFactor(0.5) // Relative dynamics factor
-    //     });
-    //     Waypoint<JointState> w3({
-    //         JointState(p3),             // JointState initialization
-    //         ReferenceType::Absolute,    // Reference type
-    //         RelativeDynamicsFactor(0.5) // Relative dynamics factor
-    //     });
+        currentpose = robot.currentJointPositions();
+        // Need to use forward kinematics to get positions and publish these
+        fkin_pose_t currentgeometry = FKin(currentpose);
+        geometry_msgs::msg::TransformStamped t;
+        // RCLCPP_INFO(this->get_logger(), "before for loop");
 
-    //     // Create the motion
-    //     auto allmotion = std::make_shared<JointWaypointMotion>(std::vector<Waypoint<JointState>>{w1, w2, w3});
-    //     robot.move(allmotion);
-    // }
+        for (int i = 1; i < 7; i++)
+        {
+            t.header.stamp = this->get_clock()->now();
+            t.header.frame_id = "panda_link0";
+            t.child_frame_id = "panda_link" + std::to_string(i);
+            // RCLCPP_INFO(this->get_logger(), ("panda_link" + std::to_string(i)).c_str());
+
+            t.transform.translation.x = currentgeometry.link[i-1].translation(0);
+            t.transform.translation.y = currentgeometry.link[i-1].translation(1);
+            t.transform.translation.z = currentgeometry.link[i-1].translation(2);
+            t.transform.rotation.x = currentgeometry.link[i-1].rotation(0);
+            t.transform.rotation.y = currentgeometry.link[i-1].rotation(1);
+            t.transform.rotation.z = currentgeometry.link[i-1].rotation(2);
+            t.transform.rotation.w = currentgeometry.link[i-1].rotation(3);
+            tf_broadcaster_->sendTransform(t);
+        }
+    }
     rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr subscription_;
     Robot robot;
     rclcpp::TimerBase::SharedPtr timer_;
     bool forward;
+    franky::Vector7d currentpose;
+    std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
+    std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+    std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
 };
 
 int main(int argc, char *argv[])
