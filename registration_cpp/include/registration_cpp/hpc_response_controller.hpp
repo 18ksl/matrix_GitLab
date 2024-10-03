@@ -37,6 +37,7 @@ namespace franka_registration_controllers
         Vector7d q_desired;
         Vector7d q_goal_;
         Vector7d dq_;
+        Vector7d ddq_;
         // Vector7d dq_filtered_;
         Vector7d k_gains_;
         Vector7d d_gains_;
@@ -51,7 +52,7 @@ namespace franka_registration_controllers
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
         std::vector<Vector7d> path;
         std::vector<Vector7d> prev_path;
-        bool motion_set = true;
+        bool motion_set = false;
         int counter = 0; // counter for element of path
         int path_size = 0;
         int prev_path_size = 0;
