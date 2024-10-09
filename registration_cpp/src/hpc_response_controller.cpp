@@ -58,39 +58,22 @@ namespace franka_registration_controllers
     {
         updateJointStates();
         auto trajectory_time = this->get_node()->now() - start_time_;
-        // Trajectory<7> trajectory;
-        // Result result;
         Ruckig<7> otg(0.001);
         // Create dummy variable
         Vector7d target_pos;
         if ((counter < path_size) && (!motion_set))
         {
             RCLCPP_INFO(get_node()->get_logger(), "SETTING TARGET POSITION");
-            // try
-            // {
             target_pos = (Vector7d)(path.at(counter));
-            RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
+            // RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
-            //     // throw std::runtime_error("Unable to access path buffer.");
             motion_set = true;
-            // }
-            // catch (const std::out_of_range &e)
-            // {
-            //     std::cerr << e.what() << std::endl;
-            //     target_pos = q_;
-            //     motion_set = false;
-            // }
 
             // Set ruckig inputs
             input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};
             input.current_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
             // assume current acceleration is 0
             input.current_acceleration = {0, 0, 0, 0, 0, 0, 0};
-            // for (int i = 0; i < 7; i++)
-            // {
-            //     RCLCPP_INFO(get_node()->get_logger(), "d_%d: %0.3f | d_f: %0.3f | v_%d: %0.3f | v_f: %0.3f", i, q_(i), target_pos(i), i, dq_(i), speed_factor * vel_limits[i]);
-            // }
-            // target position comes from the path "buffer"
             input.target_position = {target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6)};
             // select target velocity to be a fraction of velocity limit
             if (counter == path_size)
@@ -114,28 +97,12 @@ namespace franka_registration_controllers
             input.max_jerk = jerk_limits;
         }
 
-        // std::ostringstream oss;
-        // oss << "[";
-        // for (size_t i = 0; i < input.current_position.size(); ++i)
-        // {
-        //     oss << input.current_position[i];
-        //     if (i != input.current_position.size() - 1)
-        //     {
-        //         oss << ", "; // Add comma between elements
-        //     }
-        // }
-        // oss << "]";
-        // RCLCPP_INFO(rclcpp::get_logger("array_printer"), "%s", oss.str().c_str());
-
         if (otg.update(input, output) == Result::Working)
         {
             // RCLCPP_INFO(get_node()->get_logger(), "WORKING");
 
             Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
             Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
-            // Eigen::Map<Vector7d> eigen_new_acceleration(output.new_acceleration.data());
-
-            // RCLCPP_INFO(get_node()->get_logger(), "%0.3f | %0.5f %0.5f %0.5f", output.time, output.new_position[0], output.new_position[1], output.new_position[2]);
 
             tau_d_calculated =
                 k_gains_.cwiseProduct(eigen_new_position - q_) + d_gains_.cwiseProduct(eigen_new_velocity - dq_);
@@ -143,20 +110,6 @@ namespace franka_registration_controllers
             for (int i = 0; i < 7; ++i)
             {
                 RCLCPP_INFO(get_node()->get_logger(), "%d | p:%0.5f v:%0.5f tau:%0.5f", i + 1, eigen_new_position(i), eigen_new_velocity(i), tau_d_calculated(i));
-
-                // RCLCPP_INFO(get_node()->get_logger(), "d_%d: %0.3f | d_f: %0.3f | v_%d: %0.3f | v_f: %0.3f", i + 1, q_(i), output.new_position[i], i + 1, dq_(i), output.new_velocity[i]);
-
-                // RCLCPP_INFO(get_node()->get_logger(), "J%d | P Gain %0.5f | D_Gain %0.5f", i + 1, k_gains_(i) * (eigen_new_position(i) - q_(i)), d_gains_(i) * (eigen_new_velocity(i) - dq_(i)));
-
-                // RCLCPP_INFO(get_node()->get_logger(), "joint err %d | sum %0.5f", i + 1, eigen_new_position(i) - q_(i));
-                // RCLCPP_INFO(get_node()->get_logger(), "joint speed %d |  %0.5f", i + 1, dq_(i));
-
-                // tau_d_calculated(i) *= 0.5;
-                // RCLCPP_INFO(get_node()->get_logger(), "cmd %d: %0.3f", i + 1, tau_d_calculated(i));
-                // RCLCPP_INFO(get_node()->get_logger(), "cmd %d: err sum %0.5f", i + 1, q_diff(eigen_new_position, q_));
-
-                // RCLCPP_INFO(get_node()->get_logger(), "cmd %d: %0.3f | p_err %0.3f| d_err %0.3f", i + 1, tau_d_calculated(i), eigen_new_position(i) - q_(i), eigen_new_velocity(i) - dq_(i));
-                // RCLCPP_INFO(get_node()->get_logger(), "%d | start_pos: %0.3f | goal_pos: %0.3f | v_i: %0.3f | v_f: %0.3f", i, q_(i), eigen_new_position(i), dq_(i), eigen_new_velocity(i));
 
                 if (abs(tau_d_calculated(i)) >= torque_limits.at(i))
                 {
@@ -167,10 +120,7 @@ namespace franka_registration_controllers
                     command_interfaces_[i].set_value(tau_d_calculated(i));
                 }
 
-                // (abs(tau_d_calculated(i)) >= torque_limits.at(i)) ? command_interfaces_[i].set_value(torque_limits.at(i)) : command_interfaces_[i].set_value(tau_d_calculated(i));
             }
-            // RCLCPP_INFO(get_node()->get_logger(), "err sum %0.5f", q_diff(eigen_new_position, q_));
-            // RCLCPP_INFO(get_node()->get_logger(), "target_sum sum %0.5f", q_diff(target_pos, q_));
 
             if ((q_diff(target_pos, q_) <= 0.02) && (counter < path_size)) // Old controller to test pd gains
             {
@@ -179,37 +129,17 @@ namespace franka_registration_controllers
                 motion_set = false;
                 start_time_ = this->get_node()->now();
             }
-            // prevous_output=eigen_new_position;
 
             output.pass_to_input(input);
         }
-
-        // RCLCPP_INFO(get_node()->get_logger(), "counter: %d motion_set: %d", counter, motion_set);
-
-        // if ((motion_set) && (counter < path_size - 1) && (counter >= 0) && (q_diff((Vector7d)(path[counter]), q_) <= 0.3))
-        // if ((finished) && (counter >= path_size))
-        // {
-        //     // RCLCPP_INFO(get_node()->get_logger(), "finished");
-        //     // motion_set = false;
-        //     // start_time_ = this->get_node()->now();
-        // }
-
-        // else
 
         return controller_interface::return_type::OK;
     }
 
     CallbackReturn HPCResponseController::on_init()
     {
-        // q_ << 0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4;
-        // dq_ << 0, 0, 0, 0, 0, 0, 0;
         q_goal_ = q_;
         counter = 0;
-        // prev_path.push_back(q_goal_);
-        // path.push_back(q_goal_);
-
-        previous_output << 0, 0, 0, 0, 0, 0, 0;
-        new_input << 0, 0, 0, 0, 0, 0, 0;
 
         search_resp_subscription = get_node()->create_subscription<messages_cpp::msg::Searchresp>(
             "/Search_Response", 10,
@@ -332,7 +262,7 @@ namespace franka_registration_controllers
         for (int i = 0; i < size1; ++i)
         {
 
-            if (!path1[i].isApprox(path2[i])) // isApprox is already optimized for precision checks
+            if (!path1[i].isApprox(path2[i]))
             {
                 return true;
             }
@@ -353,40 +283,6 @@ namespace franka_registration_controllers
 
         return sum / 7;
     }
-    // Trajectory<7> HPCResponseController::ruckig_gen(const Vector7d &target_pos)
-    // {
-    //     // Throw path into ruckig
-    //     InputParameter<7> input;
-    //     input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};
-    //     input.current_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
-
-    //     input.target_position = {target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6)};
-    //     if (counter == path_size)
-    //     {
-    //         input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
-    //         input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
-    //     }
-    //     else
-    //     {
-    //         input.target_velocity = {speed_factor *vel_limits[0], speed_factor *vel_limits[1], speed_factor *vel_limits[2], speed_factor *vel_limits[3], speed_factor *vel_limits[4], speed_factor *vel_limits[5], speed_factor *vel_limits[6]};
-    //         input.target_acceleration = {speed_factor *accel_limits[0], speed_factor *accel_limits[1], speed_factor *accel_limits[2], speed_factor *accel_limits[3], speed_factor *accel_limits[4], speed_factor *accel_limits[5], speed_factor *accel_limits[6]};
-    //     }
-    //     input.max_velocity = vel_limits;
-    //     input.max_acceleration = accel_limits;
-    //     input.max_jerk = jerk_limits;
-    //     input.min_velocity = {-1 * speed_factor *vel_limits[0], -1 * speed_factor *vel_limits[1], -1 * speed_factor *vel_limits[2], -1 * speed_factor *vel_limits[3], -1 * speed_factor *vel_limits[4], -1 * speed_factor *vel_limits[5], -1 * speed_factor *vel_limits[6]};
-    //     input.min_acceleration = {-1 * speed_factor *accel_limits[0], -1 * speed_factor *accel_limits[1], -1 * speed_factor *accel_limits[2], -1 * speed_factor *accel_limits[3], -1 * speed_factor *accel_limits[4], -1 * speed_factor *accel_limits[5], -1 * speed_factor *accel_limits[6]};
-
-    //     Ruckig<7> otg;
-    //     Trajectory<7> trajectory;
-    //     Result result = otg.calculate(input, trajectory);
-    //     if (result == Result::ErrorInvalidInput)
-    //     {
-    //         RCLCPP_ERROR(get_node()->get_logger(), "Invalid input!");
-    //         throw std::runtime_error("Invalid input to Ruckig.");
-    //     }
-    //     return trajectory;
-    // }
 }
 
 // namespace franka_registration_controllers
