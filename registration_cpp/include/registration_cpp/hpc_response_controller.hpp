@@ -61,13 +61,16 @@ namespace franka_registration_controllers
         bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
         const std::array<double, 7> pos_position_limits = {2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973};
         const std::array<double, 7> neg_position_limits = {-2.8973, -1.7628, -2.8973, -3.0718, -2.8973, -0.0175, -2.8973};
-        const std::array<double, 7> vel_limits = {2.1750, 2.1750, 2.1750, 2.1750, 2.6100, 2.6100, 2.6100};
+        const std::array<double, 7> vel_limits = {0.95 * 2.1750, 0.95 * 2.1750, 0.95 * 2.1750, 0.95 * 2.1750, 0.95 * 2.6100, 0.95 * 2.6100, 0.95 * 2.6100};
         const std::array<double, 7> accel_limits = {15, 7.5, 10, 12.5, 15, 20, 20};
         const std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
+        const std::array<double, 7> torque_limits = {87, 87, 87, 87, 12, 12, 12};
         // ruckig::Trajectory<7> trajectory;
         // ruckig::Trajectory<7> ruckig_gen(const Vector7d &target_pos);
         OutputParameter<7> output;
         InputParameter<7> input;
         // Ruckig<7> otg;
+        Vector7d previous_output;
+        Vector7d new_input;
     };
 }
