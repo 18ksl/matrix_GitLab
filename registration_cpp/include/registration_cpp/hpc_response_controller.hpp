@@ -19,6 +19,15 @@ namespace franka_registration_controllers
     {
     public:
         using Vector7d = Eigen::Matrix<double, 7, 1>;
+
+        typedef struct
+        {
+            std::vector<Vector7d> path;
+            int counter;
+            int size;
+            bool flag;
+
+        } buffer_t;
         [[nodiscard]] controller_interface::InterfaceConfiguration command_interface_configuration()
             const override;
         [[nodiscard]] controller_interface::InterfaceConfiguration state_interface_configuration()
@@ -46,6 +55,8 @@ namespace franka_registration_controllers
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
         void updateJointStates();
         rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
+        buffer_t current_buf;
+        buffer_t previous_buf;
         std::vector<Vector7d> path;
         std::vector<Vector7d> prev_path;
         bool motion_set = false;
