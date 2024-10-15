@@ -45,7 +45,6 @@ namespace franka_registration_controllers
         Vector7d q_desired;
         Vector7d q_goal_;
         Vector7d dq_;
-        Vector7d ddq_;
         Vector7d k_gains_;
         Vector7d d_gains_;
         Vector7d tau_d_calculated;
@@ -59,10 +58,6 @@ namespace franka_registration_controllers
         buffer_t previous_buf;
         std::vector<Vector7d> path;
         std::vector<Vector7d> prev_path;
-        bool motion_set = false;
-        int counter = 0; // counter for element of path
-        int path_size = 0;
-        int prev_path_size = 0;
         void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
         double q_diff(const Vector7d &v1, const Vector7d &v2);
         bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
