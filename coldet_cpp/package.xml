@@ -13,7 +13,6 @@
   <depend>geometry_msgs</depend>
   <depend>visualization_msgs</depend>
   <build_depend>messages_cpp</build_depend>
-
    <depend>shape_msgs</depend>
    <depend>tf2</depend>
   <depend>tf2_ros</depend>

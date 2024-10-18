@@ -14,11 +14,31 @@ find_package(visualization_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(messages_cpp REQUIRED)
+# find_package(rosidl_default_generators REQUIRED)
+# find_package(builtin_interfaces REQUIRED)
+
+# rosidl_generate_interfaces(${PROJECT_NAME}
+#   "msg/Matrix7d.msg"
+#   "srv/Kalmanfilter.srv" 
+# )
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 add_executable(detector src/collisiondetection.cpp)
 ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msgs )
+
+add_executable(kalmanfilter src/kalmanfilter.cpp)
+ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp)
+# ament_export_dependencies(rosidl_default_runtime)
+
+target_include_directories(
+  kalmanfilter
+        PUBLIC
+        include
+        ${EIGEN3_INCLUDE_DIRS}
+
+)
+
 target_include_directories(
 	detector
         PUBLIC
@@ -27,7 +47,7 @@ target_include_directories(
         ${tf2_ros_INCLUDE_DIRS} 
 )
 install(TARGETS
-  detector
+  detector kalmanfilter
   LIBRARY DESTINATION lib/${PROJECT_NAME}
   RUNTIME DESTINATION lib/${PROJECT_NAME})
 
