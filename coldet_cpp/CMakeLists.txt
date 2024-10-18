@@ -28,7 +28,7 @@ add_executable(detector src/collisiondetection.cpp)
 ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msgs )
 
 add_executable(kalmanfilter src/kalmanfilter.cpp)
-ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp)
+ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp visualization_msgs)
 # ament_export_dependencies(rosidl_default_runtime)
 
 target_include_directories(

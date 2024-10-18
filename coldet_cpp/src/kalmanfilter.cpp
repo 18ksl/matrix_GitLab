@@ -3,6 +3,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Eigen>
 #include "messages_cpp/msg/objectros.hpp"
+#include "visualization_msgs/msg/marker.hpp"
 
 #define FREE(arr)    \
     if (arr != NULL) \
@@ -34,6 +35,8 @@ public:
 
         timer_ = this->create_wall_timer(
             10ms, std::bind(&KalmanFilter::timer_callback, this));
+
+        marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Kalman_Filter", 1);
 
         // initial conditions for all objects
         F << 1, T, 0, 0, 0, 0, 0,
@@ -122,6 +125,7 @@ private:
         for (auto &dart : darts)
         {
             kalmanfilter(&dart);
+            markerUpdate(&dart);
         }
     }
     void kalmanfilter(kf_msg_t *dart)
@@ -140,6 +144,30 @@ private:
         dart->x = x_next + K * (dart->z - H * x_next);
         Matrix7D Temp = (Eigen::MatrixXd::Identity(7, 7) - K * H);
         dart->P = (Temp)*P_next * Temp.transpose() + K * R * K.transpose();
+    }
+    void markerUpdate(kf_msg_t *dart)
+    {
+        visualization_msgs::msg::Marker marker;
+        marker.header.frame_id = dart->name;
+        marker.id = stoi(dart->name.substr(4));
+        marker.header.stamp = this->get_clock()->now();
+        marker.type = visualization_msgs::msg::Marker::CUBE;
+        marker.scale.x = 0.1;
+        marker.scale.y = 0.1;
+        marker.scale.z = 0.1;
+        marker.color.r = 1.0f;
+        marker.color.g = 0.0f;
+        marker.color.b = 0.0f;
+        marker.color.a = 1.0;
+
+        marker.pose.position.x = dart->x(0);
+        marker.pose.position.y = dart->x(1);
+        marker.pose.position.z = dart->x(2);
+        marker.pose.orientation.x = 0;
+        marker.pose.orientation.y = 0;
+        marker.pose.orientation.z = 0;
+        marker.pose.orientation.w = 1;
+        marker_pub->publish(marker);
     }
     // void load(Matrix7D &mat, _Float64[49] arr) // loads a 1D array into a 2D eigen matrix
     // {
@@ -173,7 +201,10 @@ private:
     Eigen::Matrix3d R;
     double T = 0.01;
     std::array<kf_msg_t, 10> darts;
+    std::array<visualization_msgs::msg::Marker, 10> markers;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
+    rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
+
     rclcpp::TimerBase::SharedPtr timer_;
 };
 
