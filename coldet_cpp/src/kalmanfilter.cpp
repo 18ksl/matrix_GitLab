@@ -4,24 +4,20 @@
 #include <Eigen/Eigen>
 #include "messages_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
+#include "coldet_cpp/msg/dartlist.hpp"
 
-#define FREE(arr)    \
-    if (arr != NULL) \
-    {                \
-        free(arr);   \
-        arr = NULL;  \
-    }
 using namespace std::chrono_literals;
 
 using std::placeholders::_1;
-using Matrix7D = Eigen::Matrix<double, 7, 7>;
-using Vector7D = Eigen::Matrix<double, 7, 1>;
+using Matrix7d = Eigen::Matrix<double, 7, 7>;
+using Vector7d = Eigen::Matrix<double, 7, 1>;
+using Vector3d = Eigen::Matrix<double, 3, 1>;
 typedef struct
 {
     std::string name;
-    Vector7D x;
-    Matrix7D P;
-    Eigen::Matrix<double, 3, 1> z;
+    Vector7d x;
+    Matrix7d P;
+    Vector3d z;
 
 } kf_msg_t;
 class KalmanFilter : public rclcpp::Node
@@ -37,6 +33,8 @@ public:
             10ms, std::bind(&KalmanFilter::timer_callback, this));
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Kalman_Filter", 1);
+
+        dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Darts", 1);
 
         // initial conditions for all objects
         F << 1, T, 0, 0, 0, 0, 0,
@@ -85,10 +83,10 @@ private:
             // bool dart_found = false;
 
             // Prepare the common initialization values once
-            Vector7D initial_x;
+            Vector7d initial_x;
             initial_x << msg.x, 0, msg.y, 0, msg.z, 0, 0;
 
-            Matrix7D initial_P;
+            Matrix7d initial_P;
             double E = 700;
             initial_P << E, 0, 0, 0, 0, 0, 0,
                 0, E, 0, 0, 0, 0, 0,
@@ -122,10 +120,34 @@ private:
     }
     void timer_callback()
     {
+        coldet_cpp::msg::Dartlist dartlist;
+        int counter = 0;
         for (auto &dart : darts)
         {
+            // Perform kalmanfilter update on dart
             kalmanfilter(&dart);
+
+            // update marker position in rviz
             markerUpdate(&dart);
+
+            // add dart to list of darts to be published
+            dartlist.dart[counter].name = dart.name;
+            dartlist.dart[counter].pos.x = dart.x(0);
+            dartlist.dart[counter].pos.y = dart.x(2);
+            dartlist.dart[counter].pos.z = dart.x(4);
+
+            dartlist.dart[counter].vel.x = dart.x(1);
+            dartlist.dart[counter].vel.y = dart.x(3);
+            dartlist.dart[counter].vel.z = dart.x(5);
+
+            dartlist.dart[counter].acc = dart.x(6);
+
+            // using state estimate, determine next position of dart by solving for T
+            // TODO: CREATE A NEW COLLISION DETECTION NODE TO ACCEPT DARTS AND PREDICT IF THE TRAJECTORY WILL INTERSECT WITH THE ROBOT
+            // Vector3d estimated_next_state << dart.x(0) + dart.x(1) * T, dart.x(2) + dart.x(3) * T, dart.x(4) + dart.x(5) * T + 0.5 * dart.x(6) * T * T;
+
+            // update counter
+            counter++;
         }
     }
     void kalmanfilter(kf_msg_t *dart)
@@ -142,7 +164,7 @@ private:
         K = P_next * HT * (H * P_next * HT + R).inverse();
 
         dart->x = x_next + K * (dart->z - H * x_next);
-        Matrix7D Temp = (Eigen::MatrixXd::Identity(7, 7) - K * H);
+        Matrix7d Temp = (Eigen::MatrixXd::Identity(7, 7) - K * H);
         dart->P = (Temp)*P_next * Temp.transpose() + K * R * K.transpose();
     }
     void markerUpdate(kf_msg_t *dart)
@@ -191,10 +213,10 @@ private:
     //     }
     // }
 
-    Vector7D x_next;
-    Matrix7D F;
-    Matrix7D P_next;
-    Matrix7D Q;
+    Vector7d x_next;
+    Matrix7d F;
+    Matrix7d P_next;
+    Matrix7d Q;
     Eigen::Matrix<double, 7, 3> K;
     Eigen::Matrix<double, 7, 3> HT;
     Eigen::Matrix<double, 3, 7> H;
@@ -204,6 +226,7 @@ private:
     std::array<visualization_msgs::msg::Marker, 10> markers;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
+    rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
 
     rclcpp::TimerBase::SharedPtr timer_;
 };
