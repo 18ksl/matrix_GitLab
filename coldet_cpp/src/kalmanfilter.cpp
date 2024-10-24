@@ -29,9 +29,6 @@ public:
         subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&KalmanFilter::topic_callback, this, std::placeholders::_1));
 
-        timer_ = this->create_wall_timer(
-            10ms, std::bind(&KalmanFilter::timer_callback, this));
-
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Kalman_Filter", 1);
 
         dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Darts", 1);
@@ -116,6 +113,13 @@ private:
                     break;                         // Exit early as we've added a new dart
                 }
             }
+            // Check if the timer is set, don't want it running if there are no darts yet
+            if (!timer_active_)
+            {
+                timer_ = this->create_wall_timer(
+                    10ms, std::bind(&KalmanFilter::timer_callback, this));
+                timer_active_ = true;
+            }
         }
     }
     void timer_callback()
@@ -142,10 +146,7 @@ private:
 
             dartlist.dart[counter].acc = dart.x(6);
 
-            // using state estimate, determine next position of dart by solving for T
-            // TODO: CREATE A NEW COLLISION DETECTION NODE TO ACCEPT DARTS AND PREDICT IF THE TRAJECTORY WILL INTERSECT WITH THE ROBOT
-            // Vector3d estimated_next_state << dart.x(0) + dart.x(1) * T, dart.x(2) + dart.x(3) * T, dart.x(4) + dart.x(5) * T + 0.5 * dart.x(6) * T * T;
-
+            dart_pub->publish(dartlist);
             // update counter
             counter++;
         }
@@ -170,7 +171,7 @@ private:
     void markerUpdate(kf_msg_t *dart)
     {
         visualization_msgs::msg::Marker marker;
-        marker.header.frame_id = dart->name;
+        marker.header.frame_id = "world";
         marker.id = stoi(dart->name.substr(4));
         marker.header.stamp = this->get_clock()->now();
         marker.type = visualization_msgs::msg::Marker::CUBE;
@@ -223,11 +224,11 @@ private:
     Eigen::Matrix3d R;
     double T = 0.01;
     std::array<kf_msg_t, 10> darts;
-    std::array<visualization_msgs::msg::Marker, 10> markers;
+    // std::array<visualization_msgs::msg::Marker, 10> markers;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
     rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
-
+    bool timer_active_ = false;
     rclcpp::TimerBase::SharedPtr timer_;
 };
 

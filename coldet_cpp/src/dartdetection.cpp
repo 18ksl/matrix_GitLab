@@ -18,12 +18,6 @@ using namespace std::chrono_literals;
 
 typedef Eigen::Matrix<float, 2, 1> Vector2f;
 typedef Eigen::Matrix<double, 3, 1> Vector3d;
-typedef struct
-{
-    Vector3d pos;
-    Vector3d vel;
-    double acc;
-} dart_t;
 
 class DartDetection : public rclcpp::Node
 {
@@ -294,7 +288,7 @@ private:
         q << w, x, y, z;
         return q;
     }
-    const Eigen::Matrix3d q2R(float x, float y, float z, float w)
+    const Eigen::Matrix3d q2R(double x, double y, double z, double w)
     {
         float n2 = w * w + x * x + y * y + z * z;
         Eigen::Matrix3d R;

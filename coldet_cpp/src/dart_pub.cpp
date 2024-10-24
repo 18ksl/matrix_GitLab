@@ -1,0 +1,71 @@
+#include <memory>
+#include <regex>
+#include "rclcpp/rclcpp.hpp"
+#include <Eigen/Eigen>
+#include "messages_cpp/msg/objectros.hpp"
+#include "visualization_msgs/msg/marker.hpp"
+
+using namespace std::chrono_literals;
+
+using std::placeholders::_1;
+using Matrix7d = Eigen::Matrix<double, 7, 7>;
+using Vector7d = Eigen::Matrix<double, 7, 1>;
+using Vector3d = Eigen::Matrix<double, 3, 1>;
+
+class DartPublisher : public rclcpp::Node
+{
+public:
+    DartPublisher()
+        : Node("dart_publisher")
+    {
+        subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+            "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
+
+        marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Dart_Location", 10);
+    }
+
+private:
+    void topic_callback(const messages_cpp::msg::Objectros &msg)
+    {
+        // Regex to match "dart" followed by digits
+        const std::regex reg("dart\\d+");
+
+        // Check if the incoming message is a dart
+        if (std::regex_search(msg.name, reg))
+        {
+            visualization_msgs::msg::Marker marker;
+            marker.header.frame_id = "world";
+            marker.id = stoi(msg.name.substr(4));
+            marker.header.stamp = this->get_clock()->now();
+            marker.type = visualization_msgs::msg::Marker::CUBE;
+            marker.scale.x = 0.1;
+            marker.scale.y = 0.1;
+            marker.scale.z = 0.1;
+            marker.color.r = 0.0f;
+            marker.color.g = 1.0f;
+            marker.color.b = 0.0f;
+            marker.color.a = 1.0;
+
+            marker.pose.position.x = msg.x;
+            marker.pose.position.y = msg.y;
+            marker.pose.position.z = msg.z;
+            marker.pose.orientation.x = 0;
+            marker.pose.orientation.y = 0;
+            marker.pose.orientation.z = 0;
+            marker.pose.orientation.w = 1;
+            marker_pub->publish(marker);
+        }
+    }
+
+    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
+    rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
+    rclcpp::TimerBase::SharedPtr timer_;
+};
+
+int main(int argc, char *argv[])
+{
+    rclcpp::init(argc, argv);
+    rclcpp::spin(std::make_shared<DartPublisher>());
+    rclcpp::shutdown();
+    return 0;
+}
