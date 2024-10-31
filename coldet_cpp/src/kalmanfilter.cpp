@@ -72,39 +72,33 @@ private:
     void topic_callback(const messages_cpp::msg::Objectros &msg)
     {
         // Regex to match "dart" followed by digits
-        const std::regex reg("dart\\d+");
+        const std::regex reg("dart_\\d+");
 
         // Check if the incoming message is a dart
         if (std::regex_search(msg.name, reg))
         {
-            // bool dart_found = false;
-
-            // Prepare the common initialization values once
-            Vector7d initial_x;
-            initial_x << msg.x, 0, msg.y, 0, msg.z, 0, 0;
-
-            Matrix7d initial_P;
-            double E = 700;
-            initial_P << E, 0, 0, 0, 0, 0, 0,
-                0, E, 0, 0, 0, 0, 0,
-                0, 0, E, 0, 0, 0, 0,
-                0, 0, 0, E, 0, 0, 0,
-                0, 0, 0, 0, E, 0, 0,
-                0, 0, 0, 0, 0, E, 0,
-                0, 0, 0, 0, 0, 0, E;
-
+            
             for (auto &dart : darts)
             {
                 // Check if the dart is already present
+                // RCLCPP_INFO(this->get_logger(), "Check if the dart is already present");
+                // RCLCPP_INFO(this->get_logger(), "dart name: %s | msg name: %s", dart.name.c_str(), msg.name.c_str());
+
                 if (dart.name == msg.name)
                 {
                     // dart_found = true;
+                    // RCLCPP_INFO(this->get_logger(), "Dart found");
+
                     dart.z << msg.x, msg.y, msg.z; // Update the Z vector
-                    break;                         // Exit early as we've found the dart
+                    // RCLCPP_INFO(this->get_logger(), "Dart %s measurement %f %f %f", dart.name.c_str(), msg.x, msg.y, msg.z);
+
+                    break; // Exit early as we've found the dart
                 }
                 // If the dart name is empty, it's an unused slot, and we can add a new dart
                 else if (dart.name.empty())
                 {
+                    // RCLCPP_INFO(this->get_logger(), "Slot empty");
+                    num_darts++;
                     // dart_found = true;
                     dart.name = msg.name;
                     dart.x = initial_x; // Use preinitialized values
@@ -116,6 +110,8 @@ private:
             // Check if the timer is set, don't want it running if there are no darts yet
             if (!timer_active_)
             {
+                RCLCPP_INFO(this->get_logger(), "Start Timer");
+
                 timer_ = this->create_wall_timer(
                     10ms, std::bind(&KalmanFilter::timer_callback, this));
                 timer_active_ = true;
@@ -125,31 +121,36 @@ private:
     void timer_callback()
     {
         coldet_cpp::msg::Dartlist dartlist;
-        int counter = 0;
-        for (auto &dart : darts)
+        // RCLCPP_INFO(this->get_logger(), "Timer Loop");
+
+        for (int i = 0; i < num_darts; i++)
         {
             // Perform kalmanfilter update on dart
-            kalmanfilter(&dart);
+            // RCLCPP_INFO(this->get_logger(), "Update Kalman Filter");
+
+            kalmanfilter(&darts[i]);
+            // RCLCPP_INFO(this->get_logger(), "Dart %s measurement %f %f %f", darts[i].name.c_str(), darts[i].z(0), darts[i].z(1), darts[i].z(2));
 
             // update marker position in rviz
-            markerUpdate(&dart);
+            // RCLCPP_INFO(this->get_logger(), "Update Marker");
+            markerUpdate(&darts[i]);
 
             // add dart to list of darts to be published
-            dartlist.dart[counter].name = dart.name;
-            dartlist.dart[counter].pos.x = dart.x(0);
-            dartlist.dart[counter].pos.y = dart.x(2);
-            dartlist.dart[counter].pos.z = dart.x(4);
+            dartlist.dart[i].name = darts[i].name;
+            dartlist.dart[i].pos.x = darts[i].x(0);
+            dartlist.dart[i].pos.y = darts[i].x(2);
+            dartlist.dart[i].pos.z = darts[i].x(4);
+            dartlist.dart[i].vel.x = darts[i].x(1);
+            dartlist.dart[i].vel.y = darts[i].x(3);
+            dartlist.dart[i].vel.z = darts[i].x(5);
+            dartlist.dart[i].acc = darts[i].x(6);
 
-            dartlist.dart[counter].vel.x = dart.x(1);
-            dartlist.dart[counter].vel.y = dart.x(3);
-            dartlist.dart[counter].vel.z = dart.x(5);
+            RCLCPP_INFO(this->get_logger(), "Dart %s measurement %f %f %f", darts[i].name.c_str(), darts[i].x(1), darts[i].x(3), darts[i].x(5));
 
-            dartlist.dart[counter].acc = dart.x(6);
-
-            dart_pub->publish(dartlist);
-            // update counter
-            counter++;
+            // RCLCPP_INFO(this->get_logger(), "Publish Dartlist");
         }
+        dartlist.length = num_darts;
+        dart_pub->publish(dartlist);
     }
     void kalmanfilter(kf_msg_t *dart)
     {
@@ -157,23 +158,30 @@ private:
         x_next = F * dart->x;
         P_next = F * dart->P * F.transpose() + Q;
 
+        // RCLCPP_INFO(this->get_logger(), "Dart %s measurement %f %f %f", dart->name.c_str(), dart->z(0), dart->z(1), dart->z(2));
+
         // Update
-        H << dart->z(0), 0, 0, 0, 0, 0, 0,
-            0, 0, dart->z(1), 0, 0, 0, 0,
-            0, 0, 0, 0, dart->z(2), 0, 0;
+        H << 1, 0, 0, 0, 0, 0, 0,
+            0, 0, 1, 0, 0, 0, 0,
+            0, 0, 0, 0, 1, 0, 0;
         HT = H.transpose();
         K = P_next * HT * (H * P_next * HT + R).inverse();
 
         dart->x = x_next + K * (dart->z - H * x_next);
         Matrix7d Temp = (Eigen::MatrixXd::Identity(7, 7) - K * H);
         dart->P = (Temp)*P_next * Temp.transpose() + K * R * K.transpose();
+        // RCLCPP_INFO(this->get_logger(), "Update Kalman Filter");
     }
     void markerUpdate(kf_msg_t *dart)
     {
         visualization_msgs::msg::Marker marker;
         marker.header.frame_id = "world";
-        marker.id = stoi(dart->name.substr(4));
+        marker.action = visualization_msgs::msg::Marker::DELETEALL;
+        marker_pub->publish(marker);
+
+        marker.id = stoi(dart->name.substr(5));
         marker.header.stamp = this->get_clock()->now();
+        marker.action = 0;
         marker.type = visualization_msgs::msg::Marker::CUBE;
         marker.scale.x = 0.1;
         marker.scale.y = 0.1;
@@ -184,13 +192,14 @@ private:
         marker.color.a = 1.0;
 
         marker.pose.position.x = dart->x(0);
-        marker.pose.position.y = dart->x(1);
-        marker.pose.position.z = dart->x(2);
+        marker.pose.position.y = dart->x(2);
+        marker.pose.position.z = dart->x(4);
         marker.pose.orientation.x = 0;
         marker.pose.orientation.y = 0;
         marker.pose.orientation.z = 0;
         marker.pose.orientation.w = 1;
         marker_pub->publish(marker);
+        // RCLCPP_INFO(this->get_logger(), "Publish Marker");
     }
     // void load(Matrix7D &mat, _Float64[49] arr) // loads a 1D array into a 2D eigen matrix
     // {
@@ -224,6 +233,7 @@ private:
     Eigen::Matrix3d R;
     double T = 0.01;
     std::array<kf_msg_t, 10> darts;
+    int num_darts = 0;
     // std::array<visualization_msgs::msg::Marker, 10> markers;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;

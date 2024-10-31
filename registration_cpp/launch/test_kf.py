@@ -139,6 +139,11 @@ def generate_launch_description():
             output='screen',
         ),
         Node(
+            package='coldet_cpp',
+            executable='dart_detector',
+            output='screen',
+        ),
+        Node(
             package='udp_receiver',
             executable='receiver',
             output='screen',

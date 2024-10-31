@@ -1,18 +1,19 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <regex>
 #include <string>
 #include "tf2/exceptions.h"
 #include "tf2_ros/transform_broadcaster.h"
 #include "tf2_ros/transform_listener.h"
 #include "tf2_ros/buffer.h"
 #include "rclcpp/rclcpp.hpp"
-// #include "std_msgs/msg/string.hpp"
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
-#include "coldet_cpp/msg/dart.hpp"
+// #include "coldet_cpp/msg/dart.hpp"
 #include "coldet_cpp/msg/dartlist.hpp"
 #include "messages_cpp/msg/searchreq.hpp"
+#include "messages_cpp/msg/objectros.hpp"
 
 using namespace std::chrono_literals;
 
@@ -34,8 +35,8 @@ public:
         timer_ = this->create_wall_timer(
             1ms, std::bind(&DartDetection::timer_callback, this));
 
-        dart_sub = this->create_subscription<coldet_cpp::msg::Dartlist>(
-            "Darts", 1, std::bind(&DartDetection::dart_callback, this, std::placeholders::_1));
+        dart_sub = this->create_subscription<messages_cpp::msg::Objectros>(
+            "ViconSystem", 1, std::bind(&DartDetection::dart_callback, this, std::placeholders::_1));
 
         col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
     }
@@ -85,7 +86,7 @@ private:
         };
 
         // Get end effector location (panda_link8)
-        if (!lookup_transform("panda_link0", "panda_link8"))
+        if (!lookup_transform("panda_link0", "panda_link7"))
             return;
 
         set_request_positions();
@@ -95,6 +96,8 @@ private:
         Eigen::Vector3d cyl_axis = T.block(0, 0, 3, 3).transpose() * Eigen::Vector3d(0, 1, 0); // Cylinder axis
         if (dart_check_cyl(link, cyl_axis, 0.12, 0.25))
         {
+            // RCLCPP_INFO(this->get_logger(), "Base Hit!");
+
             request.effector = false;
             col_pub->publish(request);
         }
@@ -111,6 +114,8 @@ private:
 
             if (dart_check_cyl(link, cyl_axis, radius, height))
             {
+                // RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
+
                 request.effector = is_effector;
                 col_pub->publish(request);
             }
@@ -185,9 +190,15 @@ private:
         for (int i = 0; i < dartlist.length; i++)
         {
             // what is o? what is n? depends on which dart it is
-            o << (dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z);
-            n << (dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z);
-            acc = dartlist.dart[i].acc;
+            n << dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z;
+            if (n.norm() < 1E-10)
+                continue;
+            o << dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z;
+            acc = dartlist.dart[i].acc.z;
+
+            // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
+
+            // RCLCPP_INFO(this->get_logger(), "n is %f %f %f", n(0), n(1), n(2));
 
             b = cb - o; // b is the distance between the cylinder base and the dart
 
@@ -205,6 +216,7 @@ private:
             disc = dot_cross * r * r - a.dot(a) * pow(dot_b_cross, 2);
             if (disc < 0)
             {
+                // RCLCPP_INFO(this->get_logger(), "disc < 0");
                 return false; // No real solutions, no intersection
             }
 
@@ -247,6 +259,7 @@ private:
             disc = B * B - 4 * A * C;
             if (disc < 0)
             {
+                // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
                 return false;
             }
             // Check intersection points for end caps
@@ -265,6 +278,8 @@ private:
                 return true;
             }
         }
+        // RCLCPP_INFO(this->get_logger(), "still no intersection idk");
+
         return false; // No intersection
     }
 
@@ -336,19 +351,72 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void dart_callback(const coldet_cpp::msg::Dartlist &msg)
+    void dart_callback(const messages_cpp::msg::Objectros &msg)
     {
-        // get new darts
-        dartlist = msg;
+
+        // Regex to match "dart" followed by digits
+        const std::regex reg("dart_\\d+");
+
+        // Check if the incoming message is a dart
+        if (std::regex_search(msg.name, reg))
+        {
+            for (int i = 0; i < dartlist.length; i++)
+            { // if this dart exists in the list, update it
+                if (dartlist.dart[i].name == msg.name)
+                {
+                    dartlist.dart[i].pos.x = msg.x;
+                    dartlist.dart[i].pos.y = msg.y;
+                    dartlist.dart[i].pos.z = msg.z;
+
+                    dartlist.dart[i].vel.x = msg.vx;
+                    dartlist.dart[i].vel.y = msg.vy;
+                    dartlist.dart[i].vel.z = msg.vz;
+
+                    dartlist.dart[i].acc.x = msg.ax;
+                    dartlist.dart[i].acc.y = msg.ay;
+                    dartlist.dart[i].acc.z = msg.az;
+
+                    break; // Exit early as we've found the dart
+                }
+                else if (dartlist.dart[i].name.empty())
+                { // since its not in the list, add it
+                    dartlist.length++;
+
+                    dartlist.dart[i].pos.x = msg.x;
+                    dartlist.dart[i].pos.y = msg.y;
+                    dartlist.dart[i].pos.z = msg.z;
+
+                    dartlist.dart[i].vel.x = msg.vx;
+                    dartlist.dart[i].vel.y = msg.vy;
+                    dartlist.dart[i].vel.z = msg.vz;
+
+                    dartlist.dart[i].acc.x = msg.ax;
+                    dartlist.dart[i].acc.y = msg.ay;
+                    dartlist.dart[i].acc.z = msg.az;
+
+                    break;
+                }
+            }
+            if (!timer_active_)
+            {
+                RCLCPP_INFO(this->get_logger(), "Start Timer");
+
+                timer_ = this->create_wall_timer(
+                    10ms, std::bind(&DartDetection::timer_callback, this));
+                timer_active_ = true;
+            }
+        }
     }
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
-    rclcpp::Subscription<coldet_cpp::msg::Dartlist>::SharedPtr dart_sub;
+    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr dart_sub;
     coldet_cpp::msg::Dartlist dartlist;
     Eigen::Matrix4d T;
+    bool timer_active_ = false;
+
     // Eigen::Vector3d dartPos, dartDir;
     Eigen::Vector4d Tq;
     // std::array<darts_t, 10> darts;

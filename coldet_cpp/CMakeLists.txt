@@ -31,8 +31,8 @@ ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msg
 
 
 
-add_executable(kalmanfilter src/kalmanfilter.cpp)
-ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp visualization_msgs)
+# add_executable(kalmanfilter src/kalmanfilter.cpp)
+# ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp visualization_msgs)
 
 add_executable(dart_detector src/dartdetection.cpp)
 ament_target_dependencies(dart_detector rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs)
@@ -40,21 +40,21 @@ ament_target_dependencies(dart_detector rclcpp Eigen3 messages_cpp tf2 tf2_ros g
 add_executable(dart_pub src/dart_pub.cpp)
 ament_target_dependencies(dart_pub rclcpp Eigen3 messages_cpp geometry_msgs visualization_msgs)
 
-rosidl_target_interfaces(kalmanfilter
-  ${PROJECT_NAME} "rosidl_typesupport_cpp")
+# rosidl_target_interfaces(kalmanfilter
+#   ${PROJECT_NAME} "rosidl_typesupport_cpp")
 
 rosidl_target_interfaces(dart_detector
   ${PROJECT_NAME} "rosidl_typesupport_cpp")
 
 ament_export_dependencies(rosidl_default_runtime)
 
-target_include_directories(
-  kalmanfilter
-        PUBLIC
-        include
-        ${EIGEN3_INCLUDE_DIRS}
+# target_include_directories(
+#   kalmanfilter
+#         PUBLIC
+#         include
+#         ${EIGEN3_INCLUDE_DIRS}
 
-)
+# )
 target_include_directories(
 	dart_detector
         PUBLIC
@@ -79,7 +79,7 @@ target_include_directories(
         ${tf2_ros_INCLUDE_DIRS} 
 )
 install(TARGETS
-  detector kalmanfilter dart_detector dart_pub
+  detector dart_detector dart_pub #kalmanfilter
   DESTINATION lib/${PROJECT_NAME}
   )
 

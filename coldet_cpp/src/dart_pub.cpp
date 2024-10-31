@@ -4,6 +4,7 @@
 #include <Eigen/Eigen>
 #include "messages_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
 
 using namespace std::chrono_literals;
 
@@ -21,22 +22,29 @@ public:
         subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
 
-        marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Dart_Location", 10);
+        marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Dart_Location", 1);
     }
 
 private:
     void topic_callback(const messages_cpp::msg::Objectros &msg)
     {
+        visualization_msgs::msg::Marker del;
+        del.header.frame_id = "world";
+
+        del.action = visualization_msgs::msg::Marker::DELETEALL;
+        marker_pub->publish(del);
+
         // Regex to match "dart" followed by digits
-        const std::regex reg("dart\\d+");
+        const std::regex reg("dart_\\d+");
 
         // Check if the incoming message is a dart
         if (std::regex_search(msg.name, reg))
         {
             visualization_msgs::msg::Marker marker;
             marker.header.frame_id = "world";
-            marker.id = stoi(msg.name.substr(4));
+            marker.id = stoi(msg.name.substr(5));
             marker.header.stamp = this->get_clock()->now();
+            marker.action = 0;
             marker.type = visualization_msgs::msg::Marker::CUBE;
             marker.scale.x = 0.1;
             marker.scale.y = 0.1;
