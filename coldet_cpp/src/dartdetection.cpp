@@ -44,6 +44,8 @@ public:
 private:
     void timer_callback()
     {
+        /* This function checks for collisions between darts and the robot at a rate of 1kHz as specified in initialization of the timer.
+            After finding out the lo*/
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
         messages_cpp::msg::Searchreq request;
@@ -96,7 +98,7 @@ private:
         Eigen::Vector3d cyl_axis = T.block(0, 0, 3, 3).transpose() * Eigen::Vector3d(0, 1, 0); // Cylinder axis
         if (dart_check_cyl(link, cyl_axis, 0.12, 0.25))
         {
-            // RCLCPP_INFO(this->get_logger(), "Base Hit!");
+            RCLCPP_INFO(this->get_logger(), "Base Hit!");
 
             request.effector = false;
             col_pub->publish(request);
@@ -114,7 +116,7 @@ private:
 
             if (dart_check_cyl(link, cyl_axis, radius, height))
             {
-                // RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
+                RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
 
                 request.effector = is_effector;
                 col_pub->publish(request);

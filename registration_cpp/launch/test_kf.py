@@ -130,11 +130,6 @@ def generate_launch_description():
         
         Node(
             package='coldet_cpp',
-            executable='kalmanfilter',
-            output='screen',
-        ),
-        Node(
-            package='coldet_cpp',
             executable='dart_pub',
             output='screen',
         ),
@@ -145,7 +140,7 @@ def generate_launch_description():
         ),
         Node(
             package='udp_receiver',
-            executable='receiver',
+            executable='receiver_v2',
             output='screen',
         ),
         Node(
