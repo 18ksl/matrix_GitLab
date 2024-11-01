@@ -35,17 +35,20 @@ public:
         timer_ = this->create_wall_timer(
             1ms, std::bind(&DartDetection::timer_callback, this));
 
-        dart_sub = this->create_subscription<messages_cpp::msg::Objectros>(
+        subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&DartDetection::dart_callback, this, std::placeholders::_1));
 
+        dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Detected_Dartlist", 1);
+
         col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+        dartlist.length = 1;
     }
 
 private:
     void timer_callback()
     {
         /* This function checks for collisions between darts and the robot at a rate of 1kHz as specified in initialization of the timer.
-            After finding out the lo*/
+         */
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
         messages_cpp::msg::Searchreq request;
@@ -128,6 +131,8 @@ private:
         check_cylinder("panda_link5", 0.125, 0.5);     // Third Cylinder
         check_cylinder("panda_link4", 0.12, 0.25);     // Elbow Cylinder
         check_cylinder("panda_link7", 0.1, 0.2, true); // End Effector Cylinder
+
+        dart_pub->publish(dartlist);
     }
     bool check_cyl(const Eigen::Vector3d &start, const Eigen::Vector3d &dir, const Eigen::Vector3d &Cpos, const Eigen::Vector4f &Cori, const float r, const float z)
     { // start=dartPos,end=dir
@@ -355,6 +360,7 @@ private:
     }
     void dart_callback(const messages_cpp::msg::Objectros &msg)
     {
+        // Listens to stream from ViconSystem and adds it to the dartlist
 
         // Regex to match "dart" followed by digits
         const std::regex reg("dart_\\d+");
@@ -364,8 +370,11 @@ private:
         {
             for (int i = 0; i < dartlist.length; i++)
             { // if this dart exists in the list, update it
+
                 if (dartlist.dart[i].name == msg.name)
                 {
+                    // RCLCPP_INFO(this->get_logger(), "found");
+
                     dartlist.dart[i].pos.x = msg.x;
                     dartlist.dart[i].pos.y = msg.y;
                     dartlist.dart[i].pos.z = msg.z;
@@ -382,6 +391,8 @@ private:
                 }
                 else if (dartlist.dart[i].name.empty())
                 { // since its not in the list, add it
+                    // RCLCPP_INFO(this->get_logger(), "empty");
+
                     dartlist.length++;
 
                     dartlist.dart[i].pos.x = msg.x;
@@ -414,7 +425,9 @@ private:
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr dart_sub;
+    rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
+
+    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
     coldet_cpp::msg::Dartlist dartlist;
     Eigen::Matrix4d T;
     bool timer_active_ = false;

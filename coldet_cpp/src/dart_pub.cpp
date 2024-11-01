@@ -5,6 +5,7 @@
 #include "messages_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
+#include "coldet_cpp/msg/dartlist.hpp"
 
 using namespace std::chrono_literals;
 
@@ -19,8 +20,11 @@ public:
     DartPublisher()
         : Node("dart_publisher")
     {
-        subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
-            "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
+        // subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+        //     "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
+
+        detected_dart_sub = this->create_subscription<coldet_cpp::msg::Dartlist>(
+            "Detected_Dartlist", 1, std::bind(&DartPublisher::topic2_callback, this, std::placeholders::_1));
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Dart_Location", 1);
     }
@@ -64,8 +68,44 @@ private:
             marker_pub->publish(marker);
         }
     }
+    void topic2_callback(const coldet_cpp::msg::Dartlist &msg)
+    {
+        visualization_msgs::msg::Marker marker;
+        visualization_msgs::msg::Marker del;
+
+        marker.header.frame_id = "world";
+        marker.action = 0;
+        marker.type = visualization_msgs::msg::Marker::CUBE;
+        marker.scale.x = 0.1;
+        marker.scale.y = 0.1;
+        marker.scale.z = 0.1;
+        marker.color.r = 0.0f;
+        marker.color.g = 1.0f;
+        marker.color.b = 0.0f;
+        marker.color.a = 1.0;
+        marker.pose.orientation.x = 0;
+        marker.pose.orientation.y = 0;
+        marker.pose.orientation.z = 0;
+        marker.pose.orientation.w = 1;
+
+        del.header.frame_id = "world";
+        del.action = visualization_msgs::msg::Marker::DELETEALL;
+
+        for (int i = 0; i < msg.length; i++)
+        {
+            marker_pub->publish(del);
+            marker.id = stoi(msg.dart[i].name.substr(5));
+            marker.header.stamp = this->get_clock()->now();
+            marker.pose.position.x = msg.dart[i].pos.x;
+            marker.pose.position.y = msg.dart[i].pos.y;
+            marker.pose.position.z = msg.dart[i].pos.z;
+            marker_pub->publish(marker);
+        }
+    }
 
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
+    rclcpp::Subscription<coldet_cpp::msg::Dartlist>::SharedPtr detected_dart_sub;
+
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
     rclcpp::TimerBase::SharedPtr timer_;
 };

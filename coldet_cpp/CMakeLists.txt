@@ -46,6 +46,9 @@ ament_target_dependencies(dart_pub rclcpp Eigen3 messages_cpp geometry_msgs visu
 rosidl_target_interfaces(dart_detector
   ${PROJECT_NAME} "rosidl_typesupport_cpp")
 
+rosidl_target_interfaces(dart_pub
+  ${PROJECT_NAME} "rosidl_typesupport_cpp")
+
 ament_export_dependencies(rosidl_default_runtime)
 
 # target_include_directories(
