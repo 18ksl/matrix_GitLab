@@ -41,7 +41,7 @@ public:
         dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Detected_Dartlist", 1);
 
         col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
-        dartlist.length = 1;
+        // dartlist.length = 1;
     }
 
 private:
@@ -368,8 +368,9 @@ private:
         // Check if the incoming message is a dart
         if (std::regex_search(msg.name, reg))
         {
-            for (int i = 0; i < dartlist.length; i++)
+            for (int i = 0; i < 10; i++)
             { // if this dart exists in the list, update it
+                // RCLCPP_INFO(this->get_logger(), "dartlist dart name %s msg name %s", dartlist.dart[i].name.c_str(), msg.name.c_str());
 
                 if (dartlist.dart[i].name == msg.name)
                 {
@@ -393,7 +394,7 @@ private:
                 { // since its not in the list, add it
                     // RCLCPP_INFO(this->get_logger(), "empty");
 
-                    dartlist.length++;
+                    dartlist.dart[i].name = msg.name;
 
                     dartlist.dart[i].pos.x = msg.x;
                     dartlist.dart[i].pos.y = msg.y;
@@ -406,6 +407,7 @@ private:
                     dartlist.dart[i].acc.x = msg.ax;
                     dartlist.dart[i].acc.y = msg.ay;
                     dartlist.dart[i].acc.z = msg.az;
+                    dartlist.length++;
 
                     break;
                 }
@@ -419,6 +421,8 @@ private:
                 timer_active_ = true;
             }
         }
+
+        // RCLCPP_INFO(this->get_logger(), "Dartlist length %d", dartlist.length);
     }
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
