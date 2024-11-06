@@ -12,7 +12,7 @@ find_package(rclcpp REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 find_package(pybind11 REQUIRED HINTS "${Python3_SITELIB}")
-find_package(messages_cpp REQUIRED)
+find_package(ros2_vicon_cpp REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 
@@ -49,7 +49,7 @@ add_library(fkin SHARED src/fkin.cpp)
 ament_target_dependencies(fkin Eigen3)
 
 add_executable(searchresp src/search_resp.cpp)
-ament_target_dependencies(searchresp rclcpp Eigen3 messages_cpp tf2 tf2_ros)
+ament_target_dependencies(searchresp rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros)
 target_link_libraries(searchresp fkin)
 target_link_libraries(searchresp franky)
 

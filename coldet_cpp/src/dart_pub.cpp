@@ -2,7 +2,7 @@
 #include <regex>
 #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Eigen>
-#include "messages_cpp/msg/objectros.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 #include "coldet_cpp/msg/dartlist.hpp"
@@ -21,7 +21,7 @@ public:
     DartPublisher()
         : Node("dart_publisher")
     {
-        // subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+        // subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
         //     "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
 
         detected_dart_sub = this->create_subscription<coldet_cpp::msg::Dartlist>(
@@ -31,7 +31,7 @@ public:
     }
 
 private:
-    void topic_callback(const messages_cpp::msg::Objectros &msg)
+    void topic_callback(const ros2_vicon_cpp::msg::Objectros &msg)
     {
         visualization_msgs::msg::Marker del;
         del.header.frame_id = "world";
@@ -111,7 +111,7 @@ private:
         }
     }
 
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
+    rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr subscription_;
     rclcpp::Subscription<coldet_cpp::msg::Dartlist>::SharedPtr detected_dart_sub;
 
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;

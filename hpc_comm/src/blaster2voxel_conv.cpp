@@ -1,7 +1,7 @@
 #include <iostream>
 #include <Eigen/Eigen>
 #include <vector>
-#include "messages_cpp/msg/objectros.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tf2_ros/transform_broadcaster.h"
 #include "tf2/exceptions.h"
@@ -41,7 +41,7 @@ public:
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
         // Create subscriber that retrieves blaster position and orientation from topic
-        // blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
+        // blaster_sub = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
         //     "ViconSystem", 10, std::bind(&Blaster2Voxel_Converter::blaster_callback, this, std::placeholders::_1));
 
         // Create timer that updates local blaster position and orientation
@@ -278,7 +278,7 @@ private:
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
+    rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr blaster_sub;
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
     vector_t ray_orientation;
     vector_t ray_origin;

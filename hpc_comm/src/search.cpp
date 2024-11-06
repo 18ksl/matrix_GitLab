@@ -12,8 +12,8 @@
 // Custom includes
 // #include "hpc_comm/comms.hpp"
 #include "hpc_comm/main.hpp"
-#include "messages_cpp/msg/searchresp.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "matrix_msgs/msg/searchresp.hpp"
+#include "matrix_msgs/msg/searchreq.hpp"
 #include "constants.hpp"
 
 // System includes
@@ -84,9 +84,9 @@ public:
         tf_listener_ =
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
-        publisher_ = this->create_publisher<messages_cpp::msg::Searchresp>("Search_Response", 1);
+        publisher_ = this->create_publisher<matrix_msgs::msg::Searchresp>("Search_Response", 1);
 
-        subscription_ = this->create_subscription<messages_cpp::msg::Searchreq>(
+        subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
             "Search_Request", 1, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
 
         // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
@@ -207,7 +207,7 @@ private:
 
         return {EE.x + temp.x, EE.y + temp.y, EE.z + temp.z};
     }
-    void search_request(const messages_cpp::msg::Searchreq &msg) // const messages_cpp::msg::Searchreq &msg
+    void search_request(const matrix_msgs::msg::Searchreq &msg) // const matrix_msgs::msg::Searchreq &msg
     {
 
         /****************** BEGIN GET BLASTER INFO *********************/
@@ -331,8 +331,8 @@ private:
 
         // long long responce_time = UTCTimeMS();
 
-        messages_cpp::msg::Searchresp response = messages_cpp::msg::Searchresp();
-        messages_cpp::msg::Vector7 vec = messages_cpp::msg::Vector7();
+        matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
+        matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
         // printf("Got to just before the loop.\n");
 
@@ -439,8 +439,8 @@ private:
         // q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
     }
 
-    rclcpp::Publisher<messages_cpp::msg::Searchresp>::SharedPtr publisher_;
-    rclcpp::Subscription<messages_cpp::msg::Searchreq>::SharedPtr subscription_;
+    rclcpp::Publisher<matrix_msgs::msg::Searchresp>::SharedPtr publisher_;
+    rclcpp::Subscription<matrix_msgs::msg::Searchreq>::SharedPtr subscription_;
     rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joints_subscription_;
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};

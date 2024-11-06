@@ -10,8 +10,8 @@
 #include "std_msgs/msg/string.hpp"
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
-#include "messages_cpp/msg/objectros.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
+#include "matrix_msgs/msg/searchreq.hpp"
 
 using namespace std::chrono_literals;
 
@@ -31,10 +31,10 @@ public:
         timer_ = this->create_wall_timer(
             1ms, std::bind(&CollisionDetection::timer_callback, this));
 
-        blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
+        blaster_sub = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&CollisionDetection::blaster_callback, this, std::placeholders::_1));
 
-        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+        col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
     }
 
 private:
@@ -42,7 +42,7 @@ private:
     {
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
-        messages_cpp::msg::Searchreq request;
+        matrix_msgs::msg::Searchreq request;
 
         // Get end effector location using ROS TF2
         try
@@ -396,7 +396,7 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void blaster_callback(const messages_cpp::msg::Objectros &msg)
+    void blaster_callback(const ros2_vicon_cpp::msg::Objectros &msg)
     {
         // get robot request and store it
         if (msg.name == "blaster")
@@ -410,9 +410,9 @@ private:
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
+    rclcpp::Publisher<matrix_msgs::msg::Searchreq>::SharedPtr col_pub;
 
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
+    rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Matrix4f T;
     Eigen::Vector3f blasterPos, blasterDir;
     Eigen::Vector4f Tq;

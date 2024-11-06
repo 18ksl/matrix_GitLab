@@ -2,7 +2,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Eigen>
-#include "messages_cpp/msg/objectros.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
 
 using std::placeholders::_1;
 
@@ -10,7 +10,7 @@ using Matrix7D = Eigen::Matrix<double, 7, 7>;
 
 void kalman_filter()
 {
-    subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+    subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
         "ViconSystem", 1, std::bind(&CollisionDetection::topic_callback, this, std::placeholders::_1));
 
     timer_ = this->create_wall_timer(
@@ -41,7 +41,7 @@ void kalman_filter()
     x = z;
 }
 
-void topic_callback(const messages_cpp::msg::Objectros &msg)
+void topic_callback(const ros2_vicon_cpp::msg::Objectros &msg)
 {
     z << msg.x, 0, msg.y, 0, msg.z, 0, 0;
 }

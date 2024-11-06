@@ -9,7 +9,8 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(Eigen3 REQUIRED)
-find_package(messages_cpp REQUIRED)
+find_package(ros2_vicon_cpp REQUIRED)
+find_package(matrix_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 # find_package(vicontransformpub_cpp REQUIRED)
@@ -35,10 +36,10 @@ include_directories(
 	)
 
 add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
-ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
+ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
 
 add_executable(search_node src/search.cpp)
-ament_target_dependencies(search_node rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs sensor_msgs)
+ament_target_dependencies(search_node rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs sensor_msgs matrix_msgs)
 
 add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/src/grid.c)
 target_include_directories(HPCcommon PUBLIC 

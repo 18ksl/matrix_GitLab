@@ -482,7 +482,7 @@ namespace franka_registration_controllers
     {
         // set QoS to transient local to get messages that have already been published
         // (if robot state publisher starts before controller manager)
-        vicon_topic_subscription_ = get_node()->create_subscription<messages_cpp::msg::Objectros>(
+        vicon_topic_subscription_ = get_node()->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "/ViconSystem", 10,
             std::bind(&FrankaRegistrationController::vicon_callback, this, std::placeholders::_1));
         // Ask Matt about rclcpp::QoS(1).transient_local()
@@ -490,7 +490,7 @@ namespace franka_registration_controllers
             get_node()->get_logger(), "Subscribing to '%s' topic for robot description.",
             vicon_topic_subscription_->get_topic_name());
     }
-    void FrankaRegistrationController::vicon_callback(const messages_cpp::msg::Objectros &robot)
+    void FrankaRegistrationController::vicon_callback(const ros2_vicon_cpp::msg::Objectros &robot)
     {
         // RCLCPP_INFO(get_node()->get_logger(), "Received robot description from topic.");
         // RCLCPP_INFO(get_node()->get_logger(), "%s",to_string(robot.name));

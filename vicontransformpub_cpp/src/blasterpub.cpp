@@ -7,7 +7,7 @@ BlasterPublisher::BlasterPublisher()
     tf_broadcaster_ =
         std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
-    subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+    subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
         "/ViconSystem", 10,
         std::bind(&BlasterPublisher::handle_pose, this, std::placeholders::_1));
 
@@ -50,7 +50,7 @@ BlasterPublisher::BlasterPublisher()
     // RCLCPP_INFO(this->get_logger(), "done");
 }
 // TODO: MAKE A Broadcaster that broadcasts
-void BlasterPublisher::handle_pose(const messages_cpp::msg::Objectros &msg)
+void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
 {
 
     geometry_msgs::msg::TransformStamped t;

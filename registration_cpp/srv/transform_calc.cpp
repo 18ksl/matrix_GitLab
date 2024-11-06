@@ -13,7 +13,7 @@ void add(const std::shared_ptr<registration_cpp::srv::TransformSS::Request> requ
               request->a, request->b);
   RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "sending back response: [%ld]", (long int)response->sum);
 }
-void vicon_callback(const messages_cpp::msg::Objectros &msg) const
+void vicon_callback(const ros2_vicon_cpp::msg::Objectros &msg) const
 {
   if (msg.name == "PandaEE")
   {
@@ -25,7 +25,7 @@ int main(int argc, char **argv)
   rclcpp::init(argc, argv);
 
   std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("transform_server");
-  vicon_sub_ = this->create_subscription<messages_cpp::msg::Objectros>(
+  vicon_sub_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
       "ViconSystem", 10, std::bind(&Recorder::vicon_callback, this, _1));
 
   rclcpp::Service<registration_cpp::srv::AddTwoInts>::SharedPtr service =
@@ -38,5 +38,5 @@ int main(int argc, char **argv)
 }
 
 private:
-rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr vicon_sub;
-messages_cpp::Objectros vicon_data;
+rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr vicon_sub;
+ros2_vicon_cpp::Objectros vicon_data;

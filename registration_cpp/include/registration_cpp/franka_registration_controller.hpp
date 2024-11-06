@@ -3,7 +3,7 @@
 #include <string>
 #include <Eigen/Eigen>
 #include "motion_generator.hpp"
-#include <messages_cpp/msg/objectros.hpp>
+#include <ros2_vicon_cpp/msg/objectros.hpp>
 #include "tf2_ros/transform_listener.h"
 #include "tf2_ros/buffer.h"
 #include "tf2/exceptions.h"
@@ -56,8 +56,8 @@ namespace franka_registration_controllers
         std::string target_frame_;
         void updateJointStates();
         void subscribe_to_vicon_topic();
-        void vicon_callback(const messages_cpp::msg::Objectros &msg);
-        rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr vicon_topic_subscription_;
+        void vicon_callback(const ros2_vicon_cpp::msg::Objectros &msg);
+        rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr vicon_topic_subscription_;
         void calculateTransform();
         void recordTransform();
     };

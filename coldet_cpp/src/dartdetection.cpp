@@ -12,8 +12,8 @@
 #include "geometry_msgs/msg/transform_stamped.hpp"
 // #include "coldet_cpp/msg/dart.hpp"
 #include "coldet_cpp/msg/dartlist.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
-#include "messages_cpp/msg/objectros.hpp"
+#include "matrix_msgs/msg/searchreq.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 
 using namespace std::chrono_literals;
@@ -36,12 +36,12 @@ public:
         timer_ = this->create_wall_timer(
             1ms, std::bind(&DartDetection::timer_callback, this));
 
-        subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+        subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&DartDetection::dart_callback, this, std::placeholders::_1));
 
         dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Detected_Dartlist", 1);
 
-        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+        col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("dart_check", 1);
     }
@@ -90,7 +90,7 @@ private:
          */
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
-        messages_cpp::msg::Searchreq request;
+        matrix_msgs::msg::Searchreq request;
 
         auto lookup_transform = [&](const std::string &target_frame, const std::string &source_frame) -> bool
         {
@@ -468,7 +468,7 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void dart_callback(const messages_cpp::msg::Objectros &msg)
+    void dart_callback(const ros2_vicon_cpp::msg::Objectros &msg)
     {
         // Listens to stream from ViconSystem and adds it to the dartlist buffer
 
@@ -541,11 +541,11 @@ private:
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
+    rclcpp::Publisher<matrix_msgs::msg::Searchreq>::SharedPtr col_pub;
     rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
     double max = 0;
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
+    rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr subscription_;
     coldet_cpp::msg::Dartlist dartlist;
     Eigen::Matrix4d T;
     bool timer_active_ = false;

@@ -1,8 +1,8 @@
 // Custom includes
 // #include "hpc_comm/comms.hpp"
 #include "hpc_comm/main.hpp"
-#include "messages_cpp/msg/searchresp.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "matrix_msgs/msg/searchresp.hpp"
+#include "matrix_msgs/msg/searchreq.hpp"
 #include "constants.hpp"
 
 // System includes
@@ -61,8 +61,8 @@ extern "C"
         arr = NULL;  \
     }
 
-void search(const std::shared_ptr<messages_cpp::srv::Search::Request> ros_request,
-            std::shared_ptr<messages_cpp::srv::Search::Response> ros_response, int soc)
+void search(const std::shared_ptr<ros2_vicon_cpp::srv::Search::Request> ros_request,
+            std::shared_ptr<ros2_vicon_cpp::srv::Search::Response> ros_response, int soc)
 {
     RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Incoming search request\nstart: %0.2f %0.2f %0.2f"
                                               "\ntarget: %0.2f %0.2f %0.2f",
@@ -151,8 +151,8 @@ void search(const std::shared_ptr<messages_cpp::srv::Search::Request> ros_reques
 
     // long long responce_time = UTCTimeMS();
 
-    messages_cpp::msg::Searchresp response = messages_cpp::msg::Searchresp();
-    messages_cpp::msg::Vector7 vec = messages_cpp::msg::Vector7();
+    matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
+    matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
     // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
 
     for (int i = 0; i < pResp->path_size / sizeof(vec7d_t); i++)
@@ -233,12 +233,12 @@ int main(int argc, char **argv)
 
     std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("search_request_server");
 
-    auto service_callback = [&soc](const std::shared_ptr<messages_cpp::srv::Search::Request> request,
-                                   std::shared_ptr<messages_cpp::srv::Search::Response> response)
+    auto service_callback = [&soc](const std::shared_ptr<ros2_vicon_cpp::srv::Search::Request> request,
+                                   std::shared_ptr<ros2_vicon_cpp::srv::Search::Response> response)
     {
         search(request, response, soc);
     };
-    auto service = node->create_service<messages_cpp::srv::Search>("search", service_callback);
+    auto service = node->create_service<ros2_vicon_cpp::srv::Search>("search", service_callback);
 
     RCLCPP_INFO(rclcpp::get_logger("rclcpp"), "Ready to send to HPC.");
 

@@ -15,7 +15,8 @@ find_package(hardware_interface REQUIRED)
 find_package(franka_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(sensor_msgs REQUIRED)
-find_package(messages_cpp REQUIRED)
+find_package(ros2_vicon_cpp REQUIRED)
+find_package(matrix_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(Franka REQUIRED)
@@ -47,7 +48,8 @@ ament_target_dependencies(
         rclcpp
         rclcpp_lifecycle
         sensor_msgs
-        messages_cpp
+        ros2_vicon_cpp
+        matrix_msgs
         Franka
         tf2_ros
         franka_msgs

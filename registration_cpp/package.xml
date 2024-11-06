@@ -38,7 +38,9 @@
   <test_depend>hardware_interface</test_depend>
   <test_depend>ros2_control_test_assets</test_depend>
 
-  <build_depend>messages_cpp</build_depend>
+  <build_depend>ros2_vicon_cpp</build_depend>
+  <build_depend>matrix_msgs</build_depend>
+
   <build_depend>ruckig</build_depend>
   
   <exec_depend>ros2launch</exec_depend>
