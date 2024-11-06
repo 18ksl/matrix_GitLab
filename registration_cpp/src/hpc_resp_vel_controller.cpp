@@ -14,7 +14,7 @@
  *
  * @warning Before executing this example, make sure there is enough space in front of the robot.
  */
-void HPCResponseController::searchresp_callback(const messages_cpp::msg::Searchresp &msg)
+void HPCResponseController::searchresp_callback(const hpc_comm::msg::Searchresp &msg)
 { // callback function to listen to Search Response topic and get the entire path which is loaded into a global variable
     RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
 
@@ -44,7 +44,7 @@ int main(int argc, char **argv)
         std::array<double, 7> q_goal = {{0, -M_PI_4, 0, -3 * M_PI_4, 0, M_PI_2, M_PI_4}};
 
         auto subscription =
-            subscriber_node->create_subscription<messages_cpp::msg::SearchResp>("/Search_Response", 10, searchresp_callback);
+            subscriber_node->create_subscription<hpc_comm::msg::SearchResp>("/Search_Response", 10, searchresp_callback);
         rclcpp::spin(subscriber_node);
 
         // Set additional parameters always before the control loop, NEVER in the control loop!

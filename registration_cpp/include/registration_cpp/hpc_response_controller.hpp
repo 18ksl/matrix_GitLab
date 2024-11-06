@@ -3,7 +3,7 @@
 #include <string>
 #include <Eigen/Eigen>
 #include "motion_generator.hpp"
-#include <messages_cpp/msg/searchresp.hpp>
+#include <hpc_comm/msg/searchresp.hpp>
 
 #include "tf2_ros/transform_listener.h"
 #include "tf2_ros/buffer.h"
@@ -53,12 +53,12 @@ namespace franka_registration_controllers
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
         void updateJointStates();
-        rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr search_resp_subscription;
+        rclcpp::Subscription<hpc_comm::msg::Searchresp>::SharedPtr search_resp_subscription;
         buffer_t current_buf;
         buffer_t previous_buf;
         std::vector<Vector7d> path;
         std::vector<Vector7d> prev_path;
-        void searchresp_callback(const messages_cpp::msg::Searchresp &msg);
+        void searchresp_callback(const hpc_comm::msg::Searchresp &msg);
         double q_diff(const Vector7d &v1, const Vector7d &v2);
         bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
         const std::array<double, 7> pos_position_limits = {2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973};

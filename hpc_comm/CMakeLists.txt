@@ -18,7 +18,16 @@ find_package(tf2_ros REQUIRED)
 find_package(visualization_msgs REQUIRED)
 # find_package(PathPlannerCommon REQUIRED)
 #find_package(Protobuf REQUIRED)
-include_directories(${PROTOBUF_INCLUDE_DIR})
+# include_directories(${PROTOBUF_INCLUDE_DIR})
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/Vector7.msg"
+  "msg/Searchreq.msg"
+  "msg/Searchresp.msg"
+  DEPENDENCIES builtin_interfaces geometry_msgs
+)
+
+
 
 
 #add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../common ${CMAKE_CURRENT_SOURCE_DIR}/../common/build)
@@ -38,7 +47,7 @@ add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
 ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
 
 add_executable(search_node src/search.cpp)
-ament_target_dependencies(search_node rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs sensor_msgs)
+ament_target_dependencies(search_node rclcpp Eigen3 tf2 tf2_ros geometry_msgs sensor_msgs)
 
 add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/src/grid.c)
 target_include_directories(HPCcommon PUBLIC 
@@ -73,17 +82,22 @@ target_include_directories(
 
 )
 
+rosidl_target_interfaces(search_node
+  ${PROJECT_NAME} "rosidl_typesupport_cpp")
+
+ament_export_dependencies(rosidl_default_runtime)
+
 include_directories(/home/mithril)
 
-install(TARGETS search_node blaster2voxel_conv
-LIBRARY DESTINATION lib/${PROJECT_NAME}
-RUNTIME DESTINATION lib/${PROJECT_NAME})
+install(TARGETS 
+  search_node blaster2voxel_conv
+  DESTINATION lib/${PROJECT_NAME})
 
 ament_export_include_directories(include)
 
 install(
 DIRECTORY include/
-DESTINATION include/
+DESTINATION include/hpc_comm
 # DESTINATION share/${PROJECT_NAME}
 )
 

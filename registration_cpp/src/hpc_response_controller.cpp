@@ -150,7 +150,7 @@ namespace franka_registration_controllers
         current_buf.counter = 0;
         previous_buf.counter = 0;
 
-        search_resp_subscription = get_node()->create_subscription<messages_cpp::msg::Searchresp>(
+        search_resp_subscription = get_node()->create_subscription<hpc_comm::msg::Searchresp>(
             "/Search_Response", 10,
             std::bind(&HPCResponseController::searchresp_callback, this, std::placeholders::_1));
         try
@@ -229,7 +229,7 @@ namespace franka_registration_controllers
         }
     }
 
-    void HPCResponseController::searchresp_callback(const messages_cpp::msg::Searchresp &msg)
+    void HPCResponseController::searchresp_callback(const hpc_comm::msg::Searchresp &msg)
     { // callback function to listen to Search Response topic and get the entire path which is loaded into a global variable
 
         current_buf.size = msg.path.size();

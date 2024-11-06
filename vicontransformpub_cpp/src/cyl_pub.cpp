@@ -11,7 +11,7 @@
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "messages_cpp/msg/objectros.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "hpc_comm/msg/searchreq.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 
@@ -49,7 +49,7 @@ private:
         geometry_msgs::msg::TransformStamped t;
         visualization_msgs::msg::Marker marker, marker2;
         visualization_msgs::msg::MarkerArray list;
-        messages_cpp::msg::Searchreq EE;
+        hpc_comm::msg::Searchreq EE;
 
         // First Cylinder--------------------------------------------
         //  Create cylinder 1 at link 0

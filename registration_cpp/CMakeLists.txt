@@ -16,6 +16,7 @@ find_package(franka_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(messages_cpp REQUIRED)
+find_package(hpc_comm REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(Franka REQUIRED)
@@ -48,6 +49,7 @@ ament_target_dependencies(
         rclcpp_lifecycle
         sensor_msgs
         messages_cpp
+        hpc_comm
         Franka
         tf2_ros
         franka_msgs

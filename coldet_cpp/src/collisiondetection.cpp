@@ -11,7 +11,7 @@
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "messages_cpp/msg/objectros.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "hpc_comm/msg/searchreq.hpp"
 
 using namespace std::chrono_literals;
 
@@ -34,7 +34,7 @@ public:
         blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&CollisionDetection::blaster_callback, this, std::placeholders::_1));
 
-        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+        col_pub = this->create_publisher<hpc_comm::msg::Searchreq>("Search_Request", 1);
     }
 
 private:
@@ -42,7 +42,7 @@ private:
     {
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
-        messages_cpp::msg::Searchreq request;
+        hpc_comm::msg::Searchreq request;
 
         // Get end effector location using ROS TF2
         try
@@ -410,7 +410,7 @@ private:
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
+    rclcpp::Publisher<hpc_comm::msg::Searchreq>::SharedPtr col_pub;
 
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Matrix4f T;

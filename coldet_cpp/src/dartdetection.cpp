@@ -12,7 +12,7 @@
 #include "geometry_msgs/msg/transform_stamped.hpp"
 // #include "coldet_cpp/msg/dart.hpp"
 #include "coldet_cpp/msg/dartlist.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "hpc_comm/msg/searchreq.hpp"
 #include "messages_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 
@@ -41,7 +41,7 @@ public:
 
         dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Detected_Dartlist", 1);
 
-        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+        col_pub = this->create_publisher<hpc_comm::msg::Searchreq>("Search_Request", 1);
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("dart_check", 1);
     }
@@ -90,7 +90,7 @@ private:
          */
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
-        messages_cpp::msg::Searchreq request;
+        hpc_comm::msg::Searchreq request;
 
         auto lookup_transform = [&](const std::string &target_frame, const std::string &source_frame) -> bool
         {
@@ -541,7 +541,7 @@ private:
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
+    rclcpp::Publisher<hpc_comm::msg::Searchreq>::SharedPtr col_pub;
     rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
     double max = 0;

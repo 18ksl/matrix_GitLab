@@ -15,6 +15,7 @@ find_package(geometry_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(messages_cpp REQUIRED)
+find_package(hpc_comm REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 
@@ -27,7 +28,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 add_executable(detector src/collisiondetection.cpp)
-ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msgs)
+ament_target_dependencies(detector rclcpp messages_cpp hpc_comm tf2_ros visualization_msgs)
 
 
 
@@ -35,18 +36,15 @@ ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msg
 # ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp visualization_msgs)
 
 add_executable(dart_detector src/dartdetection.cpp)
-ament_target_dependencies(dart_detector rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
+ament_target_dependencies(dart_detector rclcpp Eigen3 messages_cpp hpc_comm tf2 tf2_ros geometry_msgs visualization_msgs)
 
 add_executable(dart_pub src/dart_pub.cpp)
-ament_target_dependencies(dart_pub rclcpp Eigen3 messages_cpp geometry_msgs visualization_msgs)
-
-# rosidl_target_interfaces(kalmanfilter
-#   ${PROJECT_NAME} "rosidl_typesupport_cpp")
-
-rosidl_target_interfaces(dart_detector
-  ${PROJECT_NAME} "rosidl_typesupport_cpp")
+ament_target_dependencies(dart_pub rclcpp Eigen3 messages_cpp hpc_comm geometry_msgs visualization_msgs)
 
 rosidl_target_interfaces(dart_pub
+  ${PROJECT_NAME} "rosidl_typesupport_cpp")
+
+rosidl_target_interfaces(dart_detector
   ${PROJECT_NAME} "rosidl_typesupport_cpp")
 
 ament_export_dependencies(rosidl_default_runtime)

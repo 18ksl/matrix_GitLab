@@ -1,8 +1,8 @@
 // Custom includes
 // #include "hpc_comm/comms.hpp"
 #include "hpc_comm/main.hpp"
-#include "messages_cpp/msg/searchresp.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "hpc_comm/msg/searchresp.hpp"
+#include "hpc_comm/msg/searchreq.hpp"
 #include "constants.hpp"
 
 // System includes
@@ -151,8 +151,8 @@ void search(const std::shared_ptr<messages_cpp::srv::Search::Request> ros_reques
 
     // long long responce_time = UTCTimeMS();
 
-    messages_cpp::msg::Searchresp response = messages_cpp::msg::Searchresp();
-    messages_cpp::msg::Vector7 vec = messages_cpp::msg::Vector7();
+    hpc_comm::msg::Searchresp response = hpc_comm::msg::Searchresp();
+    hpc_comm::msg::Vector7 vec = hpc_comm::msg::Vector7();
     // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
 
     for (int i = 0; i < pResp->path_size / sizeof(vec7d_t); i++)
