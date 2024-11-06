@@ -5,6 +5,10 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(geometry_msgs REQUIRED)
@@ -16,6 +20,8 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(messages_cpp REQUIRED)
 find_package(hpc_comm REQUIRED)
+find_package(ruckig REQUIRED)
+
 
 add_executable(gridtransform src/gridtransform_bcr.cpp)
 ament_target_dependencies(gridtransform rclcpp geometry_msgs messages_cpp tf2 tf2_ros hpc_comm)
@@ -35,6 +41,10 @@ target_link_libraries(blasterpub libblasterpub)
 
 add_executable(mocaptransform_bcr src/mocaptransform_bcr.cpp)
 ament_target_dependencies(mocaptransform_bcr rclcpp geometry_msgs messages_cpp tf2 tf2_ros)
+
+add_executable(test_ruckig src/test_ruckig_controller.cpp)
+ament_target_dependencies(test_ruckig rclcpp)
+target_link_libraries(test_ruckig ruckig::ruckig)
 
 target_include_directories(
 	libblasterpub
@@ -79,12 +89,22 @@ target_include_directories(
 	${tf2_ros_INCLUDE_DIRS}
 )
 
+target_include_directories(
+	gridtransform
+        PUBLIC
+        include
+        include/vicontransformpub_cpp
+        ${EIGEN3_INCLUDE_DIRS}
+	${tf2_ros_INCLUDE_DIRS}
+)
+
 install(TARGETS
 transform_pub
 blasterpub
 mocaptransform_bcr
 cyl_pub
 gridtransform
+test_ruckig
 DESTINATION lib/${PROJECT_NAME})
 
 

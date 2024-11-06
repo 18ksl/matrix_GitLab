@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.15)
 project(registration_cpp)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(-Wall -Wextra -Wpedantic -Wl,--verbose)
 endif()
 
 # find dependencies
@@ -19,18 +19,17 @@ find_package(messages_cpp REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(Franka REQUIRED)
-#find_package(franka_semantic_components)
+find_package(ruckig REQUIRED)
 find_package(generate_parameter_library)
-#rosidl_generate_interfaces(${PROJECT_NAME}
-# "srv/transform_calc.srv"
-#)
+# add_subdirectory(ruckig)
 
 add_library(${PROJECT_NAME}
 		SHARED
 		src/franka_registration_controller.cpp
                 src/test_hpc_controller.cpp
                 src/hpc_response_controller.cpp
-		src/motion_generator.cpp)
+		src/motion_generator.cpp
+)
 		
 target_include_directories(
 	${PROJECT_NAME}
@@ -52,12 +51,11 @@ ament_target_dependencies(
         Franka
         tf2_ros
         franka_msgs
-        #franka_semantic_components
 )
 
 generate_parameter_library(franka_registration_controllers_parameters src/franka_registration_controller_parameters.yaml)
 
-target_link_libraries(${PROJECT_NAME} franka_registration_controllers_parameters)
+target_link_libraries(${PROJECT_NAME} franka_registration_controllers_parameters ruckig::ruckig) 
 
 pluginlib_export_plugin_description_file(
         controller_interface franka_registration_controller.xml)

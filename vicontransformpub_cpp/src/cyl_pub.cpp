@@ -54,7 +54,7 @@ private:
         // First Cylinder--------------------------------------------
         //  Create cylinder 1 at link 0
         Eigen::Vector3f link = -1 * T.block(0, 0, 3, 3).transpose() * T.block(0, 3, 3, 1); // vector to xyz position of base
-        // RCLCPP_INFO(this->get_logger(), "coldet %f %f %f", link0(0), link0(1), link0(2));
+        // // RCLCPP_INFO(this->get_logger(), "coldet %f %f %f", link0(0), link0(1), link0(2));
 
         Eigen::Vector4f linkq = R2q(T.block(0, 0, 3, 3).transpose());
 

@@ -80,6 +80,8 @@
         "*.inc": "cpp",
         "*.ipp": "cpp",
         "coroutine": "cpp",
-        "source_location": "cpp"
+        "source_location": "cpp",
+        "*.txx": "cpp",
+        "ranges": "cpp"
     }
 }
