@@ -14,6 +14,7 @@
 #include "coldet_cpp/msg/dartlist.hpp"
 #include "messages_cpp/msg/searchreq.hpp"
 #include "messages_cpp/msg/objectros.hpp"
+#include "visualization_msgs/msg/marker.hpp"
 
 using namespace std::chrono_literals;
 
@@ -41,10 +42,48 @@ public:
         dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Detected_Dartlist", 1);
 
         col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
-        // dartlist.length = 1;
+
+        marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("dart_check", 1);
     }
 
 private:
+    void dart_check(int i, double t)
+    {
+        if (!dartlist.dart[0].name.empty())
+        {
+            visualization_msgs::msg::Marker marker;
+            visualization_msgs::msg::Marker del;
+            geometry_msgs::msg::Point p;
+
+            marker.header.frame_id = "world";
+            marker.action = 0;
+            marker.type = visualization_msgs::msg::Marker::CUBE;
+            marker.scale.x = 0.1;
+            marker.scale.y = 0.1;
+            marker.scale.z = 0.1;
+            marker.color.r = 0.0f;
+            marker.color.a = 1.0;
+            marker.pose.orientation.x = 0;
+            marker.pose.orientation.y = 0;
+            marker.pose.orientation.z = 0;
+            marker.pose.orientation.w = 1;
+
+            del.header.frame_id = "world";
+            del.action = visualization_msgs::msg::Marker::DELETEALL;
+
+            marker_pub->publish(del);
+            marker.id = stoi(dartlist.dart[i].name.substr(5)) + 5;
+            marker.header.stamp = this->get_clock()->now();
+            marker.color.g = 1.0f - (0.1 * i);
+            marker.color.b = 0.0f + (0.1 * i);
+
+            marker.pose.position.x = dartlist.dart[i].pos.x + t * dartlist.dart[i].vel.x;
+            marker.pose.position.y = dartlist.dart[i].pos.y + t * dartlist.dart[i].vel.y;
+            marker.pose.position.z = dartlist.dart[i].pos.z + t * dartlist.dart[i].vel.z;
+
+            marker_pub->publish(marker);
+        }
+    }
     void timer_callback()
     {
         /* This function checks for collisions between darts and the robot at a rate of 1kHz as specified in initialization of the timer.
@@ -97,15 +136,8 @@ private:
         set_request_positions();
 
         // First Cylinder: Base link 0
-        Eigen::Vector3d link = -1 * T.block(0, 0, 3, 3).transpose() * T.block(0, 3, 3, 1);     // xyz position of base
-        Eigen::Vector3d cyl_axis = T.block(0, 0, 3, 3).transpose() * Eigen::Vector3d(0, 1, 0); // Cylinder axis
-        if (dart_check_cyl(link, cyl_axis, 0.12, 0.25))
-        {
-            RCLCPP_INFO(this->get_logger(), "Base Hit!");
-
-            request.effector = false;
-            col_pub->publish(request);
-        }
+        // Eigen::Vector3d link;     // xyz position of base
+        // Eigen::Vector3d cyl_axis = T.block(0, 0, 3, 3).transpose() * Eigen::Vector3d(0, 1, 0); // Cylinder axis
 
         // Helper to check additional cylinders
         auto check_cylinder = [&](const std::string &source_frame, double radius, double height, bool is_effector = false)
@@ -113,9 +145,9 @@ private:
             if (!lookup_transform("world", source_frame))
                 return;
 
-            link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+            Eigen::Vector3d link(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
             Eigen::Vector4d linkq(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
-            cyl_axis = q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * Eigen::Vector3d(0, 0, 1);
+            Eigen::Vector3d cyl_axis = q2R(linkq(0), linkq(1), linkq(2), linkq(3)).transpose() * Eigen::Vector3d(0, 0, 1);
 
             if (dart_check_cyl(link, cyl_axis, radius, height))
             {
@@ -127,12 +159,52 @@ private:
         };
 
         // Check additional cylinders
+        check_cylinder("panda_link1", 0.125, 0.25);    // Base Cylinder
         check_cylinder("panda_link3", 0.125, 0.3);     // Second Cylinder
         check_cylinder("panda_link5", 0.125, 0.5);     // Third Cylinder
         check_cylinder("panda_link4", 0.12, 0.25);     // Elbow Cylinder
         check_cylinder("panda_link7", 0.1, 0.2, true); // End Effector Cylinder
 
+        // auto clean_dartlist = [&]()
+        // {
+        //     for (int i = 0; i < 5; i++)
+        //     {
+        //         if (dartlist.dart[i].header.stamp.sec - this->get_clock()->now().seconds() <= 3)
+        //         {
+        //             dartlist.dart[i].name.clear();
+        //             dartlist.dart[i].pos.x = 0.0;
+        //             dartlist.dart[i].pos.y = 0.0;
+        //             dartlist.dart[i].pos.z = 0.0;
+
+        //             dartlist.dart[i].vel.x = 0.0;
+        //             dartlist.dart[i].vel.y = 0.0;
+        //             dartlist.dart[i].vel.z = 0.0;
+
+        //             dartlist.dart[i].acc.x = 0.0;
+        //             dartlist.dart[i].acc.y = 0.0;
+        //             dartlist.dart[i].acc.z = 0.0;
+        //             dartlist.length--;
+        //         }
+        //     }
+        // };
+        // clean_dartlist();
+        remove_outdated_darts();
         dart_pub->publish(dartlist);
+    }
+
+    void remove_outdated_darts()
+    {
+        auto current_time = this->get_clock()->now();
+        const rclcpp::Duration timeout(3, 0); // 3-second threshold
+
+        for (int i = 0; i < dartlist.length; ++i)
+        {
+            if (!dartlist.dart[i].name.empty() && (current_time - dartlist.dart[i].header.stamp) > timeout)
+            {
+                dartlist.dart[i] = {};
+                dartlist.length--;
+            }
+        }
     }
     bool check_cyl(const Eigen::Vector3d &start, const Eigen::Vector3d &dir, const Eigen::Vector3d &Cpos, const Eigen::Vector4f &Cori, const float r, const float z)
     { // start=dartPos,end=dir
@@ -171,7 +243,11 @@ private:
                 return false;
         }
     }
-
+    double dart_distance(const Eigen::Vector2d origin, const Eigen::Vector2d vel, const Eigen::Vector2d base)
+    {
+        Eigen::Vector2d temp((origin + 0.001 * vel) - base);
+        return sqrt((temp(0) * temp(0)) + (temp(1) * temp(1)));
+    }
     bool dart_check_cyl(const Eigen::Vector3d &cb, const Eigen::Vector3d &a, const double r, const double h /*, const Eigen::Vector3d &o, const Eigen::Vector3d &n, const double acc*/)
     {
         // The following function was developed based on the logic provided by:
@@ -198,14 +274,26 @@ private:
         {
             // what is o? what is n? depends on which dart it is
             n << dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z;
-            if (n.norm() < 1E-10)
-                continue;
             o << dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z;
+
+            // ignore dart if its moving slowly or isn't moving towards robot
+            // only uses x and y for norm calculation, z doesn't really matter
+
+            // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+            // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
+
+            if ((n.block(0, 0, 2, 1).norm() < 0.005))
+                continue;
+
+            // RCLCPP_INFO(this->get_logger(), "dart distance is %0.5f", dart_distance(o.block(0, 0, 2, 1), n.block(0, 0, 2, 1), cb.block(0, 0, 2, 1)));
+
             acc = dartlist.dart[i].acc.z;
+
+            // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
 
             // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
 
-            // RCLCPP_INFO(this->get_logger(), "n is %f %f %f", n(0), n(1), n(2));
+            // RCLCPP_INFO(this->get_logger(), "%s is %f %f %f", dartlist.dart[i].name.c_str(), n(0), n(1), n(2));
 
             b = cb - o; // b is the distance between the cylinder base and the dart
 
@@ -213,6 +301,8 @@ private:
             cross_na = n.cross(a);
             dot_cross = cross_na.dot(cross_na);
             dot_b_cross = b.cross(a).dot(cross_na);
+            // RCLCPP_INFO(this->get_logger(), "cross_na %0.5f %0.5f %0.5f", cross_na(0), cross_na(1), cross_na(2));
+            // RCLCPP_INFO(this->get_logger(), "dot_cross: %0.5f | a.dot(a) %0.5f | dot_b_cross %0.5f", dot_cross, a.dot(a), dot_b_cross);
 
             // First, since the x and y components are linear, just flatten the intersection to 2D to determine if there is a collision along an infinite length cylinder
 
@@ -221,9 +311,10 @@ private:
 
             // Discriminant for quadratic equation
             disc = dot_cross * r * r - a.dot(a) * pow(dot_b_cross, 2);
-            if (disc < 0)
+            // RCLCPP_INFO(this->get_logger(), "%s disc: %f", dartlist.dart[i].name.c_str(), disc);
+
+            if (disc < 1e-4)
             {
-                // RCLCPP_INFO(this->get_logger(), "disc < 0");
                 return false; // No real solutions, no intersection
             }
 
@@ -245,11 +336,30 @@ private:
                 t_crit = -n(2) / acc;
             }
 
-            // Check if either intersection or the critical point is within the height bounds
-            if ((0 <= t1 && t1 <= h) || (0 <= t2 && t2 <= h) || (0 <= t_crit && t_crit <= h))
+            // // Check if either intersection or the critical point is within the height bounds
+            // if ((0 <= t1 && t1 <= h) || (0 <= t2 && t2 <= h) || (0 <= t_crit && t_crit <= h))
+            // {
+            //     return true;
+            // }
+
+            if ((0 <= t1 && t1 <= h))
             {
+                RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+                dart_check(i, t1);
                 return true;
             }
+            else if (0 <= t2 && t2 <= h)
+            {
+                RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+                dart_check(i, t2);
+                return true;
+            }
+            // else if ((0 <= t_crit && t_crit <= h))
+            // {
+            //     RCLCPP_INFO(this->get_logger(), "tcrit=%0.5f acc=%0.5f", t_crit, acc);
+
+            //     return true;
+            // }
 
             // If these statements return true, the line passes through the side of the cylinder
             // Need to check the end caps, which are modeled as flat planes
@@ -264,7 +374,7 @@ private:
             C = a.dot(o - c1);
 
             disc = B * B - 4 * A * C;
-            if (disc < 0)
+            if (disc < -1e-6)
             {
                 // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
                 return false;
@@ -360,7 +470,7 @@ private:
     }
     void dart_callback(const messages_cpp::msg::Objectros &msg)
     {
-        // Listens to stream from ViconSystem and adds it to the dartlist
+        // Listens to stream from ViconSystem and adds it to the dartlist buffer
 
         // Regex to match "dart" followed by digits
         const std::regex reg("dart_\\d+");
@@ -368,14 +478,17 @@ private:
         // Check if the incoming message is a dart
         if (std::regex_search(msg.name, reg))
         {
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 5; i++)
             { // if this dart exists in the list, update it
                 // RCLCPP_INFO(this->get_logger(), "dartlist dart name %s msg name %s", dartlist.dart[i].name.c_str(), msg.name.c_str());
+
+                // if (sqrt(msg.x * msg.x + msg.y + msg.y) > 2)
+                //     continue;
 
                 if (dartlist.dart[i].name == msg.name)
                 {
                     // RCLCPP_INFO(this->get_logger(), "found");
-
+                    dartlist.dart[i].header.stamp = this->get_clock()->now();
                     dartlist.dart[i].pos.x = msg.x;
                     dartlist.dart[i].pos.y = msg.y;
                     dartlist.dart[i].pos.z = msg.z;
@@ -430,12 +543,12 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
     rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
-
+    rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
+    double max = 0;
     rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
     coldet_cpp::msg::Dartlist dartlist;
     Eigen::Matrix4d T;
     bool timer_active_ = false;
-
     // Eigen::Vector3d dartPos, dartDir;
     Eigen::Vector4d Tq;
     // std::array<darts_t, 10> darts;

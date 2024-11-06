@@ -35,7 +35,7 @@ ament_target_dependencies(detector rclcpp messages_cpp tf2_ros visualization_msg
 # ament_target_dependencies(kalmanfilter rclcpp Eigen3 messages_cpp visualization_msgs)
 
 add_executable(dart_detector src/dartdetection.cpp)
-ament_target_dependencies(dart_detector rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs)
+ament_target_dependencies(dart_detector rclcpp Eigen3 messages_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
 
 add_executable(dart_pub src/dart_pub.cpp)
 ament_target_dependencies(dart_pub rclcpp Eigen3 messages_cpp geometry_msgs visualization_msgs)

@@ -6,6 +6,7 @@
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 #include "coldet_cpp/msg/dartlist.hpp"
+#include "geometry_msgs/msg/point.hpp"
 
 using namespace std::chrono_literals;
 
@@ -70,37 +71,41 @@ private:
     }
     void topic2_callback(const coldet_cpp::msg::Dartlist &msg)
     {
-        if (!msg.dart[0].name.empty())
+        visualization_msgs::msg::Marker marker;
+        visualization_msgs::msg::Marker del;
+        geometry_msgs::msg::Point p;
+        for (int i = 0; i < msg.length; i++)
         {
-            visualization_msgs::msg::Marker marker;
-            visualization_msgs::msg::Marker del;
-
-            marker.header.frame_id = "world";
-            marker.action = 0;
-            marker.type = visualization_msgs::msg::Marker::CUBE;
-            marker.scale.x = 0.1;
-            marker.scale.y = 0.1;
-            marker.scale.z = 0.1;
-            marker.color.r = 0.0f;
-            marker.color.g = 1.0f;
-            marker.color.b = 0.0f;
-            marker.color.a = 1.0;
-            marker.pose.orientation.x = 0;
-            marker.pose.orientation.y = 0;
-            marker.pose.orientation.z = 0;
-            marker.pose.orientation.w = 1;
-
-            del.header.frame_id = "world";
-            del.action = visualization_msgs::msg::Marker::DELETEALL;
-
-            for (int i = 0; i < msg.length; i++)
+            if (!msg.dart[i].name.empty())
             {
+
+                marker.header.frame_id = "world";
+                marker.action = 0;
+                marker.type = visualization_msgs::msg::Marker::LINE_STRIP;
+                marker.scale.x = 0.01;
+                // marker.scale.y = 0.1;
+                // marker.scale.z = 0.1;
+                marker.color.r = 0.0f;
+                marker.color.a = 1.0;
+                marker.pose.orientation.x = 0;
+                marker.pose.orientation.y = 0;
+                marker.pose.orientation.z = 0;
+                marker.pose.orientation.w = 1;
+
+                del.header.frame_id = "world";
+                del.action = visualization_msgs::msg::Marker::DELETEALL;
                 marker_pub->publish(del);
                 marker.id = stoi(msg.dart[i].name.substr(5));
                 marker.header.stamp = this->get_clock()->now();
-                marker.pose.position.x = msg.dart[i].pos.x;
-                marker.pose.position.y = msg.dart[i].pos.y;
-                marker.pose.position.z = msg.dart[i].pos.z;
+                marker.color.g = 1.0f - (0.1 * i);
+                marker.color.b = 0.0f + (0.1 * i);
+                for (int j = 0; j < 5; j++)
+                {
+                    p.x = msg.dart[i].pos.x + 2 * j * msg.dart[i].vel.x;
+                    p.y = msg.dart[i].pos.y + 2 * j * msg.dart[i].vel.y;
+                    p.z = msg.dart[i].pos.z + 2 * j * msg.dart[i].vel.z;
+                    marker.points.push_back(p);
+                }
                 marker_pub->publish(marker);
             }
         }
