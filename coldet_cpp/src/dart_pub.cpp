@@ -5,7 +5,7 @@
 #include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
-#include "coldet_cpp/msg/dartlist.hpp"
+#include "matrix_msgs/msg/dartlist.hpp"
 #include "geometry_msgs/msg/point.hpp"
 
 using namespace std::chrono_literals;
@@ -24,7 +24,7 @@ public:
         // subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
         //     "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
 
-        detected_dart_sub = this->create_subscription<coldet_cpp::msg::Dartlist>(
+        detected_dart_sub = this->create_subscription<matrix_msgs::msg::Dartlist>(
             "Detected_Dartlist", 1, std::bind(&DartPublisher::topic2_callback, this, std::placeholders::_1));
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Dart_Location", 1);
@@ -69,7 +69,7 @@ private:
             marker_pub->publish(marker);
         }
     }
-    void topic2_callback(const coldet_cpp::msg::Dartlist &msg)
+    void topic2_callback(const matrix_msgs::msg::Dartlist &msg)
     {
         visualization_msgs::msg::Marker marker;
         visualization_msgs::msg::Marker del;
@@ -112,7 +112,7 @@ private:
     }
 
     rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr subscription_;
-    rclcpp::Subscription<coldet_cpp::msg::Dartlist>::SharedPtr detected_dart_sub;
+    rclcpp::Subscription<matrix_msgs::msg::Dartlist>::SharedPtr detected_dart_sub;
 
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
     rclcpp::TimerBase::SharedPtr timer_;

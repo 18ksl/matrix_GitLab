@@ -20,6 +20,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 	"msg/Searchreq.msg"
   "msg/Searchresp.msg"
   "msg/Vector7.msg"
+  "msg/Dart.msg"
+  "msg/Dartlist.msg"
 	DEPENDENCIES builtin_interfaces geometry_msgs
 )
 include_directories(include/${PROJECT_NAME} include)
