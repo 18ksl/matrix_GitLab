@@ -10,7 +10,6 @@
 #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
-// #include "coldet_cpp/msg/dart.hpp"
 #include "matrix_msgs/msg/dartlist.hpp"
 #include "matrix_msgs/msg/searchreq.hpp"
 #include "ros2_vicon_cpp/msg/objectros.hpp"
@@ -154,6 +153,8 @@ private:
                 RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
 
                 request.effector = is_effector;
+                request.dartlist = dartlist;
+
                 col_pub->publish(request);
             }
         };
