@@ -62,10 +62,15 @@ extern "C"
 // Number of iterations to send and recv grid + responce
 #define LOOP_ITERATIONS 100
 using namespace std::chrono_literals;
-
+using namespace Eigen;
 class SearchNode : public rclcpp::Node
 {
 public:
+    struct Line
+    {
+        Vector3d point;     // A point on the line
+        Vector3d direction; // Direction vector of the line
+    };
     SearchNode()
         : Node("search_node")
     {
@@ -113,7 +118,7 @@ private:
         for (int i = 0; i < RAY_LEN; i++)
         {
             // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
-            ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
+            ray_vals[i * RAY_LEN] = vec_add(vec_mult(i, ray_ort), ray_og);
 
             // ray_vals[i] = round_nearest_half(ray_vals[i]);
         }
@@ -185,36 +190,66 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    vector_t shiftEE(vector_t EE, vector_t dir)
+    // Function to calculate the shortest displacement vector between two lines
+    Vector3d shortestDisplacementBetweenLines(const Line &line1, const Line &line2)
     {
-        vector_t temp;
-        temp = vec_cross(vec_normalize(EE), vec_normalize(dir));
+        Vector3d p1 = line1.point;
+        Vector3d p2 = line2.point;
+        Vector3d d1 = line1.direction.normalized();
+        Vector3d d2 = line2.direction.normalized();
 
-        if (temp.z > SIZE_Z)
-        {
-            temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
-        }
-        else if (temp.x > SIZE_X)
-        {
-            temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
-        }
-        else if (temp.y > SIZE_Y)
-        {
-            temp = vec_cross(vec_normalize(dir), vec_normalize(EE));
-        }
-        printf("temp is %f %f %f", temp.x, temp.y, temp.z);
-        RCLCPP_INFO(this->get_logger(), "temp is %f %f %f", temp.x, temp.y, temp.z);
+        Vector3d p1p2 = p2 - p1;
+        Vector3d d1_cross_d2 = d1.cross(d2);
+        double crossMag = d1_cross_d2.norm();
 
-        return {EE.x + temp.x, EE.y + temp.y, EE.z + temp.z};
+        // If the lines are parallel, calculate perpendicular distance vector
+        if (crossMag == 0)
+        {
+            return p1p2 - p1p2.dot(d1) * d1;
+        }
+
+        // Calculate the displacement vector between skew lines
+        double t = (p1p2.dot(d1_cross_d2) / crossMag);
+        return (p1p2.cross(d2).cross(d1)).normalized() * t;
     }
+
+    // Function to calculate the minimum shift required to avoid obstacles
+    vector_t calculateMinShift(const Line &endEffector, const matrix_msgs::msg::Dartlist &dartlist)
+    {
+        Vector3d minShift = Vector3d::Zero();
+        double minDistance = std::numeric_limits<double>::infinity();
+
+        for (int i = 0; i < dartlist.length; i++)
+        {
+            Line obstacle;
+            obstacle.point << dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z;
+            obstacle.direction << dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z;
+            Vector3d shift = shortestDisplacementBetweenLines(endEffector, obstacle);
+            double distance = shift.norm();
+
+            // Update minimum shift if this obstacle is closer
+            if (distance < minDistance)
+            {
+                minDistance = distance;
+                minShift = shift;
+            }
+        }
+
+        return (vector_t){minShift(0), minShift(1), minShift(2)};
+    }
+
     void search_request(const matrix_msgs::msg::Searchreq &msg) // const matrix_msgs::msg::Searchreq &msg
     {
 
-        /****************** BEGIN GET BLASTER INFO *********************/
+        /****************** BEGIN GET DART INFO *********************/
+        for (int i = 0; i < msg.dartlist.length; i++)
+        {
+            ray_points({msg.dartlist.dart[i].vel.x, msg.dartlist.dart[i].vel.y, msg.dartlist.dart[i].vel.z},
+                       {msg.dartlist.dart[i].pos.x, msg.dartlist.dart[i].pos.y, msg.dartlist.dart[i].pos.z},
+                       &ray_values[i * RAY_LEN], SIZE_X);
+        }
 
-        ray_points(ray_orientation, ray_origin, &ray_values[0], SIZE_X);
-
-        /****************** END GET BLASTER INFO *********************/
+        /****************** END GET DART INFO *********************/
 
         /****************** BEGIN GRID INIT *********************/
 
@@ -233,67 +268,49 @@ private:
         int iter = 0;
 
         long long time_request_init = UTCTimeMS();
-        // RCLCPP_INFO(this->get_logger(), "Search Reguest");
         memset(pGrid->array, 1, sizeof(pGrid->array));
 
-        for (int i = 0; i < RAY_LEN; i++)
+        // Checks each dart in the list and checks if its within the bounds of the workspace.
+        // Note: why is it checking above 0? shouldnt it be between the positive and negative half of the size
+        for (int j = 0; j < msg.dartlist.length; j++)
         {
-            if ((ray_values[i].x + ray_origin.x / 100 < SIZE_X) && (ray_values[i].x + ray_origin.x / 100 > 0) && (ray_values[i].y + ray_origin.y / 100 < SIZE_Y) && (ray_values[i].y + ray_origin.y / 100 > 0) && (ray_values[i].z + ray_origin.z / 100 < SIZE_Z) && (ray_values[i].z + ray_origin.z / 100 > 0))
+            for (int i = 0; i < RAY_LEN; i++)
             {
-                pGrid->array[to1D(ray_values[i])] = 0;
+                if (
+                    (ray_values[i * RAY_LEN].x + msg.dartlist.dart[j].pos.x / 100 < SIZE_X / 2) &&
+                    (ray_values[i * RAY_LEN].x + msg.dartlist.dart[j].pos.x / 100 > SIZE_X / 2) &&
+                    (ray_values[i * RAY_LEN].y + msg.dartlist.dart[j].pos.y / 100 < SIZE_Y / 2) &&
+                    (ray_values[i * RAY_LEN].y + msg.dartlist.dart[j].pos.y / 100 > SIZE_Y / 2) &&
+                    (ray_values[i * RAY_LEN].z + msg.dartlist.dart[j].pos.z / 100 < SIZE_Z / 2) &&
+                    (ray_values[i * RAY_LEN].z + msg.dartlist.dart[j].pos.z / 100 > SIZE_Z / 2))
+                {
+                    pGrid->array[to1D(ray_values[i * RAY_LEN])] = 0;
+                }
             }
         }
-
-        // cartesian_t start = {msg.start.position.x, msg.start.position.y, msg.start.position.z},
-        //             target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
 
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
-        // if (flip == true)
-        // {
-        //     flip = false;
-        //     // requestMsg.start = {70, 50, 60};
-        //     requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        //     requestMsg.target = {70, 20, 60};
-        // }
-        // else
-        // {
-        //     flip = true;
-        //     // requestMsg.start = {70, 20, 60};
-        //     requestMsg.start = (cartesian_t){shift(round(msg.start.position.x), SIZE_X), shift(round(msg.start.position.y), SIZE_Y), shift(round(msg.start.position.z), SIZE_Z)}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
-        //     requestMsg.target = {70, 50, 60};
-        // }
 
-        // if (previous_request_check(prev_start, requestMsg.start))
-        // {
-        //     RCLCPP_INFO(this->get_logger(), "start is same as prev!");
+        // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
+        for (int i = 0; i < msg.dartlist.length; i++)
+        {
+            if (msg.dartlist.dart[i].effector)
+            {
+                Line temp;
+                temp.point << msg.start.position.x, msg.start.position.y, msg.start.position.z;
+                temp.direction = q2R(msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w).block(0, 2, 3, 1);
 
-        //     return;
-        // }
-        RCLCPP_INFO(this->get_logger(), "msg.effector is %d", msg.effector);
-        if (msg.effector) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
-        {
-            RCLCPP_INFO(this->get_logger(), "shifting EE!");
-            printf("shifting EE!\n");
-            requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
-            requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
-            printf("target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-        }
-        else
-        {
-            // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
-            requestMsg.target = {shift((msg.target.position.x), SIZE_X), shift((msg.target.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+                requestMsg.target = vec_add(calculateMinShift(temp, msg.dartlist), requestMsg.target);
+            }
+            requestMsg.target = {shift((requestMsg.target.x), SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
         }
 
-        requestMsg.start = {shift((msg.start.position.x), SIZE_X), shift((msg.start.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        requestMsg.start = {shift((msg.start.position.x), SIZE_X), shift((msg.start.position.y), SIZE_Y), (msg.start.position.z <= 10.0) ? SIZE_Z * 0.75 : msg.start.position.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
 
         prev_start = requestMsg.start;
-        // counter++;
-        // if (counter >= 7)
-        // {
-        //     // counter = 0;
-        // }
+
         printf("requested start: %f %f %f\n", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
         printf("requested target: %f %f %f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
@@ -366,6 +383,23 @@ private:
         Eigen::Vector3i res;
         res << x, y, z;
         return res;
+    }
+    const Eigen::Matrix3d q2R(double x, double y, double z, double w)
+    {
+        double n2 = w * w + x * x + y * y + z * z;
+        Eigen::Matrix3d R;
+        Eigen::Matrix3d r;
+        r << -y * y - z * z,
+            x * y - w * z,
+            x * z + w * y,
+            x * y + w * z,
+            -x * x - z * z,
+            y * z - w * x,
+            x * z - w * y,
+            y * z + w * x,
+            -x * x - y * y;
+        R = Eigen::Matrix3d::Identity() + (2 / n2) * r;
+        return R;
     }
     int to1D(vector_t t)
     {
@@ -457,7 +491,7 @@ private:
     quaternion_t q;
     vector_t ray_orientation;
     vector_t ray_origin;
-    vector_t ray_values[RAY_LEN]; // 6 metres
+    vector_t ray_values[RAY_LEN * 5]; // Assuming 5 darts
     vector_t prev_start = {-1, -1, -1};
 };
 

@@ -148,23 +148,44 @@ private:
             Eigen::Vector4d linkq(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
             Eigen::Vector3d cyl_axis = q2R(linkq(0), linkq(1), linkq(2), linkq(3)).transpose() * Eigen::Vector3d(0, 0, 1);
 
-            if (dart_check_cyl(link, cyl_axis, radius, height))
+            /*
+            do a normal check for other darts, if we're checking for the end effector,
+            do all darts in the list so we know how to adjust the end effector target
+            */
+            if (is_effector)
+            {
+                for (int i = 0; i < dartlist.length; i++)
+                {
+                    if (dart_check_cyl(link, cyl_axis, radius, height,
+                                       Eigen::Vector3d(dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z),
+                                       Eigen::Vector3d(dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z)))
+                    {
+                        dartlist.dart[i].effector = true;
+                    }
+                }
+                request.dartlist = dartlist;
+
+                col_pub->publish(request);
+            }
+            else if (dart_check_cyl(link, cyl_axis, radius, height))
             {
                 RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
 
-                request.effector = is_effector;
                 request.dartlist = dartlist;
 
                 col_pub->publish(request);
             }
         };
 
-        // Check additional cylinders
+        // Check cylinders
         check_cylinder("panda_link1", 0.125, 0.25);    // Base Cylinder
         check_cylinder("panda_link3", 0.125, 0.3);     // Second Cylinder
         check_cylinder("panda_link5", 0.125, 0.5);     // Third Cylinder
         check_cylinder("panda_link4", 0.12, 0.25);     // Elbow Cylinder
         check_cylinder("panda_link7", 0.1, 0.2, true); // End Effector Cylinder
+
+        // checks for first instance of a hit, from then the search node should take a snapshot of the space
+        // using the dartlist in the ros msg and determine which voxels need to be avoided.
 
         // auto clean_dartlist = [&]()
         // {
@@ -198,14 +219,30 @@ private:
         auto current_time = this->get_clock()->now();
         const rclcpp::Duration timeout(3, 0); // 3-second threshold
 
+        int validIndex = 0;
+
         for (int i = 0; i < dartlist.length; ++i)
         {
-            if (!dartlist.dart[i].name.empty() && (current_time - dartlist.dart[i].header.stamp) > timeout)
+            // Check if the dart is valid and within the timeout period
+            if (!dartlist.dart[i].name.empty() && (current_time - dartlist.dart[i].header.stamp) <= timeout)
             {
-                dartlist.dart[i] = {};
-                dartlist.length--;
+                // Move valid dart to the front
+                if (validIndex != i)
+                {
+                    dartlist.dart[validIndex] = dartlist.dart[i];
+                }
+                validIndex++;
             }
         }
+
+        // Clear outdated darts at the end of the list
+        for (int i = validIndex; i < dartlist.length; ++i)
+        {
+            dartlist.dart[i] = {}; // Reset outdated darts
+        }
+
+        // Update the length of dartlist
+        dartlist.length = validIndex;
     }
     bool check_cyl(const Eigen::Vector3d &start, const Eigen::Vector3d &dir, const Eigen::Vector3d &Cpos, const Eigen::Vector4f &Cori, const float r, const float z)
     { // start=dartPos,end=dir
@@ -279,6 +316,156 @@ private:
 
             // ignore dart if its moving slowly or isn't moving towards robot
             // only uses x and y for norm calculation, z doesn't really matter
+
+            // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+            // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
+
+            if ((n.block(0, 0, 2, 1).norm() < 0.005))
+                continue;
+
+            // RCLCPP_INFO(this->get_logger(), "dart distance is %0.5f", dart_distance(o.block(0, 0, 2, 1), n.block(0, 0, 2, 1), cb.block(0, 0, 2, 1)));
+
+            acc = dartlist.dart[i].acc.z;
+
+            // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
+
+            // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
+
+            // RCLCPP_INFO(this->get_logger(), "%s is %f %f %f", dartlist.dart[i].name.c_str(), n(0), n(1), n(2));
+
+            b = cb - o; // b is the distance between the cylinder base and the dart
+
+            // Cross product between n and a
+            cross_na = n.cross(a);
+            dot_cross = cross_na.dot(cross_na);
+            dot_b_cross = b.cross(a).dot(cross_na);
+            // RCLCPP_INFO(this->get_logger(), "cross_na %0.5f %0.5f %0.5f", cross_na(0), cross_na(1), cross_na(2));
+            // RCLCPP_INFO(this->get_logger(), "dot_cross: %0.5f | a.dot(a) %0.5f | dot_b_cross %0.5f", dot_cross, a.dot(a), dot_b_cross);
+
+            // First, since the x and y components are linear, just flatten the intersection to 2D to determine if there is a collision along an infinite length cylinder
+
+            // Let dist1 and dist2 represent the distances at which the line intersects the cylinder
+            // By calculating and checking the discriminant, we remove imaginary solutions
+
+            // Discriminant for quadratic equation
+            disc = dot_cross * r * r - a.dot(a) * pow(dot_b_cross, 2);
+            // RCLCPP_INFO(this->get_logger(), "%s disc: %f", dartlist.dart[i].name.c_str(), disc);
+
+            if (disc < 1e-4)
+            {
+                return false; // No real solutions, no intersection
+            }
+
+            dist1 = (dot_b_cross + sqrt(disc)) / dot_cross;
+            dist2 = (dot_b_cross - sqrt(disc)) / dot_cross;
+
+            // Once we've determined that there is an intersection, we need to check if its within the bounds of the actual cylinder that we care about
+
+            // Check if the intersections are within the cylinder height
+            t1 = a.dot(n * dist1 - b);
+            t2 = a.dot(n * dist2 - b);
+
+            // Here we also need to determine if the maximum height of the parabola is within the cylinder since it travels in an arc, so solve for t_crit
+
+            // Solve for the critical point where the parabola's maximum height might occur
+            t_crit = 0;
+            if (acc != 0)
+            {
+                t_crit = -n(2) / acc;
+            }
+
+            // // Check if either intersection or the critical point is within the height bounds
+            // if ((0 <= t1 && t1 <= h) || (0 <= t2 && t2 <= h) || (0 <= t_crit && t_crit <= h))
+            // {
+            //     return true;
+            // }
+
+            if ((0 <= t1 && t1 <= h))
+            {
+                RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+                dart_check(i, t1);
+                return true;
+            }
+            else if (0 <= t2 && t2 <= h)
+            {
+                RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+                dart_check(i, t2);
+                return true;
+            }
+            // else if ((0 <= t_crit && t_crit <= h))
+            // {
+            //     RCLCPP_INFO(this->get_logger(), "tcrit=%0.5f acc=%0.5f", t_crit, acc);
+
+            //     return true;
+            // }
+
+            // If these statements return true, the line passes through the side of the cylinder
+            // Need to check the end caps, which are modeled as flat planes
+            // Let c1 and c2 be the planar surfaces at the end of the cylinder
+            c1 = b;         // Base end cap
+            c2 = b + a * h; // Top end cap
+
+            // Let A,B and C be the scalar values for a parabola A*t^2 + B*t + C
+            // Parabola coefficients for z component
+            A = a(2) * acc / 2;
+            B = a(0) * n(0) + a(1) * n(1) + a(2) * n(2);
+            C = a.dot(o - c1);
+
+            disc = B * B - 4 * A * C;
+            if (disc < -1e-6)
+            {
+                // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
+                return false;
+            }
+            // Check intersection points for end caps
+            t1 = (-B + sqrt(disc)) / (2 * A);
+            t2 = (-B - sqrt(disc)) / (2 * A);
+
+            intersection_point << o(0) + n(0) * t1, o(1) + n(1) * t1, o(2) + n(2) * t1 + acc * t1 * t1;
+            if ((intersection_point - c1).dot(intersection_point - c1) < r * r)
+            {
+                return true;
+            }
+
+            intersection_point << o(0) + n(0) * t2, o(1) + n(1) * t2, o(2) + n(2) * t2 + acc * t2 * t2;
+            if ((intersection_point - c2).dot(intersection_point - c2) < r * r)
+            {
+                return true;
+            }
+        }
+        // RCLCPP_INFO(this->get_logger(), "still no intersection idk");
+
+        return false; // No intersection
+    }
+    bool dart_check_cyl(const Eigen::Vector3d &cb, const Eigen::Vector3d &a, const double r, const double h, const Eigen::Vector3d &o, const Eigen::Vector3d &n)
+    {
+        // The following function was developed based on the logic provided by:
+        // https://en.wikipedia.org/wiki/Line-cylinder_intersection
+        // Let cb be the cylinder base,
+        // Let a be the cylinder axis,
+        // Let r be the cylinder radius,
+        // Let h be the cylinder height
+
+        // Let o be a point that the line passes through (use location of dart)
+        // Let n be the velocity (direction) of the parabola
+        // Let acc be the acceleration of the line in z component
+
+        Eigen::Vector3d b;
+        Eigen::Vector3d cross_na;
+        Eigen::Vector3d c1;
+        Eigen::Vector3d c2;
+        Eigen::Vector3d intersection_point;
+
+        double dot_cross, dot_b_cross, disc, dist1, dist2, t1, t2, t_crit, A, B, C, acc;
+        for (int i = 0; i < dartlist.length; i++)
+        {
+            // section commented out, parameters for dart passed into function (overloaded)
+            // // what is o? what is n? depends on which dart it is
+            // n << dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z;
+            // o << dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z;
+
+            // // ignore dart if its moving slowly or isn't moving towards robot
+            // // only uses x and y for norm calculation, z doesn't really matter
 
             // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
             // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
