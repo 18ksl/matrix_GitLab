@@ -100,7 +100,6 @@ public:
         // //Timer to test search requests to HPC
         // timer_ = this->create_wall_timer(
         //     2000ms, std::bind(&SearchNode::search_request, this));
-
     }
 
 private:
@@ -257,19 +256,19 @@ private:
         long long time_request_init = UTCTimeMS();
         memset(pGrid->array, 1, sizeof(pGrid->array));
 
-        // Checks each dart in the list and checks if its within the bounds of the workspace.
-        // Note: why is it checking above 0? shouldnt it be between the positive and negative half of the size
+        // Checks each dart in the list and verifies if it's within the bounds of the workspace.
         for (int j = 0; j < msg.dartlist.length; j++)
         {
             for (int i = 0; i < RAY_LEN; i++)
             {
+                double x = ray_values[i * RAY_LEN].x + msg.dartlist.dart[j].pos.x / 100.0;
+                double y = ray_values[i * RAY_LEN].y + msg.dartlist.dart[j].pos.y / 100.0;
+                double z = ray_values[i * RAY_LEN].z + msg.dartlist.dart[j].pos.z / 100.0;
+
                 if (
-                    (ray_values[i * RAY_LEN].x + msg.dartlist.dart[j].pos.x / 100 < SIZE_X / 2) &&
-                    (ray_values[i * RAY_LEN].x + msg.dartlist.dart[j].pos.x / 100 > SIZE_X / 2) &&
-                    (ray_values[i * RAY_LEN].y + msg.dartlist.dart[j].pos.y / 100 < SIZE_Y / 2) &&
-                    (ray_values[i * RAY_LEN].y + msg.dartlist.dart[j].pos.y / 100 > SIZE_Y / 2) &&
-                    (ray_values[i * RAY_LEN].z + msg.dartlist.dart[j].pos.z / 100 < SIZE_Z / 2) &&
-                    (ray_values[i * RAY_LEN].z + msg.dartlist.dart[j].pos.z / 100 > SIZE_Z / 2))
+                    (-SIZE_X / 2 < x && x < SIZE_X / 2) &&
+                    (-SIZE_Y / 2 < y && y < SIZE_Y / 2) &&
+                    (-SIZE_Z / 2 < z && z < SIZE_Z / 2))
                 {
                     pGrid->array[to1D(ray_values[i * RAY_LEN])] = 0;
                 }
