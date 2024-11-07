@@ -101,10 +101,6 @@ public:
         // timer_ = this->create_wall_timer(
         //     2000ms, std::bind(&SearchNode::search_request, this));
 
-        tf2_timer_ = this->create_wall_timer(
-            1ms, std::bind(&SearchNode::tf2_timer_callback, this));
-        flip = false;
-        counter = 0;
     }
 
 private:
@@ -180,16 +176,7 @@ private:
 
         /****************** END Send Init Message *********************/
     }
-    const Eigen::Vector3f qv(float x, float y, float z, float w, const Eigen::Vector3f &vin)
-    {
-        Eigen::Vector3f vout, q, a, b;
-        q << x, y, z;
-        a = q.cross(vin);
-        a = a + w * vin;
-        b = q.cross(a);
-        vout = vin + 2 * b;
-        return vout;
-    }
+
     // Function to calculate the shortest displacement vector between two lines
     Vector3d shortestDisplacementBetweenLines(const Line &line1, const Line &line2)
     {
@@ -373,17 +360,17 @@ private:
         FREE(iteration_times);
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest done");
     }
-    const Eigen::Vector3i to3D(unsigned int idx)
-    {
-        int x, y, z;
-        z = idx / (SIZE_X * SIZE_Y);
-        idx -= (z * SIZE_X * SIZE_Y);
-        y = idx / SIZE_X;
-        x = idx % SIZE_X;
-        Eigen::Vector3i res;
-        res << x, y, z;
-        return res;
-    }
+    // const Eigen::Vector3i to3D(unsigned int idx)
+    // {
+    //     int x, y, z;
+    //     z = idx / (SIZE_X * SIZE_Y);
+    //     idx -= (z * SIZE_X * SIZE_Y);
+    //     y = idx / SIZE_X;
+    //     x = idx % SIZE_X;
+    //     Eigen::Vector3i res;
+    //     res << x, y, z;
+    //     return res;
+    // }
     const Eigen::Matrix3d q2R(double x, double y, double z, double w)
     {
         double n2 = w * w + x * x + y * y + z * z;
@@ -422,75 +409,17 @@ private:
         else
             return false;
     }
-    void tf2_timer_callback()
-    {
-        geometry_msgs::msg::TransformStamped t;
-
-        // Get transform from blaster to base of robot
-        // Since grid is centered at robot base, the blaster position and orientation needs to
-        // be transformed to that frame, as opposed to its current frame - the vicon frame/motion
-        // capture frame
-        try
-        {
-            t = tf_buffer_->lookupTransform("panda_link0", "blaster", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
-
-        // assign the transform position and orientation to global variables
-        ray_origin = (vector_t){t.transform.translation.x * 100, t.transform.translation.y * 100, t.transform.translation.z * 100};
-        ray_origin = (vector_t){round(ray_origin.x), round(ray_origin.y), round(ray_origin.z)};
-
-        blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3f){0, 1, 0}); // Orientation
-        blasterDir = blasterDir.normalized();
-        ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
-
-        // try
-        // {
-        //     t = tf_buffer_->lookupTransform("panda_link0", "panda_link5", tf2::TimePoint(), 0ms);
-        // }
-        // catch (const tf2::TransformException &ex)
-        // {
-        //     RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-        //                 ex.what());
-        //     return;
-        // }
-
-        // try
-        // {
-        //     t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
-        // }
-        // catch (const tf2::TransformException &ex)
-        // {
-        //     // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-        //     // ex.what());
-        //     return;
-        // }
-        // q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
-    }
 
     rclcpp::Publisher<matrix_msgs::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<matrix_msgs::msg::Searchreq>::SharedPtr subscription_;
-    rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joints_subscription_;
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
     Eigen::Vector3f blasterPos, blasterDir, vec_S_W;
     int soc;
-    float wrist_pos;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::TimerBase::SharedPtr tf2_timer_;
-    bool flip;
-    bool sent = false;
-    int counter;
     quaternion_t q;
-    vector_t ray_orientation;
-    vector_t ray_origin;
     vector_t ray_values[RAY_LEN * 5]; // Assuming 5 darts
     vector_t prev_start = {-1, -1, -1};
 };
