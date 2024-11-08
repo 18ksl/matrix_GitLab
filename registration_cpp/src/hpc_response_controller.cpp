@@ -63,7 +63,7 @@ namespace franka_registration_controllers
         Vector7d target_pos;
         if ((current_buf.counter < current_buf.size) && (current_buf.flag))
         {
-            RCLCPP_INFO(get_node()->get_logger(), "SETTING TARGET POSITION");
+            // RCLCPP_INFO(get_node()->get_logger(), "SETTING TARGET POSITION");
             target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
             // RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
@@ -78,7 +78,7 @@ namespace franka_registration_controllers
             // select target velocity to be a fraction of velocity limit
             if (current_buf.counter == current_buf.size)
             {
-                RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter == PATH SIZE");
+                // RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter == PATH SIZE");
 
                 input.target_velocity = {0, 0, 0, 0, 0, 0, 0}; //{speed_factor * vel_limits[0], speed_factor * vel_limits[1], speed_factor * vel_limits[2], speed_factor * vel_limits[3], speed_factor * vel_limits[4], speed_factor * vel_limits[5], speed_factor * vel_limits[6]};
                 // set target acceleration at point to be 0
@@ -86,7 +86,7 @@ namespace franka_registration_controllers
             }
             else
             {
-                RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter NOT == PATH SIZE");
+                // RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter NOT == PATH SIZE");
 
                 input.target_velocity = {speed_factor * vel_limits[0], speed_factor * vel_limits[1], speed_factor * vel_limits[2], speed_factor * vel_limits[3], speed_factor * vel_limits[4], speed_factor * vel_limits[5], speed_factor * vel_limits[6]};
                 input.target_acceleration = {speed_factor * accel_limits[0], speed_factor * accel_limits[1], speed_factor * accel_limits[2], speed_factor * accel_limits[3], speed_factor * accel_limits[4], speed_factor * accel_limits[5], speed_factor * accel_limits[6]};
@@ -109,7 +109,7 @@ namespace franka_registration_controllers
 
             for (int i = 0; i < 7; ++i)
             {
-                RCLCPP_INFO(get_node()->get_logger(), "%d | p:%0.5f v:%0.5f tau:%0.5f", i + 1, eigen_new_position(i), eigen_new_velocity(i), tau_d_calculated(i));
+                // RCLCPP_INFO(get_node()->get_logger(), "%d | p:%0.5f v:%0.5f tau:%0.5f", i + 1, eigen_new_position(i), eigen_new_velocity(i), tau_d_calculated(i));
 
                 if (abs(tau_d_calculated(i)) >= torque_limits.at(i))
                 {

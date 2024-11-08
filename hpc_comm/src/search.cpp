@@ -94,12 +94,35 @@ public:
         subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
             "Search_Request", 1, std::bind(&SearchNode::search_request, this, std::placeholders::_1));
 
+        geometry_msgs::msg::TransformStamped t;
+
+        // initialize transform from robot base to mocap to find dart locations wrt robot base
+        while (!tf_buffer_->canTransform("world", "panda_link0", tf2::TimePointZero, 0ms) && rclcpp::ok())
+        {
+        }
+
+        try
+        {
+            t = tf_buffer_->lookupTransform("world", "panda_link0", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
+
+        T.block(0, 0, 3, 3) = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+        T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
+        T.block(3, 0, 1, 4) << 0, 0, 0, 1;
+
         // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
         //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
 
         // //Timer to test search requests to HPC
         // timer_ = this->create_wall_timer(
         //     2000ms, std::bind(&SearchNode::search_request, this));
+        RCLCPP_INFO(this->get_logger(), "INIT");
     }
 
 private:
@@ -230,10 +253,12 @@ private:
         /****************** BEGIN GET DART INFO *********************/
         for (int i = 0; i < msg.dartlist.length; i++)
         {
+            Eigen::Vector4d temp = T * Eigen::Vector4d(msg.dartlist.dart[i].pos.x, msg.dartlist.dart[i].pos.y, msg.dartlist.dart[i].pos.z, 1);
             ray_points({msg.dartlist.dart[i].vel.x, msg.dartlist.dart[i].vel.y, msg.dartlist.dart[i].vel.z},
-                       {msg.dartlist.dart[i].pos.x, msg.dartlist.dart[i].pos.y, msg.dartlist.dart[i].pos.z},
+                       {temp(0), temp(1), temp(2)},
                        &ray_values[i * RAY_LEN], SIZE_X);
         }
+        RCLCPP_INFO(this->get_logger(), "DART INFO");
 
         /****************** END GET DART INFO *********************/
 
@@ -256,21 +281,34 @@ private:
         long long time_request_init = UTCTimeMS();
         memset(pGrid->array, 1, sizeof(pGrid->array));
 
-        // Checks each dart in the list and verifies if it's within the bounds of the workspace.
+        RCLCPP_INFO(this->get_logger(), "GRID SET");
+
+        // Check darts and record only those within bounds
         for (int j = 0; j < msg.dartlist.length; j++)
         {
+            // Get dart's initial position
+            Eigen::Vector4d temp = T * Eigen::Vector4d(msg.dartlist.dart[j].pos.x, msg.dartlist.dart[j].pos.y, msg.dartlist.dart[j].pos.z, 1);
+
+            double pos_x = temp(0) / 100.0;
+            double pos_y = temp(1) / 100.0;
+            double pos_z = temp(2) / 100.0;
+
             for (int i = 0; i < RAY_LEN; i++)
             {
-                double x = ray_values[i * RAY_LEN].x + msg.dartlist.dart[j].pos.x / 100.0;
-                double y = ray_values[i * RAY_LEN].y + msg.dartlist.dart[j].pos.y / 100.0;
-                double z = ray_values[i * RAY_LEN].z + msg.dartlist.dart[j].pos.z / 100.0;
+                // Calculate the ray's position based on its original and dart's position
+                RCLCPP_INFO(this->get_logger(), "idx %d", j * RAY_LEN + i);
 
-                if (
-                    (-SIZE_X / 2 < x && x < SIZE_X / 2) &&
+                vector_t ray = ray_values[j * RAY_LEN + i];
+                double x = ray.x + pos_x;
+                double y = ray.y + pos_y;
+                double z = ray.z + pos_z;
+
+                // Check bounds and record if within
+                if ((-SIZE_X / 2 < x && x < SIZE_X / 2) &&
                     (-SIZE_Y / 2 < y && y < SIZE_Y / 2) &&
                     (-SIZE_Z / 2 < z && z < SIZE_Z / 2))
                 {
-                    pGrid->array[to1D(ray_values[i * RAY_LEN])] = 0;
+                    pGrid->array[to1D(ray)] = 0;
                 }
             }
         }
@@ -278,6 +316,11 @@ private:
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
+
+        RCLCPP_INFO(this->get_logger(), "start: %0.3f %0.3f %0.3f", msg.start.position.x, msg.start.position.y, msg.start.position.z);
+        RCLCPP_INFO(this->get_logger(), "target before shift: %0.3f %0.3f %0.3f", msg.target.position.x, msg.target.position.y, msg.target.position.z);
+        requestMsg.start = {msg.start.position.x, msg.start.position.y, msg.start.position.z};
+        requestMsg.target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
 
         // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
         for (int i = 0; i < msg.dartlist.length; i++)
@@ -287,13 +330,15 @@ private:
                 Line temp;
                 temp.point << msg.start.position.x, msg.start.position.y, msg.start.position.z;
                 temp.direction = q2R(msg.start.orientation.x, msg.start.orientation.y, msg.start.orientation.z, msg.start.orientation.w).block(0, 2, 3, 1);
-
                 requestMsg.target = vec_add(calculateMinShift(temp, msg.dartlist), requestMsg.target);
+                break;
             }
-            requestMsg.target = {shift((requestMsg.target.x), SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
         }
+        RCLCPP_INFO(this->get_logger(), "target after shift: %0.3f %0.3f %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-        requestMsg.start = {shift((msg.start.position.x), SIZE_X), shift((msg.start.position.y), SIZE_Y), (msg.start.position.z <= 10.0) ? SIZE_Z * 0.75 : msg.start.position.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
+        // requestMsg.target = {shift((requestMsg.target.x), SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+
+        // requestMsg.start = {shift((msg.start.position.x), SIZE_X), shift((msg.start.position.y), SIZE_Y), (msg.start.position.z <= 10.0) ? SIZE_Z * 0.75 : msg.start.position.z}; //{msg.start.position.x, msg.start.position.y, msg.start.position.z}
 
         prev_start = requestMsg.start;
 
@@ -310,8 +355,13 @@ private:
         long long request_time = UTCTimeMS();
         // if (!sent)
         // {
+        RCLCPP_INFO(this->get_logger(), "not Sent");
+
         send(soc, &requestMsg, sizeof(msg_request_t), 0);
         send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
+
+        RCLCPP_INFO(this->get_logger(), "Sent");
+
         // }
         // sent = true;
 
@@ -334,6 +384,8 @@ private:
 
         // long long responce_time = UTCTimeMS();
 
+        RCLCPP_INFO(this->get_logger(), "response");
+
         matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
         matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest loop");
@@ -349,6 +401,7 @@ private:
             response.path.push_back(vec);
         }
         // printf("Got to after the loop.\n");
+        RCLCPP_INFO(this->get_logger(), "done");
 
         // RCLCPP_INFO(this->get_logger(), "Timer Search Reguest end loop");
         publisher_->publish(response);
@@ -370,6 +423,24 @@ private:
     //     res << x, y, z;
     //     return res;
     // }
+
+    // based on the ith elbow position required, shift the elbow on the elbow circle.
+    double elbow_shift(int i, double sf, unsigned int elbow_positions)
+    { /*
+       * _Summary_:
+       *    This function determines the circular shift along the elbow circle.
+       *
+       * _Args_:
+       *    i:      int representing the desired elbow position
+       *    sf:     double representing the circular shift to the top position of the circle, where the elbow is at its highest. This is used as as reference point.
+       *    elbow_positions:      unsigned int representing the total number of possible elbow positions
+       *
+       * _Returns_:
+       *   elbow_shift: double representing the radial shift to the desired elbow position.
+       */
+        return (sf - ((1.5) / (elbow_positions - 2)) * (elbow_positions - 2 / 2 - i));
+    }
+
     const Eigen::Matrix3d q2R(double x, double y, double z, double w)
     {
         double n2 = w * w + x * x + y * y + z * z;
@@ -421,6 +492,7 @@ private:
     quaternion_t q;
     vector_t ray_values[RAY_LEN * 5]; // Assuming 5 darts
     vector_t prev_start = {-1, -1, -1};
+    Eigen::Matrix4d T;
 };
 
 int main(int argc, char *argv[])
