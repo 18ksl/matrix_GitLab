@@ -135,12 +135,8 @@ private:
     {
         for (int i = 0; i < RAY_LEN; i++)
         {
-            // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
-            ray_vals[i * RAY_LEN] = vec_add(vec_mult(i, ray_ort), ray_og);
-
-            // ray_vals[i] = round_nearest_half(ray_vals[i]);
+            ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
         }
-
         return;
     }
 
@@ -186,12 +182,13 @@ private:
         /****************** BEGIN Send Init Message *********************/
         msg_init_t initMsg;
         initMsg.header.msgtype = eMSGINIT;
-        // initMsg.header.msg_size = MSG_SIZE(msg_init_t);
         initMsg.grid_size = pGrid->max;
+        memcpy(&initMsg.grid_size, &pGrid->max, sizeof(cartesian_t));
         initMsg.grid_len = pGrid->len;
         initMsg.n_elbow_variations = ELBOW_POSITIONS;
 
-        send(soc, &initMsg, sizeof(initMsg), 0);
+        send(soc, &initMsg, sizeof(msg_init_t), 0);
+
         // send(soc, init_buff, n_init_buff, 0);
 
         // return 0;
@@ -253,10 +250,14 @@ private:
         /****************** BEGIN GET DART INFO *********************/
         for (int i = 0; i < msg.dartlist.length; i++)
         {
-            Eigen::Vector4d temp = T * Eigen::Vector4d(msg.dartlist.dart[i].pos.x, msg.dartlist.dart[i].pos.y, msg.dartlist.dart[i].pos.z, 1);
-            ray_points({msg.dartlist.dart[i].vel.x, msg.dartlist.dart[i].vel.y, msg.dartlist.dart[i].vel.z},
-                       {temp(0), temp(1), temp(2)},
-                       &ray_values[i * RAY_LEN], SIZE_X);
+            Eigen::Vector4d temp = T * Eigen::Vector4d(
+                                           msg.dartlist.dart[i].pos.x, msg.dartlist.dart[i].pos.y, msg.dartlist.dart[i].pos.z, 1);
+
+            // Pass a pointer to the starting slot of this dart’s rays in ray_values
+            ray_points(
+                {msg.dartlist.dart[i].vel.x, msg.dartlist.dart[i].vel.y, msg.dartlist.dart[i].vel.z},
+                {temp(0), temp(1), temp(2)},
+                &ray_values[i * RAY_LEN], SIZE_X);
         }
         RCLCPP_INFO(this->get_logger(), "DART INFO");
 
@@ -319,8 +320,8 @@ private:
 
         RCLCPP_INFO(this->get_logger(), "start: %0.3f %0.3f %0.3f", msg.start.position.x, msg.start.position.y, msg.start.position.z);
         RCLCPP_INFO(this->get_logger(), "target before shift: %0.3f %0.3f %0.3f", msg.target.position.x, msg.target.position.y, msg.target.position.z);
-        requestMsg.start = {msg.start.position.x, msg.start.position.y, msg.start.position.z};
-        requestMsg.target = {msg.target.position.x, msg.target.position.y, msg.target.position.z};
+        requestMsg.start = (vector_t){msg.start.position.x, msg.start.position.y, msg.start.position.z};
+        requestMsg.target = (vector_t){msg.target.position.x, msg.target.position.y, msg.target.position.z};
 
         // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
         for (int i = 0; i < msg.dartlist.length; i++)
@@ -353,8 +354,7 @@ private:
         printf("Packed Size: %ld\n", msg_size);
 
         long long request_time = UTCTimeMS();
-        // if (!sent)
-        // {
+
         RCLCPP_INFO(this->get_logger(), "not Sent");
 
         send(soc, &requestMsg, sizeof(msg_request_t), 0);
