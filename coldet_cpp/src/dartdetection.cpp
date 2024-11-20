@@ -153,18 +153,20 @@ private:
             do a normal check for other darts, if we're checking for the end effector,
             do all darts in the list so we know how to adjust the end effector target
             */
+
+            int g;
             if (is_effector)
             {
                 bool any_hits = false; // Track if any dart hits the effector
 
-                for (int i = 0; i < dartlist.length; i++)
+                for (g = 0; g < dartlist.length; g++)
                 {
                     if (dart_check_cyl(link, cyl_axis, radius, height,
-                                       Eigen::Vector3d(dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z),
-                                       Eigen::Vector3d(dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z),
-                                       dartlist.dart[i].acc.z))
+                                       Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+                                       Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
+                                       dartlist.dart[g].acc.z))
                     {
-                        dartlist.dart[i].effector = true; // Mark dart as hitting the effector
+                        dartlist.dart[g].effector = true; // Mark dart as hitting the effector
                         any_hits = true;                  // Record that there's at least one hit
                     }
                 }
@@ -172,13 +174,13 @@ private:
                 if (any_hits) // Publish only if there was at least one hit
                 {
                     request.dartlist = dartlist;
-                    // RCLCPP_INFO(this->get_logger(), "End Effector Hit!", source_frame.c_str());
+                    RCLCPP_INFO(this->get_logger(), "End Effector Hit by %s %d!", dartlist.dart[g].name.c_str(), g);
                     col_pub->publish(request);
                 }
             }
             else if (dart_check_cyl(link, cyl_axis, radius, height))
             {
-                // RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
+                RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
                 request.dartlist = dartlist;
                 col_pub->publish(request);
             }

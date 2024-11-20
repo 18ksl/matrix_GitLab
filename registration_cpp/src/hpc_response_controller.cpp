@@ -65,7 +65,7 @@ namespace franka_registration_controllers
         {
             // RCLCPP_INFO(get_node()->get_logger(), "SETTING TARGET POSITION");
             target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
-            // RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
+            RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
             current_buf.flag = false;
 
@@ -233,6 +233,7 @@ namespace franka_registration_controllers
     { // callback function to listen to Search Response topic and get the entire path which is loaded into a global variable
 
         current_buf.size = msg.path.size();
+        RCLCPP_INFO(get_node()->get_logger(), "next size is %d", current_buf.size);
 
         if (is_new_path(current_buf.path, previous_buf.path, current_buf.size, previous_buf.size))
         {

@@ -23,7 +23,9 @@ include_directories(${PROTOBUF_INCLUDE_DIR})
 
 
 #add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../common ${CMAKE_CURRENT_SOURCE_DIR}/../common/build)
-
+add_library(HPCkin src/kinematics.cpp)
+target_include_directories(HPCkin PUBLIC include)
+target_link_libraries(HPCkin PUBLIC HPCcommon)
 
 link_directories(
 	/usr/local/lib/
@@ -46,7 +48,7 @@ target_include_directories(HPCcommon PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/include
 )
 
-target_link_libraries(search_node HPCcommon)
+target_link_libraries(search_node HPCcommon HPCkin)
 target_link_libraries(blaster2voxel_conv HPCcommon)
 
 

@@ -150,6 +150,11 @@ def generate_launch_description():
             output='screen',
         ),
         Node(
+            package='coldet_cpp',
+            executable='dart_pub',
+            output='screen',
+        ),
+        Node(
             package='hpc_comm',
             executable='search_node',
             output='screen',
