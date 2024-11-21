@@ -204,6 +204,8 @@ private:
     int calculateElbowID(vector_t vec_B_EE)
     {
         geometry_msgs::msg::TransformStamped t;
+        double sum_err[ELBOW_POSITIONS];
+        memset(sum_err, 0, sizeof(sum_err)); // set everything to 0
         // while (!tf_buffer_->canTransform("panda_link1", "panda_link5", tf2::TimePointZero, 0ms) && rclcpp::ok())
         // {
         // }
@@ -221,121 +223,221 @@ private:
         vector_t vec_S_W = {t.transform.translation.x * 100,
                             t.transform.translation.y * 100,
                             t.transform.translation.z * 100};
-        vector_t orientation_z = get_rotation_matrix_z((quaternion_t){t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w});
-        vector_t qet = vec_sub(vec_mult(-df, orientation_z), vec_B_EE);
-        vector_t eta = get_eta_vector(vec_B_EE, qet); // is e, endt?? and is o, qet?? gonna assume so but idk goddamit jose
-        vector_t eps = get_epsilon_vector(orientation_z, eta);
-
-        double L3 = vec_norm(vec_S_W);
-        // find current top position
-        double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
-
-        double sum_err[ELBOW_POSITIONS];
-        memset(sum_err, 0, sizeof(sum_err)); // set everything to 0
-
-        // loop through all possible elbow positions and calculate error between each state and curren joint config
-        for (int i = 0; i < ELBOW_POSITIONS; i++)
+        quaternion_t quat = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
+        vector_t orientation_z = get_rotation_matrix_z(quat);
+        if (isCollinear_z_threshold(orientation_z, 0.01))
         {
-            double estimated_state[7];
-            double t = elbow_shift_jose(i, sf, ELBOW_POSITIONS);
-            // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
-            vector_t h = elbow_h(vec_S_W, t);
+            double L3 = vec_norm(vec_S_W);
 
-            // // assign elbow position to solution
-            // soln->elbow = h;
+            double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
 
-            // z direction of elbow joint
-            vector_t dh = elbow_hp(vec_S_W, t);
-
-            // radius
-            double a = intersection_radius(vec_S_W);
-
-            // add back the constant value to derivative
-            dh = vec_normalize(dh);
-            dh = (vector_t){dh.x, dh.y, dh.z};
-
-            // Create new basis
-            vector_t F = {(1 / d3) * (h.x), (1 / d3) * (h.y), (1 / d3) * (h.z)};
-            vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
-
-            // for theta 6
-            //  u and v
-            vector_t u_hat = toCartesian(vec_add(toSpherical(orientation_z), (vector_t){0, M_PI_2, 0}));
-            vector_t v_hat = vec_cross(orientation_z, u_hat);
-            vector_t w_curve_hat = vec_normalize(vec_add(vec_add(vec_mult(a7 * (cos(t)), u_hat), vec_mult(a7 * sin(t), v_hat)), qet));
-            // f_hat
-            // vector_t f_hat = vec_normalize(vec_sub(vec_mult(t, vec_normalize(F)), w_curve_hat));
-            vector_t f_hat = vec_normalize(vec_sub((vec_normalize(F)), w_curve_hat));
-
-            // L_hat
-            vector_t L_hat = vec_cross((vec_normalize(T)), f_hat);
-
-            // calculate Sw
-            vector_t sw = vec_mult(((L2) / sqrt(d5 * d5 + a4 * a4)), vec_add(vec_mult(L2, f_hat), vec_mult(a4, L_hat)));
-
-            // Joint 5
-            estimated_state[4] = acos(-vec_dot((vec_normalize(T)), vec_normalize(eps)));
-
-            // Joint 6
-            estimated_state[5] = acos(vec_dot(vec_mult(1 / L2, vec_normalize(sw)), vec_normalize(orientation_z)));
-
-            // angle between the elbow shoulder and wrist
-            double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
-
-            double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
-
-            double angle_SEW = M_PI - (angle_ESW + angle_EWS);
-
-            // ---------- JOINT 4 ----------
-            estimated_state[3] = -2 * M_PI + angle_SEW + atan2(d3, a4) + atan2(d5, a4);
-
-            // ---------- JOINT 7 ----------
-            // linearly independent, relies on end effector attachment (gripper)
-            estimated_state[6] = M_PI_4;
-
-            // ---------- JOINT 1 ,2 & 3 ----------
-
-            T = vec_normalize(T);
-            vector_t N = vec_cross(F, T);
-            // negative cross product
-            N = (vector_t){-N.x, -N.y, -N.z};
-            N = vec_normalize(N);
-            vector_t s = {d3 * F.x + a4 * N.x,
-                          d3 * F.y + a4 * N.y,
-                          d3 * F.z + a4 * N.z};
-            s = vec_mult(1 / (L1 * L1 + a4 * a4), s);
-            // s = vec_normalize(s);
-            estimated_state[0] = atan(s.y / s.x);
-            RCLCPP_INFO(this->get_logger(), "%d s.z : %0.5f", i, s.z);
-
-            estimated_state[1] = -acos(s.z / vec_norm(s));
-
-            vector_t g = {s.y, -s.x, 0};
-            g = vec_normalize(g);
-
-            estimated_state[2] = acos(-vec_dot(T, g));
-
-            if (vec_dot(T, g) <= -1)
-                estimated_state[2] = acos(1);
-            else if (vec_dot(T, g) >= 1)
-                estimated_state[2] = acos(1);
-
-            // printf("arcos of dot: %0.5f\n", acos(vec_dot(T, g)));
-            // RCLCPP_INFO(this->get_logger(), "arccos of %d dot is %0.5f", i, vec_dot(T, g));
-
-            // RCLCPP_INFO(this->get_logger(), "estimated pos: i is %d, %0.5f,%0.5f,%0.5f,%0.5f,%0.5f,%0.5f", i, estimated_state[0], estimated_state[1], estimated_state[2], estimated_state[3], estimated_state[4], estimated_state[5]);
-
-            // find error between estimated state and current posn, excluding joint 7 because it is constant
-
-            for (int j = 0; j < 6; j++)
+            for (int i = 0; i < ELBOW_POSITIONS; i++)
             {
-                if (j < 3)
+                double estimated_state[7];
+                vector_t vec_S_W = get_wrist_position(vec_B_EE, quat);
+
+                if (vec_S_W.y == 0)
+                    vec_S_W.y += 0.000001;
+                if (vec_S_W.z == 0)
+                    vec_S_W.z += 0.000001;
+
+                // assign the wrist position to the solution
+                // TODO add in colinearity clause
+
+                // length of the vector between the shoulder gimbal and wrist gimbal
+                double L3 = vec_norm(vec_S_W);
+
+                // angle between the elbow shoulder and wrist
+                double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
+
+                double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
+
+                double angle_SEW = M_PI - (angle_ESW + angle_EWS);
+
+                // ---------- JOINT 4 ----------
+                estimated_state[3] = -2 * M_PI + angle_SEW + atan2f(d3, a4) + atan2f(d5, a4);
+
+                // let a be the radius of the circle that the elbow moves along
+                double a = L1 * L1 - 0.25 * (L3 + ((L1 * L1 - L2 * L2) / (L3))) * (L3 + ((L1 * L1 - L2 * L2) / (L3)));
+                a = sqrt(a);
+                vector_t u = (vector_t){1, 0, -vec_S_W.x / vec_S_W.z};
+
+                double t = elbow_shift_jose(i, sf, ELBOW_POSITIONS);
+
+                // ---------- JOINT 5 ----------
+                estimated_state[4] = get_joint5_angle(vec_B_EE, vec_S_W, quat, t);
+
+                // ---------- JOINT 6 ----------
+                estimated_state[5] = get_joint6_angle(vec_B_EE, vec_S_W, quat, t);
+
+                // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
+                vector_t h = elbow_h(vec_S_W, t);
+
+                // ---------- JOINT 7 ----------
+
+                estimated_state[6] = -M_PI_4;
+
+                // ---------- JOINT 5 ----------
+                // z direction of elbow joint
+                vector_t dh = elbow_hp(vec_S_W, t);
+
+                // add back the constant value to derivative
+                dh = vec_normalize(dh);
+                dh = (vector_t){dh.x, dh.y, dh.z};
+
+                // ---------- JOINT 1 ,2 & 3 ----------
+
+                // Create new basis
+                vector_t F = {(1 / L1) * (h.x), (1 / L1) * (h.y), (1 / L1) * (h.z)};
+                vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
+                T = vec_normalize(T);
+                vector_t N = vec_cross(F, T);
+                // negative cross product
+                N = (vector_t){-N.x, -N.y, -N.z};
+                N = vec_normalize(N);
+                vector_t s = {L1 * F.x + a4 * N.x,
+                              L1 * F.y + a4 * N.y,
+                              L1 * F.z + a4 * N.z};
+                s = vec_normalize(s);
+                estimated_state[0] = atan(s.y / s.x);
+                estimated_state[1] = -acos(s.z);
+
+                vector_t g = {s.y, -s.x, 0};
+                g = vec_normalize(g);
+                estimated_state[2] = acos(-vec_dot(g, T));
+
+                if (vec_dot(T, g) <= -1)
+                    estimated_state[2] = acos(1);
+                else if (vec_dot(T, g) >= 1)
+                    estimated_state[2] = acos(1);
+
+                for (int j = 0; j < 6; j++)
                 {
-                    sum_err[i] += abs(joints.position[j] - estimated_state[j]);
+                    if (j < 3)
+                    {
+                        sum_err[i] += abs(joints.position[j] - estimated_state[j]);
+                    }
+                    else
+                    {
+                        sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
+                    }
                 }
-                else
+            }
+        }
+        else
+        {
+            vector_t qet = vec_sub(vec_mult(-df, orientation_z), vec_B_EE);
+            vector_t eta = get_eta_vector(vec_B_EE, qet); // is e, endt?? and is o, qet?? gonna assume so but idk goddamit jose
+            vector_t eps = get_epsilon_vector(orientation_z, eta);
+
+            double L3 = vec_norm(vec_S_W);
+            // find current top position
+            double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
+
+            // loop through all possible elbow positions and calculate error between each state and curren joint config
+            for (int i = 0; i < ELBOW_POSITIONS; i++)
+            {
+                double estimated_state[7];
+                double t = elbow_shift_jose(i, sf, ELBOW_POSITIONS);
+                // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
+                vector_t h = elbow_h(vec_S_W, t);
+
+                // // assign elbow position to solution
+                // soln->elbow = h;
+
+                // z direction of elbow joint
+                vector_t dh = elbow_hp(vec_S_W, t);
+
+                // radius
+                double a = intersection_radius(vec_S_W);
+
+                // add back the constant value to derivative
+                dh = vec_normalize(dh);
+                dh = (vector_t){dh.x, dh.y, dh.z};
+
+                // Create new basis
+                vector_t F = {(1 / d3) * (h.x), (1 / d3) * (h.y), (1 / d3) * (h.z)};
+                vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
+
+                // for theta 6
+                //  u and v
+                vector_t u_hat = toCartesian(vec_add(toSpherical(orientation_z), (vector_t){0, M_PI_2, 0}));
+                vector_t v_hat = vec_cross(orientation_z, u_hat);
+                vector_t w_curve_hat = vec_normalize(vec_add(vec_add(vec_mult(a7 * (cos(t)), u_hat), vec_mult(a7 * sin(t), v_hat)), qet));
+                // f_hat
+                // vector_t f_hat = vec_normalize(vec_sub(vec_mult(t, vec_normalize(F)), w_curve_hat));
+                vector_t f_hat = vec_normalize(vec_sub((vec_normalize(F)), w_curve_hat));
+
+                // L_hat
+                vector_t L_hat = vec_cross((vec_normalize(T)), f_hat);
+
+                // calculate Sw
+                vector_t sw = vec_mult(((L2) / sqrt(d5 * d5 + a4 * a4)), vec_add(vec_mult(L2, f_hat), vec_mult(a4, L_hat)));
+
+                // Joint 5
+                estimated_state[4] = acos(-vec_dot((vec_normalize(T)), vec_normalize(eps)));
+
+                // Joint 6
+                estimated_state[5] = acos(vec_dot(vec_mult(1 / L2, vec_normalize(sw)), vec_normalize(orientation_z)));
+
+                // angle between the elbow shoulder and wrist
+                double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
+
+                double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
+
+                double angle_SEW = M_PI - (angle_ESW + angle_EWS);
+
+                // ---------- JOINT 4 ----------
+                estimated_state[3] = -2 * M_PI + angle_SEW + atan2(d3, a4) + atan2(d5, a4);
+
+                // ---------- JOINT 7 ----------
+                // linearly independent, relies on end effector attachment (gripper)
+                estimated_state[6] = M_PI_4;
+
+                // ---------- JOINT 1 ,2 & 3 ----------
+
+                T = vec_normalize(T);
+                vector_t N = vec_cross(F, T);
+                // negative cross product
+                N = (vector_t){-N.x, -N.y, -N.z};
+                N = vec_normalize(N);
+                vector_t s = {d3 * F.x + a4 * N.x,
+                              d3 * F.y + a4 * N.y,
+                              d3 * F.z + a4 * N.z};
+                s = vec_mult(1 / (L1 * L1 + a4 * a4), s);
+                // s = vec_normalize(s);
+                estimated_state[0] = atan(s.y / s.x);
+                // RCLCPP_INFO(this->get_logger(), "%d s.z : %0.5f", i, s.z);
+
+                estimated_state[1] = -acos(s.z / vec_norm(s));
+
+                vector_t g = {s.y, -s.x, 0};
+                g = vec_normalize(g);
+
+                estimated_state[2] = acos(-vec_dot(T, g));
+
+                if (vec_dot(T, g) <= -1)
+                    estimated_state[2] = acos(1);
+                else if (vec_dot(T, g) >= 1)
+                    estimated_state[2] = acos(1);
+
+                // printf("arcos of dot: %0.5f\n", acos(vec_dot(T, g)));
+                // RCLCPP_INFO(this->get_logger(), "arccos of %d dot is %0.5f", i, vec_dot(T, g));
+
+                // RCLCPP_INFO(this->get_logger(), "estimated pos: i is %d, %0.5f,%0.5f,%0.5f,%0.5f,%0.5f,%0.5f", i, estimated_state[0], estimated_state[1], estimated_state[2], estimated_state[3], estimated_state[4], estimated_state[5]);
+
+                // find error between estimated state and current posn, excluding joint 7 because it is constant
+
+                for (int j = 0; j < 6; j++)
                 {
-                    sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
+                    if (j < 3)
+                    {
+                        sum_err[i] += abs(joints.position[j] - estimated_state[j]);
+                    }
+                    else
+                    {
+                        sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
+                    }
                 }
             }
         }
