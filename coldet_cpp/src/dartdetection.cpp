@@ -100,7 +100,7 @@ private:
             }
             catch (const tf2::TransformException &ex)
             {
-                RCLCPP_INFO(this->get_logger(), "Could not transform: %s", ex.what());
+                // RCLCPP_INFO(this->get_logger(), "Could not transform: %s", ex.what());
                 return false;
             }
         };
@@ -126,7 +126,7 @@ private:
             request.target.orientation.y = t.transform.rotation.y;
             request.target.orientation.z = t.transform.rotation.z;
             request.target.orientation.w = t.transform.rotation.w;
-            // RCLCPP_INFO(this->get_logger(), "start: %0.3f %0.3f %0.3f", request.start.position.x, request.start.position.y, request.start.position.z);
+            // // RCLCPP_INFO(this->get_logger(), "start: %0.3f %0.3f %0.3f", request.start.position.x, request.start.position.y, request.start.position.z);
         };
 
         // Get end effector location (panda_link8)
@@ -155,6 +155,7 @@ private:
             */
 
             int g;
+
             if (is_effector)
             {
                 bool any_hits = false; // Track if any dart hits the effector
@@ -173,14 +174,15 @@ private:
 
                 if (any_hits) // Publish only if there was at least one hit
                 {
+                    // RCLCPP_INFO(this->get_logger(), "g is %d", g);
                     request.dartlist = dartlist;
-                    RCLCPP_INFO(this->get_logger(), "End Effector Hit by %s %d!", dartlist.dart[g].name.c_str(), g);
+                    // RCLCPP_INFO(this->get_logger(), "End Effector Hit by %s %d!", dartlist.dart[g].name.c_str(), g);
                     col_pub->publish(request);
                 }
             }
             else if (dart_check_cyl(link, cyl_axis, radius, height))
             {
-                RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
+                // RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
                 request.dartlist = dartlist;
                 col_pub->publish(request);
             }
@@ -322,19 +324,19 @@ private:
             // ignore dart if its moving slowly or isn't moving towards robot
             // only uses x and y for norm calculation, z doesn't really matter
 
-            // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
-            // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
+            // // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+            // // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
 
             if ((n.block(0, 0, 2, 1).norm() < 0.005))
                 continue;
 
             acc = dartlist.dart[i].acc.z;
 
-            // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
+            // // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
 
-            // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
+            // // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
 
-            // RCLCPP_INFO(this->get_logger(), "%s is %f %f %f", dartlist.dart[i].name.c_str(), n(0), n(1), n(2));
+            // // RCLCPP_INFO(this->get_logger(), "%s is %f %f %f", dartlist.dart[i].name.c_str(), n(0), n(1), n(2));
 
             b = cb - o; // b is the distance between the cylinder base and the dart
 
@@ -342,8 +344,8 @@ private:
             cross_na = n.cross(a);
             dot_cross = cross_na.dot(cross_na);
             dot_b_cross = b.cross(a).dot(cross_na);
-            // RCLCPP_INFO(this->get_logger(), "cross_na %0.5f %0.5f %0.5f", cross_na(0), cross_na(1), cross_na(2));
-            // RCLCPP_INFO(this->get_logger(), "dot_cross: %0.5f | a.dot(a) %0.5f | dot_b_cross %0.5f", dot_cross, a.dot(a), dot_b_cross);
+            // // RCLCPP_INFO(this->get_logger(), "cross_na %0.5f %0.5f %0.5f", cross_na(0), cross_na(1), cross_na(2));
+            // // RCLCPP_INFO(this->get_logger(), "dot_cross: %0.5f | a.dot(a) %0.5f | dot_b_cross %0.5f", dot_cross, a.dot(a), dot_b_cross);
 
             // First, since the x and y components are linear, just flatten the intersection to 2D to determine if there is a collision along an infinite length cylinder
 
@@ -352,7 +354,7 @@ private:
 
             // Discriminant for quadratic equation
             disc = dot_cross * r * r - a.dot(a) * pow(dot_b_cross, 2);
-            // RCLCPP_INFO(this->get_logger(), "%s disc: %f", dartlist.dart[i].name.c_str(), disc);
+            // // RCLCPP_INFO(this->get_logger(), "%s disc: %f", dartlist.dart[i].name.c_str(), disc);
 
             if (disc < 1e-4)
             {
@@ -385,19 +387,19 @@ private:
 
             if ((0 <= t1 && t1 <= h))
             {
-                // RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+                // // RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
                 dart_check(i, t1);
                 return true;
             }
             else if (0 <= t2 && t2 <= h)
             {
-                // RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+                // // RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
                 dart_check(i, t2);
                 return true;
             }
             // else if ((0 <= t_crit && t_crit <= h))
             // {
-            //     RCLCPP_INFO(this->get_logger(), "tcrit=%0.5f acc=%0.5f", t_crit, acc);
+            //     // RCLCPP_INFO(this->get_logger(), "tcrit=%0.5f acc=%0.5f", t_crit, acc);
 
             //     return true;
             // }
@@ -417,7 +419,7 @@ private:
             disc = B * B - 4 * A * C;
             if (disc < -1e-6)
             {
-                // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
+                // // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
                 return false;
             }
             // Check intersection points for end caps
@@ -436,7 +438,7 @@ private:
                 return true;
             }
         }
-        // RCLCPP_INFO(this->get_logger(), "still no intersection idk");
+        // // RCLCPP_INFO(this->get_logger(), "still no intersection idk");
 
         return false; // No intersection
     }
@@ -469,17 +471,17 @@ private:
         // // ignore dart if its moving slowly or isn't moving towards robot
         // // only uses x and y for norm calculation, z doesn't really matter
 
-        // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
-        // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
+        // // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+        // // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
 
         if ((n.block(0, 0, 2, 1).norm() < 0.005))
             return false;
 
-        // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
+        // // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
 
-        // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
+        // // RCLCPP_INFO(this->get_logger(), "o is %f %f %f", o(0), o(1), o(2));
 
-        // RCLCPP_INFO(this->get_logger(), "%s is %f %f %f", dartlist.dart[i].name.c_str(), n(0), n(1), n(2));
+        // // RCLCPP_INFO(this->get_logger(), "%s is %f %f %f", dartlist.dart[i].name.c_str(), n(0), n(1), n(2));
 
         b = cb - o; // b is the distance between the cylinder base and the dart
 
@@ -487,8 +489,8 @@ private:
         cross_na = n.cross(a);
         dot_cross = cross_na.dot(cross_na);
         dot_b_cross = b.cross(a).dot(cross_na);
-        // RCLCPP_INFO(this->get_logger(), "cross_na %0.5f %0.5f %0.5f", cross_na(0), cross_na(1), cross_na(2));
-        // RCLCPP_INFO(this->get_logger(), "dot_cross: %0.5f | a.dot(a) %0.5f | dot_b_cross %0.5f", dot_cross, a.dot(a), dot_b_cross);
+        // // RCLCPP_INFO(this->get_logger(), "cross_na %0.5f %0.5f %0.5f", cross_na(0), cross_na(1), cross_na(2));
+        // // RCLCPP_INFO(this->get_logger(), "dot_cross: %0.5f | a.dot(a) %0.5f | dot_b_cross %0.5f", dot_cross, a.dot(a), dot_b_cross);
 
         // First, since the x and y components are linear, just flatten the intersection to 2D to determine if there is a collision along an infinite length cylinder
 
@@ -497,7 +499,7 @@ private:
 
         // Discriminant for quadratic equation
         disc = dot_cross * r * r - a.dot(a) * pow(dot_b_cross, 2);
-        // RCLCPP_INFO(this->get_logger(), "%s disc: %f", dartlist.dart[i].name.c_str(), disc);
+        // // RCLCPP_INFO(this->get_logger(), "%s disc: %f", dartlist.dart[i].name.c_str(), disc);
 
         if (disc < 1e-4)
         {
@@ -530,19 +532,19 @@ private:
 
         if ((0 <= t1 && t1 <= h))
         {
-            // RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+            // // RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
             // dart_check(i, t1);
             return true;
         }
         else if (0 <= t2 && t2 <= h)
         {
-            // RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
+            // // RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
             // dart_check(i, t2);
             return true;
         }
         // else if ((0 <= t_crit && t_crit <= h))
         // {
-        //     RCLCPP_INFO(this->get_logger(), "tcrit=%0.5f acc=%0.5f", t_crit, acc);
+        //     // RCLCPP_INFO(this->get_logger(), "tcrit=%0.5f acc=%0.5f", t_crit, acc);
 
         //     return true;
         // }
@@ -562,7 +564,7 @@ private:
         disc = B * B - 4 * A * C;
         if (disc < -1e-6)
         {
-            // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
+            // // RCLCPP_INFO(this->get_logger(), "disc < 0 during parabola");
             return false;
         }
         // Check intersection points for end caps
@@ -581,7 +583,7 @@ private:
             return true;
         }
 
-        // RCLCPP_INFO(this->get_logger(), "still no intersection idk");
+        // // RCLCPP_INFO(this->get_logger(), "still no intersection idk");
 
         return false; // No intersection
     }
@@ -642,7 +644,7 @@ private:
         T.block(0, 0, 3, 3) = R;
         T.block(0, 3, 3, 1) = p;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
-        // RCLCPP_INFO(this->get_logger(), "%f %f %f", x, y, z);
+        // // RCLCPP_INFO(this->get_logger(), "%f %f %f", x, y, z);
     }
     const Eigen::Vector3d qv(float x, float y, float z, float w, const Eigen::Vector3d &vin)
     {
@@ -666,14 +668,14 @@ private:
         {
             for (int i = 0; i < 5; i++)
             { // if this dart exists in the list, update it
-                // RCLCPP_INFO(this->get_logger(), "dartlist dart name %s msg name %s", dartlist.dart[i].name.c_str(), msg.name.c_str());
+                // // RCLCPP_INFO(this->get_logger(), "dartlist dart name %s msg name %s", dartlist.dart[i].name.c_str(), msg.name.c_str());
 
                 // if (sqrt(msg.x * msg.x + msg.y + msg.y) > 2)
                 //     continue;
 
                 if (dartlist.dart[i].name == msg.name)
                 {
-                    // RCLCPP_INFO(this->get_logger(), "found");
+                    // // RCLCPP_INFO(this->get_logger(), "found");
                     dartlist.dart[i].header.stamp = this->get_clock()->now();
                     dartlist.dart[i].pos.x = msg.x;
                     dartlist.dart[i].pos.y = msg.y;
@@ -691,7 +693,7 @@ private:
                 }
                 else if (dartlist.dart[i].name.empty())
                 { // since its not in the list, add it
-                    // RCLCPP_INFO(this->get_logger(), "empty");
+                    // // RCLCPP_INFO(this->get_logger(), "empty");
 
                     dartlist.dart[i].name = msg.name;
 
@@ -713,7 +715,7 @@ private:
             }
             if (!timer_active_)
             {
-                RCLCPP_INFO(this->get_logger(), "Start Timer");
+                // RCLCPP_INFO(this->get_logger(), "Start Timer");
 
                 timer_ = this->create_wall_timer(
                     10ms, std::bind(&DartDetection::timer_callback, this));
@@ -721,7 +723,7 @@ private:
             }
         }
 
-        // RCLCPP_INFO(this->get_logger(), "Dartlist length %d", dartlist.length);
+        // // RCLCPP_INFO(this->get_logger(), "Dartlist length %d", dartlist.length);
     }
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
