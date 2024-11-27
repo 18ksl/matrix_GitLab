@@ -10,6 +10,8 @@
 #include "tf2/exceptions.h"
 #include <iostream>
 #include <ruckig/ruckig.hpp>
+#include <cmath>
+#include <Eigen/Geometry>
 using namespace ruckig;
 using CallbackReturn = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn;
 
@@ -37,6 +39,50 @@ namespace franka_registration_controllers
         CallbackReturn on_init() override;
         CallbackReturn on_configure(const rclcpp_lifecycle::State &previous_state) override;
         CallbackReturn on_activate(const rclcpp_lifecycle::State &previous_state) override;
+        // Add height limits as class members
+        const double MIN_HEIGHT = 0.3; // meters, adjust this value as needed
+
+        // Add method to check height safety
+        bool is_height_safe(const Vector7d &target_position)
+        {
+            // Only check minimum height
+            double height = calculate_end_effector_height(target_position);
+            const double SAFETY_MARGIN = 0.02;  // 2cm safety margin
+            return (height >= (MIN_HEIGHT + SAFETY_MARGIN));
+        }
+
+        double calculate_end_effector_height(const Vector7d& joint_positions) {
+            // DH parameters for Franka Emika Panda (to panda_link8)
+            const double d1 = 0.333;   // Base to joint 1
+            const double d3 = 0.316;   // Joint 2 to 3
+            const double d5 = 0.384;   // Joint 4 to 5
+            const double d7 = 0.107;   // Joint 6 to 7
+            const double d8 = 0.103;   // Joint 7 to panda_link8 (end effector)
+            const double a4 = 0.0825;  // Joint 3 to 4 x-offset
+            const double a5 = -0.0825; // Joint 4 to 5 x-offset
+            const double a7 = 0.088;   // Joint 6 to 7 x-offset
+
+            double q2 = joint_positions(1);
+            double q3 = joint_positions(2);
+            double q4 = joint_positions(3);
+            double q5 = joint_positions(4);
+
+            // Calculate z-component using forward kinematics
+            double z = d1;  // Start with base height
+
+            // Accumulate z-component through the kinematic chain
+            z += -d3 * sin(q2);
+            z += d5 * cos(q2 + q3);
+            z += d7 * cos(q2 + q3 + q4);
+            z += d8 * cos(q2 + q3 + q4 + q5);
+
+            // Add contributions from x-offsets
+            z += a4 * sin(q2 + q3);
+            z += a5 * sin(q2 + q3 + q4);
+            z += a7 * sin(q2 + q3 + q4 + q5);
+
+            return z;
+        }
 
     private:
         std::string arm_id_;

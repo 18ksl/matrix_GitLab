@@ -57,6 +57,19 @@ namespace franka_registration_controllers
         const rclcpp::Duration & /*period*/)
     {
         updateJointStates();
+        // Add height check before processing new target
+        if (current_buf.counter < current_buf.size && current_buf.flag)
+        {
+            Vector7d target_pos = current_buf.path.at(current_buf.counter);
+            RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
+
+            // Check if target position is safe
+            if (!is_height_safe(target_pos))
+            {
+                // RCLCPP_ERROR(get_node()->get_logger(), "Target position below minimum height! Stopping movement.");
+                // return controller_interface::return_type::ERROR;
+            }
+        }
         auto trajectory_time = this->get_node()->now() - start_time_;
         Ruckig<7> otg(0.001);
         // Create dummy variable
@@ -65,7 +78,6 @@ namespace franka_registration_controllers
         {
             // RCLCPP_INFO(get_node()->get_logger(), "SETTING TARGET POSITION");
             target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
-            RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
             current_buf.flag = false;
 
