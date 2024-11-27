@@ -42,13 +42,13 @@
 #include <time.h>
 extern "C"
 {
-#include "grid.h"
-#include "util/benchmark.h"
-#include "util/coordinates.h"
-#include "util/definitions.h"
-#include "util/linalg.h"
-#include "msgs.h"
-#include "hpc_comm/kinematics.hpp"
+#include "libcomm/structs/grid.h"
+#include "libcomm/util/benchmark.h"
+#include "libcomm/defs/coordinates.h"
+#include "libcomm/defs/definitions.h"
+#include "libcomm/util/linalg.h"
+#include "libcomm/comms/msgs.h"
+#include "kinematics.h"
 }
 
 // if the port is not defined in definitions.h
@@ -369,7 +369,7 @@ private:
             for (int i = 0; i < ELBOW_POSITIONS; i++)
             {
                 double estimated_state[7];
-                double t = elbow_shift_jose(i, sf, ELBOW_POSITIONS);
+                double t = elbow_shift(i, sf, ELBOW_POSITIONS);
                 // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
                 vector_t h = elbow_h(vec_S_W, t);
 

@@ -23,9 +23,9 @@ include_directories(${PROTOBUF_INCLUDE_DIR})
 
 
 #add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../common ${CMAKE_CURRENT_SOURCE_DIR}/../common/build)
-add_library(HPCkin src/kinematics.cpp)
-target_include_directories(HPCkin PUBLIC include)
-target_link_libraries(HPCkin PUBLIC HPCcommon)
+# add_library(HPCkin src/kinematics.cpp)
+# target_include_directories(HPCkin PUBLIC include)
+# target_link_libraries(HPCkin PUBLIC HPCcommon)
 
 link_directories(
 	/usr/local/lib/
@@ -34,22 +34,25 @@ link_directories(
 include_directories(
 	/usr/local/include/
   ${CMAKE_INSTALL_PREFIX}/lib
-  ${CURRENT_DIR}/matrix/common/include
+  ${CMAKE_CURRENT_SOURCE_DIR}../RTPGHPC/libcomm/include
 	)
 
-add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
-ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
+# add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
+# ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
 
 add_executable(search_node src/search.cpp)
 ament_target_dependencies(search_node rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs sensor_msgs matrix_msgs)
 
-add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/src/grid.c)
-target_include_directories(HPCcommon PUBLIC 
-        ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/include
+add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/src/grid.c)
+target_include_directories(HPCcommon PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/include
 )
 
+add_library(HPCkin ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/kinematics.c)
+target_include_directories(HPCkin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/include
+)
+target_link_libraries(HPCkin HPCcommon)
 target_link_libraries(search_node HPCcommon HPCkin)
-target_link_libraries(blaster2voxel_conv HPCcommon)
+# target_link_libraries(blaster2voxel_conv HPCcommon)
 
 
 target_include_directories(
@@ -65,20 +68,20 @@ target_include_directories(
 
 # target_link_libraries(blaster2voxel_conv grid)
 
-target_include_directories(
-	blaster2voxel_conv
-        PUBLIC
-        include/hpc_comm
-        include
-        ${EIGEN3_INCLUDE_DIRS}
-        ${tf2_ros_INCLUDE_DIRS}
-        # ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/include
+# target_include_directories(
+# 	blaster2voxel_conv
+#         PUBLIC
+#         include/hpc_comm
+#         include
+#         ${EIGEN3_INCLUDE_DIRS}
+#         ${tf2_ros_INCLUDE_DIRS}
+#         # ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/include
 
-)
+# )
 
 include_directories(/home/mithril)
 
-install(TARGETS search_node blaster2voxel_conv
+install(TARGETS search_node #blaster2voxel_conv
 LIBRARY DESTINATION lib/${PROJECT_NAME}
 RUNTIME DESTINATION lib/${PROJECT_NAME})
 
