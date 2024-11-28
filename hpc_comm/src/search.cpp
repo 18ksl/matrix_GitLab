@@ -646,6 +646,7 @@ private:
             requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
             RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
             requestMsg.target = target_loc;
+            memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
             // old request used to keep end effector in place
             // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
 
