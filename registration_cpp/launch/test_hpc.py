@@ -55,7 +55,6 @@ def generate_launch_description():
         ]
     )
 
-
     return LaunchDescription([
         DeclareLaunchArgument(
             robot_ip_parameter_name,

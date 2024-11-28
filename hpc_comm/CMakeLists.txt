@@ -40,6 +40,9 @@ include_directories(
 # add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
 # ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
 
+add_executable(test_client src/test_client.cpp)
+ament_target_dependencies(test_client rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs sensor_msgs matrix_msgs)
+
 add_executable(search_node src/search.cpp)
 ament_target_dependencies(search_node rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs sensor_msgs matrix_msgs)
 
@@ -66,6 +69,8 @@ target_include_directories(
 
 )
 
+target_include_directories(test_client PUBLIC include include/hpc_comm ${tf2_INCLUDE_DIRS} )
+
 # target_link_libraries(blaster2voxel_conv grid)
 
 # target_include_directories(
@@ -81,7 +86,7 @@ target_include_directories(
 
 include_directories(/home/mithril)
 
-install(TARGETS search_node #blaster2voxel_conv
+install(TARGETS search_node test_client #blaster2voxel_conv
 LIBRARY DESTINATION lib/${PROJECT_NAME}
 RUNTIME DESTINATION lib/${PROJECT_NAME})
 
