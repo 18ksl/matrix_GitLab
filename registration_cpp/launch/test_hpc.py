@@ -112,7 +112,7 @@ def generate_launch_description():
         Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['test_hpc_controller', "-c", "/controller_manager"],
+            arguments=['hpc_response_controller', "-c", "/controller_manager"],
             output='screen',
         ),
         IncludeLaunchDescription(
@@ -131,16 +131,22 @@ def generate_launch_description():
             arguments=['--display-config', rviz_file],
             condition=IfCondition(use_rviz)
         ),
+        Node(
+            package='hpc_comm',
+            executable='test_client',
+            output='screen',
+        ),
+        Node(
+            package='hpc_comm',
+            executable='search_node',
+            output='screen',
+        ),
         
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='mocaptransform_bcr',
-        #     output='screen',
-        # ),
-        # Node(
-        #     package='vicontransformpub_cpp',
-        #     executable='transform_pub',
-        #     output='screen',
-        # ),
+        Node(
+            package='vicontransformpub_cpp',
+            executable='mocaptransform_bcr',
+            output='screen',
+        ),
+
 
     ])
