@@ -37,7 +37,16 @@ add_subdirectory(franky)
 #         include
 #         ${EIGEN3_INCLUDE_DIRS}
 # )
+add_executable(christmas src/christmas.cpp)
+ament_target_dependencies(christmas Eigen3)
 
+target_link_libraries(christmas franky)
+
+
+install(TARGETS
+  christmas
+  DESTINATION lib/${PROJECT_NAME}
+)
 
 add_executable(testfranky src/testfranky.cpp)
 ament_target_dependencies(testfranky Eigen3)
@@ -48,10 +57,10 @@ target_link_libraries(testfranky franky)
 add_library(fkin SHARED src/fkin.cpp)
 ament_target_dependencies(fkin Eigen3)
 
-add_executable(searchresp src/search_resp.cpp)
-ament_target_dependencies(searchresp rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros)
-target_link_libraries(searchresp fkin)
-target_link_libraries(searchresp franky)
+# add_executable(searchresp src/search_resp.cpp)
+# ament_target_dependencies(searchresp rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros)
+# target_link_libraries(searchresp fkin)
+# target_link_libraries(searchresp franky)
 
 set_target_properties(fkin PROPERTIES
     BUILD_RPATH "${CMAKE_BUILD_PREFIX}/lib"
@@ -84,6 +93,16 @@ target_include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/franky/examples/
 )
 
+target_include_directories(
+  christmas
+  PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/include/lut_gen_cpp
+  ${EIGEN3_INCLUDE_DIRS}
+  ${CMAKE_CURRENT_SOURCE_DIR}/franky/include/
+  ${CMAKE_CURRENT_SOURCE_DIR}/franky/examples/
+)
+
 # target_include_directories(
 #   ikin
 #   PUBLIC
@@ -93,13 +112,13 @@ target_include_directories(
 
 # )
 
-target_include_directories(
-  searchresp
-  PUBLIC
-  include
-  ${EIGEN3_INCLUDE_DIRS}
-  # include/lut_gen_cpp
-)
+# target_include_directories(
+#   searchresp
+#   PUBLIC
+#   include
+#   ${EIGEN3_INCLUDE_DIRS}
+#   # include/lut_gen_cpp
+# )
 
 # Export include directories
 ament_export_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -115,7 +134,7 @@ ament_export_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 install(TARGETS
 # ikin
 testfranky
-searchresp
+# searchresp
 DESTINATION lib/${PROJECT_NAME}
 )
 

@@ -71,7 +71,6 @@ namespace franka_registration_controllers
             }
         }
         auto trajectory_time = this->get_node()->now() - start_time_;
-        Ruckig<7> otg(0.001);
         // Create dummy variable
         Vector7d target_pos;
         if ((current_buf.counter < current_buf.size) && (current_buf.flag))
@@ -109,7 +108,7 @@ namespace franka_registration_controllers
             input.max_jerk = jerk_limits;
         }
 
-        if (otg.update(input, output) == Result::Working)
+        if (this->otg->update(input, output) == Result::Working)
         {
             // RCLCPP_INFO(get_node()->get_logger(), "WORKING");
 
@@ -213,7 +212,7 @@ namespace franka_registration_controllers
             d_gains_(i) = d_gains.at(i);
             k_gains_(i) = k_gains.at(i);
         }
-
+        this->otg = std::make_unique<ruckig::Ruckig<7>>(0.001);
         return CallbackReturn::SUCCESS;
     }
 

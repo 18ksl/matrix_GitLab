@@ -113,6 +113,7 @@ namespace franka_registration_controllers
         const std::array<double, 7> accel_limits = {15, 7.5, 10, 12.5, 15, 20, 20};
         const std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
         const std::array<double, 7> torque_limits = {87, 87, 87, 87, 12, 12, 12};
+        std::unique_ptr<ruckig::Ruckig<7>> otg; // Ensure this is declared here
         OutputParameter<7> output;
         InputParameter<7> input;
     };

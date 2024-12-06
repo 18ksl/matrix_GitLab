@@ -146,8 +146,8 @@ public:
         // //Timer to test search requests to HPC
         if (flag)
         {
-            timer_ = this->create_wall_timer(
-                10000ms, std::bind(&SearchNode::update_timer, this));
+            // timer_ = this->create_wall_timer(
+            //     10000ms, std::bind(&SearchNode::update_timer, this));
         }
 
         // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
@@ -357,7 +357,7 @@ private:
         {
             RCLCPP_INFO(this->get_logger(), "NON COLINEAR POSE ESTIMATE");
 
-            vector_t qet = vec_sub(vec_mult(-df, orientation_z), vec_B_EE);
+            vector_t qet = vec_sub(vec_mult(-FRANKA_df, orientation_z), vec_B_EE);
             vector_t eta = get_eta_vector(vec_B_EE, qet); // is e, endt?? and is o, qet?? gonna assume so but idk goddamit jose
             vector_t eps = get_epsilon_vector(orientation_z, eta);
 
@@ -645,12 +645,15 @@ private:
 
             requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
             RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
-            requestMsg.target = target_loc;
-            memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
-            
+            // requestMsg.target = target_loc;
             // old request used to keep end effector in place
-            // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
+            requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
 
+            RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+
+            memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
+
+            
             // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
             for (int i = 0; i < saved_request.dartlist.length; i++)
             {
