@@ -64,11 +64,11 @@ namespace franka_registration_controllers
             RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
             // Check if target position is safe
-            if (!is_height_safe(target_pos))
-            {
-                // RCLCPP_ERROR(get_node()->get_logger(), "Target position below minimum height! Stopping movement.");
-                // return controller_interface::return_type::ERROR;
-            }
+            // if (!is_height_safe(target_pos))
+            // {
+            //     // RCLCPP_ERROR(get_node()->get_logger(), "Target position below minimum height! Stopping movement.");
+            //     // return controller_interface::return_type::ERROR;
+            // }
         }
         auto trajectory_time = this->get_node()->now() - start_time_;
         // Create dummy variable
@@ -91,9 +91,9 @@ namespace franka_registration_controllers
             {
                 // RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter == PATH SIZE");
 
-                input.target_velocity = {0, 0, 0, 0, 0, 0, 0}; //{speed_factor * vel_limits[0], speed_factor * vel_limits[1], speed_factor * vel_limits[2], speed_factor * vel_limits[3], speed_factor * vel_limits[4], speed_factor * vel_limits[5], speed_factor * vel_limits[6]};
+                input.target_velocity = {0, 0, 0, 0, 0, 0, 0}; 
                 // set target acceleration at point to be 0
-                input.target_acceleration = {0, 0, 0, 0, 0, 0, 0}; //{speed_factor * accel_limits[0], speed_factor * accel_limits[1], speed_factor * accel_limits[2], speed_factor * accel_limits[3], speed_factor * accel_limits[4], speed_factor * accel_limits[5], speed_factor * accel_limits[6]};
+                input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
             }
             else
             {

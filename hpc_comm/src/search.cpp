@@ -116,18 +116,19 @@ public:
                         ex.what());
             return;
         }
+        RCLCPP_INFO(this->get_logger(), "Transform: w=%.3f, x=%.3f, y=%.3f, z=%.3f", t.transform.rotation.w, t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z);
 
         T.block(0, 0, 3, 3) = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
         T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
 
-        while (!tf_buffer_->canTransform("panda_link0", "panda_link8", tf2::TimePointZero, 0ms) && rclcpp::ok())
+        while (!tf_buffer_->canTransform("panda_link0", "panda_link7", tf2::TimePointZero, 0ms) && rclcpp::ok())
         {
         }
 
         try
         {
-            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link7", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
@@ -141,17 +142,16 @@ public:
         saved_request.start.orientation.y = t.transform.rotation.y;
         saved_request.start.orientation.z = t.transform.rotation.z;
         saved_request.start.orientation.w = t.transform.rotation.w;
+        RCLCPP_INFO(this->get_logger(), "Saved Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
         RCLCPP_INFO(this->get_logger(), "updated start pose");
 
-        // //Timer to test search requests to HPC
+        // Timer to test search requests to HPC
         if (flag)
         {
-            // timer_ = this->create_wall_timer(
-            //     10000ms, std::bind(&SearchNode::update_timer, this));
+            set_target_loc();
+            timer_ = this->create_wall_timer(
+                10000ms, std::bind(&SearchNode::update_timer, this));
         }
-
-        // joints_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
-        //     "franka/joint_states", 10, std::bind(&SearchNode::joint_update, this, std::placeholders::_1));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -221,8 +221,6 @@ private:
         send(soc, &initMsg, sizeof(msg_init_t), 0);
 
         sent_req_flag = false;
-
-        // send(soc, init_buff, n_init_buff, 0);
 
         // return 0;
 
@@ -556,14 +554,20 @@ private:
     void update_timer()
     {
         RCLCPP_INFO(this->get_logger(), "update timer");
-        // this function updates the timer to flip the target location and then performs a search request
-        if (flip)
-            target_loc = {30.0, -5.0, 59.0};
-        else if (!flip)
-            target_loc = {30.0, 5.0, 59.0};
+        set_target_loc();
         flip = !flip;
         RCLCPP_INFO(this->get_logger(), "flip status: %s", flip ? "true" : "false");
         search_request();
+    }
+    // this function sets the target location
+    void set_target_loc()
+    {
+        RCLCPP_INFO(this->get_logger(), "set target loc");
+
+        if (flip)
+            target_loc = {30.0, -30.0, 70.0};
+        else if (!flip)
+            target_loc = {30.0, 30.0, 70.0};
     }
 
     void search_request()
@@ -645,15 +649,15 @@ private:
 
             requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
             RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
-            // requestMsg.target = target_loc;
+            RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
+            requestMsg.target = target_loc;
             // old request used to keep end effector in place
-            requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
+            // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
 
             RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
             memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
 
-            
             // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
             for (int i = 0; i < saved_request.dartlist.length; i++)
             {
@@ -674,6 +678,7 @@ private:
             // RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
 
             requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
+            RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
             size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
             size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
             // printf("Packed Size: %ld\n", msg_size);
@@ -700,7 +705,7 @@ private:
             msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
             // Receive main message
             recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
-            // sent_req_flag = false;
+            sent_req_flag = false;
             // Allocate and receive the path
             pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
             ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
@@ -715,7 +720,7 @@ private:
                     {
                         vec.q[j] = pResp->path[i].joints[j];
                     }
-                    // RCLCPP_INFO(this->get_logger(), "path: %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
+                    // RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
 
                     // // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
                     response.path.push_back(vec);
