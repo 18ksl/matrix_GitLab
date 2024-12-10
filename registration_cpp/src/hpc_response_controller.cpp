@@ -73,7 +73,7 @@ namespace franka_registration_controllers
         auto trajectory_time = this->get_node()->now() - start_time_; // calculate current time since trajectory started
         // Create dummy variable
         Vector7d target_pos;
-        RCLCPP_INFO(get_node()->get_logger(), "Current buffer counter: %d, Current buffer size: %d", current_buf.counter, current_buf.size);
+        // RCLCPP_INFO(get_node()->get_logger(), "Current buffer counter: %d, Current buffer size: %d", current_buf.counter, current_buf.size);
         // if there are more positions to move to, and there is a new position set...
         if ((current_buf.counter < current_buf.size) && (current_buf.flag))
         {
@@ -164,8 +164,7 @@ namespace franka_registration_controllers
 
             if (current_buf.counter < current_buf.size)
             {
-                RCLCPP_INFO(get_node()->get_logger(), "     INCREMENTED");
-
+                // RCLCPP_INFO(get_node()->get_logger(), "     INCREMENTED");
                 current_buf.counter++;
                 current_buf.flag = true;
                 start_time_ = this->get_node()->now();
@@ -299,7 +298,6 @@ namespace franka_registration_controllers
             }
             current_buf.counter = 0;
             start_time_ = this->get_node()->now();
-            // RCLCPP_INFO(get_node()->get_logger(), "current_buf.flag true");
             current_buf.flag = true;
         }
     }

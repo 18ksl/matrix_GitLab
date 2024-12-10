@@ -695,7 +695,7 @@ private:
             }
 
             // END Send Request
-
+            FREE(requestMsg.packed_grid);
             // printf("Request sent_req_flag at %lld\n", request_time);
             // printf("Took %lld ms to generate request\n", request_time - time_request_init);
 
@@ -711,6 +711,8 @@ private:
             // Allocate and receive the path
             pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
             ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
+            matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
+            matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
 
             if ((receive != -1) && (receive != 0))
             {
@@ -743,6 +745,8 @@ private:
             //     close(soc);
             grid_free(&pGrid);
             FREE(iteration_times);
+            FREE(pResp->path);
+            FREE(pResp);
         }
     }
 
@@ -800,9 +804,7 @@ private:
     vector_t target_loc;
     Eigen::Matrix4d T;
     bool sent_req_flag = false;
-    bool flip = false;                     // boolean to decide if target should be left or right
-    matrix_msgs::msg::Searchresp response; // = matrix_msgs::msg::Searchresp();
-    matrix_msgs::msg::Vector7 vec;         // = matrix_msgs::msg::Vector7();
+    bool flip = false; // boolean to decide if target should be left or right
     matrix_msgs::msg::Searchreq saved_request;
     sensor_msgs::msg::JointState joints;
 };
