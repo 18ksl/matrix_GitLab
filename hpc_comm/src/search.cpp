@@ -152,7 +152,7 @@ public:
         {
             set_target_loc();
             timer_ = this->create_wall_timer(
-                10000ms, std::bind(&SearchNode::update_timer, this));
+                5000ms, std::bind(&SearchNode::update_timer, this));
         }
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
@@ -569,7 +569,7 @@ private:
         if (flip)
             target_loc = {30.0, -30.0, 70.0};
         else if (!flip)
-            target_loc = {30.0, 30.0, 70.0};
+            target_loc = {30.0, 20.0, 70.0};
     }
 
     void search_request()

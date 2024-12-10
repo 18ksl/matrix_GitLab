@@ -25,8 +25,7 @@ namespace franka_registration_controllers
         typedef struct
         {
             std::vector<Vector7d> path;
-            int counter;
-            int size;
+            size_t counter;
             bool flag;
 
         } buffer_t;
@@ -97,7 +96,7 @@ namespace franka_registration_controllers
         rclcpp::Time start_time_;
         double speed_factor = 1.0;
         double intermediate_factor =0.0; //parameter to control the intermediate waypoint speeds
-        double vel_factor=0.95;
+        double vel_factor=0.90;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
         void updateJointStates();
