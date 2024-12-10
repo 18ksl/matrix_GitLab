@@ -60,17 +60,17 @@ hpc_response_controller:
       - 600.0
       - 600.0
       - 600.0
+      - 350.0
       - 250.0
       - 150.0
-      - 50.0
     d_gains:
-      - 60.0
-      - 60.0
-      - 60.0
-      - 60.0
-      - 20.0
-      - 20.0
+      - 30.0
+      - 30.0
+      - 30.0
+      - 30.0
       - 10.0
+      - 10.0
+      - 5.
 joint_impedance_example_controller:
   ros__parameters:
     arm_id: panda

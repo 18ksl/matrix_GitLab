@@ -100,6 +100,8 @@ public:
 
         geometry_msgs::msg::TransformStamped t;
 
+        std::this_thread::sleep_for(5s);
+
         bool flag = false;
         // initialize transform from robot base to mocap to find dart locations wrt robot base
         while (!tf_buffer_->canTransform("world", "panda_link0", tf2::TimePointZero, 0ms) && rclcpp::ok())

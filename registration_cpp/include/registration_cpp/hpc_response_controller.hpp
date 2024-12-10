@@ -96,6 +96,8 @@ namespace franka_registration_controllers
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
         double speed_factor = 1.0;
+        double intermediate_factor =0.0; //parameter to control the intermediate waypoint speeds
+        double vel_factor=0.95;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
         void updateJointStates();
@@ -107,13 +109,13 @@ namespace franka_registration_controllers
         void searchresp_callback(const matrix_msgs::msg::Searchresp &msg);
         double q_diff(const Vector7d &v1, const Vector7d &v2);
         bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
-        const std::array<double, 7> pos_position_limits = {2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973};
-        const std::array<double, 7> neg_position_limits = {-2.8973, -1.7628, -2.8973, -3.0718, -2.8973, -0.0175, -2.8973};
-        const std::array<double, 7> vel_limits = {0.15 * 2.1750, 0.15 * 2.1750, 0.15 * 2.1750, 0.15 * 2.1750, 0.15 * 2.6100, 0.15 * 2.6100, 0.15 * 2.6100};
-        const std::array<double, 7> accel_limits = {15, 7.5, 10, 12.5, 15, 20, 20};
+        const std::array<double, 7> pos_position_limits = {2.7520, 1.6781, 2.7520, -0.0662, 2.7520, 3.5764, 2.7520};
+        const std::array<double, 7> neg_position_limits = {-2.7520, -1.6781, -2.7520, -2.9083, -2.7520, -0.0166, -2.7520};
+        const std::array<double, 7> vel_limits = { 2.1750 * vel_factor,  2.1750 * vel_factor,  2.1750 * vel_factor,  2.1750 * vel_factor,  2.6100 * vel_factor,  2.6100 * vel_factor,  2.6100 * vel_factor};
+        const std::array<double, 7> accel_limits = {15 * speed_factor, 7.5 * speed_factor, 10 * speed_factor, 12.5 * speed_factor, 15 * speed_factor, 20 * speed_factor, 20 * speed_factor};
         const std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
         const std::array<double, 7> torque_limits = {87, 87, 87, 87, 12, 12, 12};
-        std::unique_ptr<ruckig::Ruckig<7>> otg; // Ensure this is declared here
+        std::unique_ptr<ruckig::Ruckig<7>> otg;
         OutputParameter<7> output;
         InputParameter<7> input;
     };
