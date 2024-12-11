@@ -10,6 +10,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
+#include "matrix_msgs/msg/dart.hpp"
 #include "matrix_msgs/msg/dartlist.hpp"
 #include "matrix_msgs/msg/searchreq.hpp"
 #include "ros2_vicon_cpp/msg/objectros.hpp"
@@ -43,6 +44,20 @@ public:
         col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("dart_check", 1);
+
+        while (!tf_buffer_->canTransform("world", "panda_link0", tf2::TimePointZero, 0ms) && rclcpp::ok())
+        {
+        }
+
+        try
+        {
+            t = tf_buffer_->lookupTransform("world", "panda_link0", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+        }
     }
 
 private:
@@ -224,19 +239,41 @@ private:
         remove_outdated_darts();
         dart_pub->publish(dartlist);
     }
+    // checks if dart is within robot workspace to remove markers caused by reflections off robot itself
+    bool is_within_workspace(const matrix_msgs::msg::Dart &dart)
+    {
+        Eigen::Vector3d dartPos(dart.pos.x, dart.pos.y, dart.pos.z);
+        Eigen::Vector3d tPos(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
+        Eigen::Vector3d distance = dartPos - tPos;
+        // RCLCPP_INFO(this->get_logger(), "t.transform.translation: (%f, %f, %f)", t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
+        // RCLCPP_INFO(this->get_logger(), "dartPos: (%f, %f, %f)", dartPos(0), dartPos(1), dartPos(2));
+        // RCLCPP_INFO(this->get_logger(), "Distance: (%f, %f, %f)", distance(0), distance(1), distance(2));
+        // returns true if distance is less than value in X || Y || Z
+        return std::abs(distance(0)) < 0.8 && std::abs(distance(1)) < 0.8 && std::abs(distance(2)) < 1.2;
+    }
+    bool is_valid_name_and_time(const matrix_msgs::msg::Dart &dart)
+    {
+        const rclcpp::Duration timeout(3, 0); // 3-second threshold
 
+        auto current_time = this->get_clock()->now();
+        // if dart name is not empty AND the dart has been updated within the last 3 seconds, return true
+        return (!dart.name.empty() && (current_time - dart.header.stamp) <= timeout);
+    }
     void remove_outdated_darts()
     {
-        auto current_time = this->get_clock()->now();
-        const rclcpp::Duration timeout(3, 0); // 3-second threshold
 
         int validIndex = 0;
 
         for (int i = 0; i < dartlist.length; ++i)
         {
-            // Check if the dart is valid and within the timeout period
-            if (!dartlist.dart[i].name.empty() && (current_time - dartlist.dart[i].header.stamp) <= timeout)
+            // Check if the dart should be removed based on the given conditions
+            bool should_remove = !is_valid_name_and_time(dartlist.dart[i]) ||
+                                 is_within_workspace(dartlist.dart[i]);
+
+            if (!should_remove)
             {
+                // RCLCPP_INFO(this->get_logger(), "Dart %d is valid and within workspace", i);
+
                 // Move valid dart to the front
                 if (validIndex != i)
                 {
@@ -739,6 +776,7 @@ private:
     bool timer_active_ = false;
     // Eigen::Vector3d dartPos, dartDir;
     Eigen::Vector4d Tq;
+    geometry_msgs::msg::TransformStamped t;
     // std::array<darts_t, 10> darts;
 };
 

@@ -21,7 +21,15 @@ namespace franka_registration_controllers
     {
     public:
         using Vector7d = Eigen::Matrix<double, 7, 1>;
-
+        // DH parameters
+        const double dhparams[7][4] = {
+            {0.0, 33.3, -M_PI_2, 0.0},
+            {0.0, 0.0, M_PI_2, 0.0},
+            {8.25, 31.6, M_PI_2, 0.0},
+            {-8.25, 0.0, -M_PI_2, 0.0},
+            {0.0, 38.4, M_PI_2, 0.0},
+            {8.8, 0.0, M_PI_2, 0.0},
+            {0.0, 0.0, 0.0, 0.0}};
         typedef struct
         {
             std::vector<Vector7d> path;
@@ -46,39 +54,33 @@ namespace franka_registration_controllers
         {
             // Only check minimum height
             double height = calculate_end_effector_height(target_position);
-            const double SAFETY_MARGIN = 0.02;  // 2cm safety margin
+            const double SAFETY_MARGIN = 0.02; // 2cm safety margin
             return (height >= (MIN_HEIGHT + SAFETY_MARGIN));
         }
 
-        double calculate_end_effector_height(const Vector7d& joint_positions) {
-            // DH parameters for Franka Emika Panda (to panda_link8)
-            const double d1 = 0.333;   // Base to joint 1
-            const double d3 = 0.316;   // Joint 2 to 3
-            const double d5 = 0.384;   // Joint 4 to 5
-            const double d7 = 0.107;   // Joint 6 to 7
-            const double d8 = 0.103;   // Joint 7 to panda_link8 (end effector)
-            const double a4 = 0.0825;  // Joint 3 to 4 x-offset
-            const double a5 = -0.0825; // Joint 4 to 5 x-offset
-            const double a7 = 0.088;   // Joint 6 to 7 x-offset
+        double calculate_end_effector_height(const Vector7d &joint_positions)
+        {
+            double z = 0.0;           // Initialize height at the base of the robot
+            double current_cos = 1.0; // Cumulative cosine for rotations around the x-axis
+            double current_sin = 0.0; // Cumulative sine for rotations around the x-axis
 
-            double q2 = joint_positions(1);
-            double q3 = joint_positions(2);
-            double q4 = joint_positions(3);
-            double q5 = joint_positions(4);
+            for (int i = 0; i < 7; ++i)
+            {
+                double a = dhparams[i][0];
+                double d = dhparams[i][1];
+                double alpha = dhparams[i][2];
+                double theta = dhparams[i][3] + joint_positions[i]; // Add joint angle to DH theta
 
-            // Calculate z-component using forward kinematics
-            double z = d1;  // Start with base height
+                // Add the contribution of d to the z-coordinate
+                z += d * current_cos;
 
-            // Accumulate z-component through the kinematic chain
-            z += -d3 * sin(q2);
-            z += d5 * cos(q2 + q3);
-            z += d7 * cos(q2 + q3 + q4);
-            z += d8 * cos(q2 + q3 + q4 + q5);
+                // Update cumulative rotation
+                double next_cos = current_cos * cos(alpha) - current_sin * sin(alpha);
+                double next_sin = current_sin * cos(alpha) + current_cos * sin(alpha);
 
-            // Add contributions from x-offsets
-            z += a4 * sin(q2 + q3);
-            z += a5 * sin(q2 + q3 + q4);
-            z += a7 * sin(q2 + q3 + q4 + q5);
+                current_cos = next_cos;
+                current_sin = next_sin;
+            }
 
             return z;
         }
@@ -94,9 +96,8 @@ namespace franka_registration_controllers
         Vector7d d_gains_;
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
-        double speed_factor = 1.0;
-        double intermediate_factor =0.0; //parameter to control the intermediate waypoint speeds
-        double vel_factor=0.90;
+        double speed_factor = 0.5;
+        double vel_factor = 0.90;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
         void updateJointStates();
@@ -110,7 +111,7 @@ namespace franka_registration_controllers
         bool is_new_path(std::vector<Vector7d> &path1, std::vector<Vector7d> &path2, int size1, int size2);
         const std::array<double, 7> pos_position_limits = {2.7520, 1.6781, 2.7520, -0.0662, 2.7520, 3.5764, 2.7520};
         const std::array<double, 7> neg_position_limits = {-2.7520, -1.6781, -2.7520, -2.9083, -2.7520, -0.0166, -2.7520};
-        const std::array<double, 7> vel_limits = { 2.1750 * vel_factor,  2.1750 * vel_factor,  2.1750 * vel_factor,  2.1750 * vel_factor,  2.6100 * vel_factor,  2.6100 * vel_factor,  2.6100 * vel_factor};
+        const std::array<double, 7> vel_limits = {2.1750 * vel_factor, 2.1750 * vel_factor, 2.1750 * vel_factor, 2.1750 * vel_factor, 2.6100 * vel_factor, 2.6100 * vel_factor, 2.6100 * vel_factor};
         const std::array<double, 7> accel_limits = {15 * speed_factor, 7.5 * speed_factor, 10 * speed_factor, 12.5 * speed_factor, 15 * speed_factor, 20 * speed_factor, 20 * speed_factor};
         const std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
         const std::array<double, 7> torque_limits = {87, 87, 87, 87, 12, 12, 12};

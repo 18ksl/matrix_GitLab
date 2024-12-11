@@ -60,8 +60,6 @@ extern "C"
 #define ELBOW_POSITIONS 8U
 #endif
 
-// Number of iterations to send and recv grid + responce
-#define LOOP_ITERATIONS 100
 using namespace std::chrono_literals;
 using namespace Eigen;
 class SearchNode : public rclcpp::Node
@@ -118,7 +116,7 @@ public:
                         ex.what());
             return;
         }
-        RCLCPP_INFO(this->get_logger(), "Transform: w=%.3f, x=%.3f, y=%.3f, z=%.3f", t.transform.rotation.w, t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z);
+        // RCLCPP_INFO(this->get_logger(), "Transform: w=%.3f, x=%.3f, y=%.3f, z=%.3f", t.transform.rotation.w, t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z);
 
         T.block(0, 0, 3, 3) = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
         T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
@@ -144,8 +142,8 @@ public:
         saved_request.start.orientation.y = t.transform.rotation.y;
         saved_request.start.orientation.z = t.transform.rotation.z;
         saved_request.start.orientation.w = t.transform.rotation.w;
-        RCLCPP_INFO(this->get_logger(), "Saved Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
-        RCLCPP_INFO(this->get_logger(), "updated start pose");
+        // RCLCPP_INFO(this->get_logger(), "Saved Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
+        // RCLCPP_INFO(this->get_logger(), "updated start pose");
 
         // Timer to test search requests to HPC
         if (flag)
@@ -355,7 +353,7 @@ private:
         // }
         // else
         {
-            RCLCPP_INFO(this->get_logger(), "NON COLINEAR POSE ESTIMATE");
+            // RCLCPP_INFO(this->get_logger(), "NON COLINEAR POSE ESTIMATE");
 
             vector_t qet = vec_sub(vec_mult(-FRANKA_df, orientation_z), vec_B_EE);
             vector_t eta = get_eta_vector(vec_B_EE, qet); // is e, endt?? and is o, qet?? gonna assume so but idk goddamit jose
@@ -495,6 +493,7 @@ private:
     // Function to calculate the shortest displacement vector between two lines
     Vector3d shortestDisplacementBetweenLines(const Line &line1, const Line &line2)
     {
+        const double cylinderRadius = 0.1;
         Vector3d p1 = line1.point;
         Vector3d p2 = line2.point;
         Vector3d dee1 = line1.direction.normalized();
@@ -505,14 +504,26 @@ private:
         double crossMag = d1_cross_d2.norm();
 
         // If the lines are parallel, calculate perpendicular distance vector
+        Vector3d shortestDisp;
         if (crossMag == 0)
         {
-            return p1p2 - p1p2.dot(dee1) * dee1;
+            shortestDisp = p1p2 - p1p2.dot(dee1) * dee1; // Perpendicular vector
+        }
+        else
+        {
+            // Calculate the displacement vector between skew lines
+            shortestDisp = (p1p2.cross(dee2).cross(dee1)).normalized() *
+                           (p1p2.dot(d1_cross_d2) / crossMag);
         }
 
-        // Calculate the displacement vector between skew lines
-        double t = (p1p2.dot(d1_cross_d2) / crossMag);
-        return (p1p2.cross(dee2).cross(dee1)).normalized() * t;
+        // If the displacement vector magnitude is within the cylinder radius, adjust the output
+        if (shortestDisp.norm() <= cylinderRadius)
+        {
+            // Return vector to the surface of the cylinder
+            return shortestDisp.normalized() * (shortestDisp.norm() - cylinderRadius);
+        }
+
+        return shortestDisp; // Outside cylinder
     }
 
     // Function to calculate the minimum shift required to avoid obstacles
@@ -546,7 +557,7 @@ private:
 
     void update_request(const matrix_msgs::msg::Searchreq &msg)
     {
-        RCLCPP_INFO(this->get_logger(), "update request");
+        // RCLCPP_INFO(this->get_logger(), "update request");
 
         // this function updates saved search request and then performs a search request
         saved_request = msg;
@@ -555,16 +566,16 @@ private:
 
     void update_timer()
     {
-        RCLCPP_INFO(this->get_logger(), "update timer");
+        // RCLCPP_INFO(this->get_logger(), "update timer");
         set_target_loc();
         flip = !flip;
-        RCLCPP_INFO(this->get_logger(), "flip status: %s", flip ? "true" : "false");
+        // RCLCPP_INFO(this->get_logger(), "flip status: %s", flip ? "true" : "false");
         search_request();
     }
     // this function sets the target location
     void set_target_loc()
     {
-        RCLCPP_INFO(this->get_logger(), "set target loc");
+        // RCLCPP_INFO(this->get_logger(), "set target loc");
 
         if (flip)
             target_loc = {30.0, -30.0, 70.0};
@@ -576,7 +587,8 @@ private:
     {
         if (!sent_req_flag)
         {
-            RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
+            // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
+            RCLCPP_INFO(this->get_logger(), "LENGTH %d", saved_request.dartlist.length);
 
             /****************** BEGIN GET DART INFO *********************/
             for (int i = 0; i < saved_request.dartlist.length; i++)
@@ -590,7 +602,7 @@ private:
                     {temp(0), temp(1), temp(2)},
                     &ray_values[i * RAY_LEN], SIZE_X);
             }
-            RCLCPP_INFO(this->get_logger(), "DART INFO");
+            // RCLCPP_INFO(this->get_logger(), "DART INFO");
 
             /****************** END GET DART INFO *********************/
 
@@ -602,28 +614,20 @@ private:
 
             /****************** END GRID INIT *********************/
 
-            // Get the time before the transmit loop starts
-            long long time_init = UTCTimeMS();
-
-            long long *iteration_times = (long long *)malloc(LOOP_ITERATIONS * sizeof(long long));
-            long long max_time = 0, min_time = 9999999;
-            int max_time_iter = 0, min_time_iter = 0;
-            int iter = 0;
-
-            long long time_request_init = UTCTimeMS();
             memset(pGrid->array, 1, sizeof(pGrid->array));
 
-            RCLCPP_INFO(this->get_logger(), "GRID SET");
+            // RCLCPP_INFO(this->get_logger(), "GRID SET");
 
             // Check darts and record only those within bounds
             for (int j = 0; j < saved_request.dartlist.length; j++)
             {
-                // Get dart's initial position
+                // Get dart's initial position, in [m]
                 Eigen::Vector4d temp = T * Eigen::Vector4d(saved_request.dartlist.dart[j].pos.x, saved_request.dartlist.dart[j].pos.y, saved_request.dartlist.dart[j].pos.z, 1);
+                // ray is stored in cm voxels, so need to convert from m to cm
 
-                double pos_x = temp(0) / 100.0;
-                double pos_y = temp(1) / 100.0;
-                double pos_z = temp(2) / 100.0;
+                double pos_x = temp(0) * 100;
+                double pos_y = temp(1) * 100;
+                double pos_z = temp(2) * 100;
 
                 for (int i = 0; i < RAY_LEN; i++)
                 {
@@ -650,13 +654,13 @@ private:
             requestMsg.header.msgtype = eMSGREQUEST;
 
             requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
-            RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
-            RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
+            // RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+            // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
             requestMsg.target = target_loc;
             // old request used to keep end effector in place
             // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
 
-            RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+            // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
             memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
 
@@ -680,12 +684,12 @@ private:
             // RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
 
             requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
-            RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
+            // RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
             size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
             size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
             // printf("Packed Size: %ld\n", msg_size);
 
-            long long request_time = UTCTimeMS();
+            // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
 
             if (!sent_req_flag)
             {
@@ -693,6 +697,7 @@ private:
                 send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
                 sent_req_flag = true;
             }
+            // RCLCPP_INFO(this->get_logger(), "sent to cluster");
 
             // END Send Request
             FREE(requestMsg.packed_grid);
@@ -706,6 +711,7 @@ private:
 
             msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
             // Receive main message
+            // RCLCPP_INFO(this->get_logger(), "receive main msg");
             recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
             sent_req_flag = false;
             // Allocate and receive the path
@@ -743,8 +749,8 @@ private:
 
             // if (sent_req_flag)
             //     close(soc);
-            grid_free(&pGrid);
-            FREE(iteration_times);
+            // grid_free(&pGrid);
+            // FREE(iteration_times);
             FREE(pResp->path);
             FREE(pResp);
         }

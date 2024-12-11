@@ -64,11 +64,7 @@ namespace franka_registration_controllers
         //     RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
         //     // Check if target position is safe
-        //     // if (!is_height_safe(target_pos))
-        //     // {
-        //     //     // RCLCPP_ERROR(get_node()->get_logger(), "Target position below minimum height! Stopping movement.");
-        //     //     // return controller_interface::return_type::ERROR;
-        //     // }
+
         // }
         auto trajectory_time = this->get_node()->now() - start_time_; // calculate current time since trajectory started
         // Create dummy variable
@@ -84,6 +80,13 @@ namespace franka_registration_controllers
 
             current_buf.flag = false;
 
+            // check height
+            if (!is_height_safe(target_pos))
+            {
+                throw std::runtime_error("HEIGHT LIMIT");
+                return controller_interface::return_type::ERROR;
+            }
+
             // Set ruckig inputs
             input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};
             input.current_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
@@ -93,23 +96,10 @@ namespace franka_registration_controllers
             // set target position
             input.target_position = {target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6)};
 
-            // select target velocity to be a fraction of velocity limit
-            if (current_buf.counter < current_buf.path.size())
-            {
-                //     // RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter NOT == PATH SIZE");
+            // set target velocity and acceleration at point to be 0
+            input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
+            input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
 
-                input.target_velocity = {intermediate_factor * vel_limits[0], intermediate_factor * vel_limits[1], intermediate_factor * vel_limits[2], intermediate_factor * vel_limits[3], intermediate_factor * vel_limits[4], intermediate_factor * vel_limits[5], intermediate_factor * vel_limits[6]};
-                input.target_acceleration = {intermediate_factor * accel_limits[0], intermediate_factor * accel_limits[1], intermediate_factor * accel_limits[2], intermediate_factor * accel_limits[3], intermediate_factor * accel_limits[4], intermediate_factor * accel_limits[5], intermediate_factor * accel_limits[6]};
-            }
-            else
-            // (current_buf.counter == current_buf.path.size())
-            {
-                // RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter == PATH SIZE");
-
-                input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
-                // set target acceleration at point to be 0
-                input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
-            }
             // set maximums
             input.max_velocity = vel_limits;
             input.max_acceleration = accel_limits;
@@ -271,7 +261,7 @@ namespace franka_registration_controllers
     void HPCResponseController::searchresp_callback(const matrix_msgs::msg::Searchresp &msg)
     { // callback function to listen to Search Response topic and get the entire path which is loaded into a global variable
 
-        RCLCPP_INFO(get_node()->get_logger(), "next size is %d", msg.path.size());
+        // RCLCPP_INFO(get_node()->get_logger(), "next size is %d", msg.path.size());
 
         if (is_new_path(current_buf.path, previous_buf.path, msg.path.size(), previous_buf.path.size()))
         {
