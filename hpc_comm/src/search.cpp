@@ -570,6 +570,7 @@ private:
         set_target_loc();
         flip = !flip;
         // RCLCPP_INFO(this->get_logger(), "flip status: %s", flip ? "true" : "false");
+        saved_request.dartlist = {}; // empty dartlist so it forgets any old darts
         search_request();
     }
     // this function sets the target location
@@ -745,7 +746,7 @@ private:
 
             // // printf("Got to after the loop.\n");
 
-            publisher_->publish(response);
+            // publisher_->publish(response);
 
             // if (sent_req_flag)
             //     close(soc);

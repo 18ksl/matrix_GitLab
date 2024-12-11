@@ -242,14 +242,19 @@ private:
     // checks if dart is within robot workspace to remove markers caused by reflections off robot itself
     bool is_within_workspace(const matrix_msgs::msg::Dart &dart)
     {
+        // with reference to world (mocap space origin)
         Eigen::Vector3d dartPos(dart.pos.x, dart.pos.y, dart.pos.z);
         Eigen::Vector3d tPos(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
         Eigen::Vector3d distance = dartPos - tPos;
         // RCLCPP_INFO(this->get_logger(), "t.transform.translation: (%f, %f, %f)", t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
         // RCLCPP_INFO(this->get_logger(), "dartPos: (%f, %f, %f)", dartPos(0), dartPos(1), dartPos(2));
         // RCLCPP_INFO(this->get_logger(), "Distance: (%f, %f, %f)", distance(0), distance(1), distance(2));
-        // returns true if distance is less than value in X || Y || Z
-        return std::abs(distance(0)) < 0.8 && std::abs(distance(1)) < 0.8 && std::abs(distance(2)) < 1.2;
+
+        // RCLCPP_INFO(this->get_logger(), "dist.z %0.3f p.z %0.3f", distance(2), dart.pos.z);
+        RCLCPP_INFO(this->get_logger(), "dist.z %0.3f p.z %0.3f", std::sqrt(distance(0) * distance(0) + distance(1) * distance(1)), std::sqrt(dart.pos.x * dart.pos.x + dart.pos.y * dart.pos.y));
+
+        // returns true if distance is less than value in X^2 + Y^2 <= 0.6^2 (radius of cylinder) || Z
+        return std::sqrt(distance(0) * distance(0) + distance(1) * distance(1)) <= 0.8 && std::abs(distance(2)) + 0.5 < 1.0;
     }
     bool is_valid_name_and_time(const matrix_msgs::msg::Dart &dart)
     {
@@ -266,13 +271,13 @@ private:
 
         for (int i = 0; i < dartlist.length; ++i)
         {
+            // RCLCPP_INFO(this->get_logger(), "Dart %d is within workspace: %s", i, is_within_workspace(dartlist.dart[i]) ? "true" : "false");
             // Check if the dart should be removed based on the given conditions
             bool should_remove = !is_valid_name_and_time(dartlist.dart[i]) ||
                                  is_within_workspace(dartlist.dart[i]);
 
             if (!should_remove)
             {
-                // RCLCPP_INFO(this->get_logger(), "Dart %d is valid and within workspace", i);
 
                 // Move valid dart to the front
                 if (validIndex != i)
