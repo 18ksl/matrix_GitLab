@@ -147,8 +147,8 @@ public:
         // Timer to test search requests to HPC
 
         set_target_loc();
-        timer_ = this->create_wall_timer(
-            5000ms, std::bind(&SearchNode::update_timer, this));
+        // timer_ = this->create_wall_timer(
+        //     5000ms, std::bind(&SearchNode::update_timer, this));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -496,31 +496,63 @@ private:
         Vector3d dee1 = line1.direction.normalized();
         Vector3d dee2 = line2.direction.normalized();
 
-        Vector3d p1p2 = p2 - p1;
-        Vector3d d1_cross_d2 = dee1.cross(dee2);
-        double crossMag = d1_cross_d2.norm();
+        Vector3d r = p2 - p1;
+        double d1d2 = dee1.dot(dee2);
+        double denom = 1 - d1d2 * d1d2;
 
-        // If the lines are parallel, calculate perpendicular distance vector
-        Vector3d shortestDisp;
-        if (crossMag == 0)
+        if (std::abs(denom) < 1e-10)
         {
-            shortestDisp = p1p2 - p1p2.dot(dee1) * dee1; // Perpendicular vector
-        }
-        else
-        {
-            // Calculate the displacement vector between skew lines
-            shortestDisp = (p1p2.cross(dee2).cross(dee1)).normalized() *
-                           (p1p2.dot(d1_cross_d2) / crossMag);
+            // Lines are parallel, return the perpendicular displacement
+            return r - r.dot(dee1) * dee1;
         }
 
-        // If the displacement vector magnitude is within the cylinder radius, adjust the output
-        if (shortestDisp.norm() <= cylinderRadius)
+        double t1 = (r.dot(dee1) - r.dot(dee2) * d1d2) / denom;
+        double t2 = (r.dot(dee2) - r.dot(dee1) * d1d2) / denom;
+
+        Vector3d closestPointLine1 = p1 + t1 * dee1;
+        Vector3d closestPointLine2 = p2 + t2 * dee2;
+
+        return closestPointLine2 - closestPointLine1;
+    }
+
+    // Optimized function to compute the shortest vector between a parabola and a line
+    Vector3d shortestVectorParabolaLine(const Vector3d &pos, const Vector3d &vel, const Vector3d &acc, const Line &line)
+    {
+        // Analytical approach to find the closest point
+        auto distanceSquared = [&](double t) -> double
         {
-            // Return vector to the surface of the cylinder
-            return shortestDisp.normalized() * (shortestDisp.norm() - cylinderRadius);
+            Vector3d parabolaPoint = pos + t * vel + 0.5 * t * t * acc;
+
+            Line parabolaLine = {parabolaPoint, Vector3d(0, 0, 1)}; // Treat the parabola point as a line along Z
+
+            Vector3d displacement = shortestDisplacementBetweenLines(parabolaLine, line);
+            return displacement.squaredNorm();
+        };
+
+        // Direct minimization by solving d(distanceSquared)/dt = 0
+        double t0 = 0.0;    // Initial guess
+        double tol = 1e-6;  // Convergence tolerance
+        double step = 1e-4; // Numerical derivative step size
+
+        // Precompute derivative function using a fixed-point iteration approach
+        auto derivative = [&](double t) -> double
+        {
+            return (distanceSquared(t + step) - distanceSquared(t - step)) / (2 * step);
+        };
+
+        double df = derivative(t0);
+        while (std::abs(df) > tol)
+        {
+            double d2f = (derivative(t0 + step) - df) / step; // Second derivative approximation
+            t0 -= df / d2f;
+            df = derivative(t0);
         }
 
-        return shortestDisp; // Outside cylinder
+        // Compute the final vector
+        Vector3d parabolaPoint = pos + t0 * vel + 0.5 * t0 * t0 * acc;
+        Line parabolaLine = {parabolaPoint, Vector3d(0, 0, 1)};
+
+        return shortestDisplacementBetweenLines(parabolaLine, line);
     }
 
     // Function to calculate the minimum shift required to avoid obstacles
@@ -535,6 +567,11 @@ private:
             Line obstacle;
             obstacle.point << dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z;
             obstacle.direction << dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z;
+            // Vector3d pos(dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z);
+            // Vector3d vel(dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z);
+            // Vector3d acc(dartlist.dart[i].acc.x, dartlist.dart[i].acc.y, dartlist.dart[i].acc.z);
+
+            // Vector3d shift = shortestVectorParabolaLine(pos, vel, acc, endEffector);
             Vector3d shift = shortestDisplacementBetweenLines(endEffector, obstacle);
             double distance = shift.norm();
 
@@ -547,7 +584,7 @@ private:
         }
         auto end_time = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
-        RCLCPP_INFO(this->get_logger(), "calculateMinshift Time taken: %lld microseconds", duration.count());
+        // RCLCPP_INFO(this->get_logger(), "calculateMinshift Time taken: %lld microseconds", duration.count());
 
         return (vector_t){minShift(0), minShift(1), minShift(2)};
     }
@@ -561,9 +598,6 @@ private:
         RCLCPP_INFO(this->get_logger(), "update request");
 
         // this function updates saved search request and then performs a search request
-        // it doesn't update the start orientation so that the original orientation is always used from when the system is first activated, to remove error
-        // saved_request.start.position = msg.start.position;
-        // saved_request.dartlist = msg.dartlist;
         saved_request = msg;
 
         search_request();
@@ -581,7 +615,7 @@ private:
     // this function sets the target location
     void set_target_loc()
     {
-        // RCLCPP_INFO(this->get_logger(), "set target loc");
+        RCLCPP_INFO(this->get_logger(), "set target loc");
 
         if (flip)
             target_loc = {30.0, -30.0, 70.0};
@@ -596,7 +630,7 @@ private:
         auto start_time = std::chrono::high_resolution_clock::now();
 
         // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
-        RCLCPP_INFO(this->get_logger(), "LENGTH %d", saved_request.dartlist.length);
+        // RCLCPP_INFO(this->get_logger(), "LENGTH %d", saved_request.dartlist.length);
         /****************** BEGIN GET DART INFO *********************/
         for (int i = 0; i < saved_request.dartlist.length; i++)
         {
@@ -611,7 +645,7 @@ private:
         }
         auto end_dart_time = std::chrono::high_resolution_clock::now();
         auto dart_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_dart_time - start_time);
-        RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
+        // RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
         // RCLCPP_INFO(this->get_logger(), "DART INFO");
 
         /****************** END GET DART INFO *********************/
@@ -664,13 +698,16 @@ private:
         requestMsg.header.msgtype = eMSGREQUEST;
 
         requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
-        // RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+        RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
         // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
-        requestMsg.target = target_loc;
-        // old request used to keep end effector in place
-        // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
 
-        // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        // set requestMsg = target_loc when the timer is active, otherwise...
+        // requestMsg.target = target_loc;
+
+        // ...use the old request used to keep end effector in place
+        requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
+
+        RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
 
@@ -681,8 +718,11 @@ private:
             {
                 Line temp;
                 temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
+                RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+
                 temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
                 requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
                 break;
             }
         }
@@ -702,7 +742,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
         auto send_end_time = std::chrono::high_resolution_clock::now();
         auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
-        RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
+        // RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
         if (!sent_req_flag)
         {
             send(soc, &requestMsg, sizeof(msg_request_t), 0);
@@ -768,10 +808,10 @@ private:
         FREE(pResp);
         auto end_time = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - send_end_time);
-        RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
+        // RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
 
         duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
-        RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
+        // RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
         // }
     }
 
