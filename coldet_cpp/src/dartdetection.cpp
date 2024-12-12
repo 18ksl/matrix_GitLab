@@ -251,17 +251,18 @@ private:
         // RCLCPP_INFO(this->get_logger(), "Distance: (%f, %f, %f)", distance(0), distance(1), distance(2));
 
         // RCLCPP_INFO(this->get_logger(), "dist.z %0.3f p.z %0.3f", distance(2), dart.pos.z);
-        RCLCPP_INFO(this->get_logger(), "dist.z %0.3f p.z %0.3f", std::sqrt(distance(0) * distance(0) + distance(1) * distance(1)), std::sqrt(dart.pos.x * dart.pos.x + dart.pos.y * dart.pos.y));
+        // RCLCPP_INFO(this->get_logger(), "dist.z %0.3f p.z %0.3f", std::sqrt(distance(0) * distance(0) + distance(1) * distance(1)), std::sqrt(dart.pos.x * dart.pos.x + dart.pos.y * dart.pos.y));
 
         // returns true if distance is less than value in X^2 + Y^2 <= 0.6^2 (radius of cylinder) || Z
-        return std::sqrt(distance(0) * distance(0) + distance(1) * distance(1)) <= 0.8 && std::abs(distance(2)) + 0.5 < 1.0;
+        return std::sqrt(distance(0) * distance(0) + distance(1) * distance(1)) <= 1.0 && distance(2) >= 0 && distance(2) <= 1.2;
     }
     bool is_valid_name_and_time(const matrix_msgs::msg::Dart &dart)
     {
-        const rclcpp::Duration timeout(3, 0); // 3-second threshold
+        const rclcpp::Duration timeout(0, 250000000); // Quarter of a second threshold
 
         auto current_time = this->get_clock()->now();
-        // if dart name is not empty AND the dart has been updated within the last 3 seconds, return true
+        // if dart name is not empty AND the dart has been updated within the last 0.25 seconds,
+        // the dart is valid, therefore return true
         return (!dart.name.empty() && (current_time - dart.header.stamp) <= timeout);
     }
     void remove_outdated_darts()
@@ -273,10 +274,10 @@ private:
         {
             // RCLCPP_INFO(this->get_logger(), "Dart %d is within workspace: %s", i, is_within_workspace(dartlist.dart[i]) ? "true" : "false");
             // Check if the dart should be removed based on the given conditions
-            bool should_remove = !is_valid_name_and_time(dartlist.dart[i]) ||
-                                 is_within_workspace(dartlist.dart[i]);
-
-            if (!should_remove)
+            bool should_remove = !is_valid_name_and_time(dartlist.dart[i]);// ||
+                                // is_within_workspace(dartlist.dart[i]);
+            // if the dart is not valid, delete it
+            if (!is_valid_name_and_time(dartlist.dart[i]))
             {
 
                 // Move valid dart to the front

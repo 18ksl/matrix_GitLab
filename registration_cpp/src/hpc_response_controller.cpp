@@ -57,23 +57,16 @@ namespace franka_registration_controllers
         const rclcpp::Duration & /*period*/)
     {
         updateJointStates(); // get new joint positions and velocities and store in q_ and dq_
-        // Add height check before processing new target
-        // if (current_buf.counter < current_buf.path.size() && current_buf.flag)
-        // {
-        //     Vector7d target_pos = current_buf.path.at(current_buf.counter);
-        //     RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
-        //     // Check if target position is safe
-
-        // }
         auto trajectory_time = this->get_node()->now() - start_time_; // calculate current time since trajectory started
         // Create dummy variable
         Vector7d target_pos;
         // RCLCPP_INFO(get_node()->get_logger(), "Current buffer counter: %d, Current buffer size: %d", current_buf.counter, current_buf.path.size());
+
         // if there are more positions to move to, and there is a new position set...
         if ((current_buf.counter < current_buf.path.size()))
         {
-            if (current_buf.flag)
+            if (current_buf.flag) // flag to represent new position
                 target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
             else
                 target_pos = q_;
@@ -105,32 +98,8 @@ namespace franka_registration_controllers
             input.max_acceleration = accel_limits;
             input.max_jerk = jerk_limits;
         }
-
-        if ((this->otg->update(input, output) == Result::Finished))
-        {
-            // RCLCPP_INFO(get_node()->get_logger(), "Finished");
-            Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
-            Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
-
-            tau_d_calculated =
-                k_gains_.cwiseProduct(eigen_new_position - q_) + d_gains_.cwiseProduct(eigen_new_velocity - dq_);
-
-            for (int i = 0; i < 7; ++i)
-            {
-                // RCLCPP_INFO(get_node()->get_logger(), "%d | p:%0.5f v:%0.5f tau:%0.5f", i + 1, eigen_new_position(i), eigen_new_velocity(i), tau_d_calculated(i));
-
-                // if (abs(tau_d_calculated(i)) >= torque_limits.at(i))
-                // {
-                //     throw std::runtime_error("WAY too much torque");
-                // }
-                // else
-                // {
-                command_interfaces_[i].set_value(tau_d_calculated(i));
-                // }
-            }
-        }
-
-        else if (this->otg->update(input, output) == Result::Working)
+        
+        if (this->otg->update(input, output) == Result::Working)
         {
             // RCLCPP_INFO(get_node()->get_logger(), "                 WORKING");
 
@@ -142,27 +111,43 @@ namespace franka_registration_controllers
 
             for (int i = 0; i < 7; ++i)
             {
-                // RCLCPP_INFO(get_node()->get_logger(), "%d | p:%0.5f v:%0.5f tau:%0.5f", i + 1, eigen_new_position(i), eigen_new_velocity(i), tau_d_calculated(i));
-
-                // if (abs(tau_d_calculated(i)) >= torque_limits.at(i))
-                // {
-                //     throw std::runtime_error("WAY too much torque");
-                // }
-                // else
-                // {
                 command_interfaces_[i].set_value(tau_d_calculated(i));
-                // }
             }
 
             if (current_buf.counter < current_buf.path.size())
             {
-                // RCLCPP_INFO(get_node()->get_logger(), "     INCREMENTED");
+                // RCLCPP_INFO(get_node()->get_logger(), "                 WORKING      INCREMENTED");
                 current_buf.counter++;
                 current_buf.flag = true;
                 start_time_ = this->get_node()->now();
             }
 
             output.pass_to_input(input);
+        }
+        // makes sure to maintain a position once the end of the path has been reached
+        else if ((this->otg->update(input, output) == Result::Finished))
+        {
+            // RCLCPP_INFO(get_node()->get_logger(), "FINISHED");
+
+            Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
+            Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
+
+            tau_d_calculated =
+                k_gains_.cwiseProduct(eigen_new_position - q_) + d_gains_.cwiseProduct(eigen_new_velocity - dq_);
+
+            for (int i = 0; i < 7; ++i)
+            {
+
+                command_interfaces_[i].set_value(tau_d_calculated(i));
+            }
+            // if (current_buf.counter < current_buf.path.size())
+            // {
+            //                 RCLCPP_INFO(get_node()->get_logger(), "FINISHED INCREMENTED");
+
+            //     current_buf.counter++;
+            //     current_buf.flag = true;
+            //     start_time_ = this->get_node()->now();
+            // }
         }
 
         return controller_interface::return_type::OK;

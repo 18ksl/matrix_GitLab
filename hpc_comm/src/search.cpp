@@ -100,12 +100,11 @@ public:
 
         std::this_thread::sleep_for(5s);
 
-        bool flag = false;
         // initialize transform from robot base to mocap to find dart locations wrt robot base
         while (!tf_buffer_->canTransform("world", "panda_link0", tf2::TimePointZero, 0ms) && rclcpp::ok())
         {
         }
-        flag = true;
+
         try
         {
             t = tf_buffer_->lookupTransform("world", "panda_link0", tf2::TimePoint(), 0ms);
@@ -146,12 +145,10 @@ public:
         // RCLCPP_INFO(this->get_logger(), "updated start pose");
 
         // Timer to test search requests to HPC
-        if (flag)
-        {
-            set_target_loc();
-            timer_ = this->create_wall_timer(
-                5000ms, std::bind(&SearchNode::update_timer, this));
-        }
+
+        set_target_loc();
+        timer_ = this->create_wall_timer(
+            5000ms, std::bind(&SearchNode::update_timer, this));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -529,6 +526,7 @@ private:
     // Function to calculate the minimum shift required to avoid obstacles
     vector_t calculateMinShift(const Line &endEffector, const matrix_msgs::msg::Dartlist &dartlist)
     {
+        auto start_time = std::chrono::high_resolution_clock::now();
         Vector3d minShift = Vector3d::Zero();
         double minDistance = std::numeric_limits<double>::infinity();
 
@@ -547,6 +545,9 @@ private:
                 minShift = shift;
             }
         }
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
+        RCLCPP_INFO(this->get_logger(), "calculateMinshift Time taken: %lld microseconds", duration.count());
 
         return (vector_t){minShift(0), minShift(1), minShift(2)};
     }
@@ -557,16 +558,20 @@ private:
 
     void update_request(const matrix_msgs::msg::Searchreq &msg)
     {
-        // RCLCPP_INFO(this->get_logger(), "update request");
+        RCLCPP_INFO(this->get_logger(), "update request");
 
         // this function updates saved search request and then performs a search request
+        // it doesn't update the start orientation so that the original orientation is always used from when the system is first activated, to remove error
+        // saved_request.start.position = msg.start.position;
+        // saved_request.dartlist = msg.dartlist;
         saved_request = msg;
+
         search_request();
     }
 
     void update_timer()
     {
-        // RCLCPP_INFO(this->get_logger(), "update timer");
+        RCLCPP_INFO(this->get_logger(), "update timer");
         set_target_loc();
         flip = !flip;
         // RCLCPP_INFO(this->get_logger(), "flip status: %s", flip ? "true" : "false");
@@ -586,175 +591,188 @@ private:
 
     void search_request()
     {
+        // if (!sent_req_flag)
+        // {
+        auto start_time = std::chrono::high_resolution_clock::now();
+
+        // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
+        RCLCPP_INFO(this->get_logger(), "LENGTH %d", saved_request.dartlist.length);
+        /****************** BEGIN GET DART INFO *********************/
+        for (int i = 0; i < saved_request.dartlist.length; i++)
+        {
+            Eigen::Vector4d temp = T * Eigen::Vector4d(
+                                           saved_request.dartlist.dart[i].pos.x, saved_request.dartlist.dart[i].pos.y, saved_request.dartlist.dart[i].pos.z, 1);
+
+            // Pass a pointer to the starting slot of this dart’s rays in ray_values
+            ray_points(
+                {saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z},
+                {temp(0), temp(1), temp(2)},
+                &ray_values[i * RAY_LEN], SIZE_X);
+        }
+        auto end_dart_time = std::chrono::high_resolution_clock::now();
+        auto dart_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_dart_time - start_time);
+        RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
+        // RCLCPP_INFO(this->get_logger(), "DART INFO");
+
+        /****************** END GET DART INFO *********************/
+
+        /****************** BEGIN GRID INIT *********************/
+
+        // Allocate memory for client side grid (test grid)
+        grid_t *pGrid =
+            grid_new(((cartesian_t){SIZE_X, SIZE_Y, SIZE_Z}));
+
+        /****************** END GRID INIT *********************/
+
+        memset(pGrid->array, 1, sizeof(pGrid->array));
+
+        // RCLCPP_INFO(this->get_logger(), "GRID SET");
+
+        // Check darts and record only those within bounds
+        for (int j = 0; j < saved_request.dartlist.length; j++)
+        {
+            // Get dart's initial position, in [m]
+            Eigen::Vector4d temp = T * Eigen::Vector4d(saved_request.dartlist.dart[j].pos.x, saved_request.dartlist.dart[j].pos.y, saved_request.dartlist.dart[j].pos.z, 1);
+            // ray is stored in cm voxels, so need to convert from m to cm
+
+            double pos_x = temp(0) * 100;
+            double pos_y = temp(1) * 100;
+            double pos_z = temp(2) * 100;
+
+            for (int i = 0; i < RAY_LEN; i++)
+            {
+                // Calculate the ray's position based on its original and dart's position
+                // RCLCPP_INFO(this->get_logger(), "idx %d", j * RAY_LEN + i);
+
+                vector_t ray = ray_values[j * RAY_LEN + i];
+                double x = ray.x + pos_x;
+                double y = ray.y + pos_y;
+                double z = ray.z + pos_z;
+
+                // Check bounds and record if within
+                if ((-SIZE_X / 2 < x && x < SIZE_X / 2) &&
+                    (-SIZE_Y / 2 < y && y < SIZE_Y / 2) &&
+                    (-SIZE_Z / 2 < z && z < SIZE_Z / 2))
+                {
+                    pGrid->array[to1D(ray)] = 0;
+                }
+            }
+        }
+
+        // Send a request
+        msg_request_t requestMsg;
+        requestMsg.header.msgtype = eMSGREQUEST;
+
+        requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
+        // RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+        // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
+        requestMsg.target = target_loc;
+        // old request used to keep end effector in place
+        // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
+
+        // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+
+        memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
+
+        // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
+        for (int i = 0; i < saved_request.dartlist.length; i++)
+        {
+            if (saved_request.dartlist.dart[i].effector)
+            {
+                Line temp;
+                temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
+                temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
+                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+                break;
+            }
+        }
+
+        prev_start = requestMsg.start;
+
+        requestMsg.elbow_shift = calculateElbowID(requestMsg.start);
+
+        // RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
+
+        requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
+        // RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
+        size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
+        size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
+        // printf("Packed Size: %ld\n", msg_size);
+
+        // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
+        auto send_end_time = std::chrono::high_resolution_clock::now();
+        auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
+        RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
         if (!sent_req_flag)
         {
-            // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
-            RCLCPP_INFO(this->get_logger(), "LENGTH %d", saved_request.dartlist.length);
-
-            /****************** BEGIN GET DART INFO *********************/
-            for (int i = 0; i < saved_request.dartlist.length; i++)
-            {
-                Eigen::Vector4d temp = T * Eigen::Vector4d(
-                                               saved_request.dartlist.dart[i].pos.x, saved_request.dartlist.dart[i].pos.y, saved_request.dartlist.dart[i].pos.z, 1);
-
-                // Pass a pointer to the starting slot of this dart’s rays in ray_values
-                ray_points(
-                    {saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z},
-                    {temp(0), temp(1), temp(2)},
-                    &ray_values[i * RAY_LEN], SIZE_X);
-            }
-            // RCLCPP_INFO(this->get_logger(), "DART INFO");
-
-            /****************** END GET DART INFO *********************/
-
-            /****************** BEGIN GRID INIT *********************/
-
-            // Allocate memory for client side grid (test grid)
-            grid_t *pGrid =
-                grid_new(((cartesian_t){SIZE_X, SIZE_Y, SIZE_Z}));
-
-            /****************** END GRID INIT *********************/
-
-            memset(pGrid->array, 1, sizeof(pGrid->array));
-
-            // RCLCPP_INFO(this->get_logger(), "GRID SET");
-
-            // Check darts and record only those within bounds
-            for (int j = 0; j < saved_request.dartlist.length; j++)
-            {
-                // Get dart's initial position, in [m]
-                Eigen::Vector4d temp = T * Eigen::Vector4d(saved_request.dartlist.dart[j].pos.x, saved_request.dartlist.dart[j].pos.y, saved_request.dartlist.dart[j].pos.z, 1);
-                // ray is stored in cm voxels, so need to convert from m to cm
-
-                double pos_x = temp(0) * 100;
-                double pos_y = temp(1) * 100;
-                double pos_z = temp(2) * 100;
-
-                for (int i = 0; i < RAY_LEN; i++)
-                {
-                    // Calculate the ray's position based on its original and dart's position
-                    // RCLCPP_INFO(this->get_logger(), "idx %d", j * RAY_LEN + i);
-
-                    vector_t ray = ray_values[j * RAY_LEN + i];
-                    double x = ray.x + pos_x;
-                    double y = ray.y + pos_y;
-                    double z = ray.z + pos_z;
-
-                    // Check bounds and record if within
-                    if ((-SIZE_X / 2 < x && x < SIZE_X / 2) &&
-                        (-SIZE_Y / 2 < y && y < SIZE_Y / 2) &&
-                        (-SIZE_Z / 2 < z && z < SIZE_Z / 2))
-                    {
-                        pGrid->array[to1D(ray)] = 0;
-                    }
-                }
-            }
-
-            // Send a request
-            msg_request_t requestMsg;
-            requestMsg.header.msgtype = eMSGREQUEST;
-
-            requestMsg.start = (vector_t){saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z};
-            // RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
-            // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
-            requestMsg.target = target_loc;
-            // old request used to keep end effector in place
-            // requestMsg.target = (vector_t){saved_request.target.position.x, saved_request.target.position.y, saved_request.target.position.z};
-
-            // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-
-            memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
-
-            // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
-            for (int i = 0; i < saved_request.dartlist.length; i++)
-            {
-                if (saved_request.dartlist.dart[i].effector)
-                {
-                    Line temp;
-                    temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
-                    temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                    requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                    break;
-                }
-            }
-
-            prev_start = requestMsg.start;
-
-            requestMsg.elbow_shift = calculateElbowID(requestMsg.start);
-
-            // RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
-
-            requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
-            // RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
-            size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
-            size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
-            // printf("Packed Size: %ld\n", msg_size);
-
-            // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
-
-            if (!sent_req_flag)
-            {
-                send(soc, &requestMsg, sizeof(msg_request_t), 0);
-                send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
-                sent_req_flag = true;
-            }
-            // RCLCPP_INFO(this->get_logger(), "sent to cluster");
-
-            // END Send Request
-            FREE(requestMsg.packed_grid);
-            // printf("Request sent_req_flag at %lld\n", request_time);
-            // printf("Took %lld ms to generate request\n", request_time - time_request_init);
-
-            // WAIT for server responce
-
-            // Server only responds with OK
-            // @WARN UNIMPL
-
-            msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
-            // Receive main message
-            // RCLCPP_INFO(this->get_logger(), "receive main msg");
-            recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
-            sent_req_flag = false;
-            // Allocate and receive the path
-            pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
-            ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
-            matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
-            matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
-
-            if ((receive != -1) && (receive != 0))
-            {
-                // RCLCPP_INFO(this->get_logger(), "path length: %d", pResp->n_path);
-
-                for (int i = 0; i < pResp->n_path; i++)
-                {
-                    for (int j = 0; j < 7; j++)
-                    {
-                        vec.q[j] = pResp->path[i].joints[j];
-                    }
-                    // RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
-
-                    // // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
-                    response.path.push_back(vec);
-                }
-            }
-
-            // long long responce_time = UTCTimeMS();
-
-            // RCLCPP_INFO(this->get_logger(), "response");
-
-            // // printf("Got to just before the loop.\n");
-
-            // // printf("Got to after the loop.\n");
-
-            // publisher_->publish(response);
-
-            // if (sent_req_flag)
-            //     close(soc);
-            // grid_free(&pGrid);
-            // FREE(iteration_times);
-            FREE(pResp->path);
-            FREE(pResp);
+            send(soc, &requestMsg, sizeof(msg_request_t), 0);
+            send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
+            sent_req_flag = true;
         }
+        // RCLCPP_INFO(this->get_logger(), "sent to cluster");
+
+        // END Send Request
+        FREE(requestMsg.packed_grid);
+        // printf("Request sent_req_flag at %lld\n", request_time);
+        // printf("Took %lld ms to generate request\n", request_time - time_request_init);
+
+        // WAIT for server responce
+
+        // Server only responds with OK
+        // @WARN UNIMPL
+
+        msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
+        // Receive main message
+        // RCLCPP_INFO(this->get_logger(), "receive main msg");
+        recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
+        sent_req_flag = false;
+        // Allocate and receive the path
+        pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
+        ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
+        matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
+        matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
+
+        if ((receive != -1) && (receive != 0))
+        {
+            // RCLCPP_INFO(this->get_logger(), "path length: %d", pResp->n_path);
+
+            for (int i = 0; i < pResp->n_path; i++)
+            {
+                for (int j = 0; j < 7; j++)
+                {
+                    vec.q[j] = pResp->path[i].joints[j];
+                }
+                // RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
+
+                // // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
+                response.path.push_back(vec);
+            }
+        }
+
+        // long long responce_time = UTCTimeMS();
+
+        // RCLCPP_INFO(this->get_logger(), "response");
+
+        // // printf("Got to just before the loop.\n");
+
+        // // printf("Got to after the loop.\n");
+
+        // SEND PATH TO CONTROLLER
+        publisher_->publish(response);
+
+        // if (sent_req_flag)
+        //     close(soc);
+        // grid_free(&pGrid);
+        // FREE(iteration_times);
+        FREE(pResp->path);
+        FREE(pResp);
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - send_end_time);
+        RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
+
+        duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
+        RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
+        // }
     }
 
     const Eigen::Matrix3d q2R(double x, double y, double z, double w)
