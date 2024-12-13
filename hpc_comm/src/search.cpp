@@ -721,8 +721,8 @@ private:
                 RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
                 temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+                // requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+                // RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
                 break;
             }
         }

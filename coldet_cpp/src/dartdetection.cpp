@@ -58,6 +58,9 @@ public:
             RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
                         ex.what());
         }
+
+        timer_ = this->create_wall_timer(
+            10ms, std::bind(&DartDetection::timer_callback, this));
     }
 
 private:
@@ -202,7 +205,6 @@ private:
                 col_pub->publish(request);
             }
         };
-        remove_outdated_darts();
 
         // Check cylinders
         check_cylinder("panda_link1", 0.125, 0.25);    // Base Cylinder
@@ -285,8 +287,8 @@ private:
         {
             // RCLCPP_INFO(this->get_logger(), "Dart %d is within workspace: %s", i, is_within_workspace(dartlist.dart[i]) ? "true" : "false");
             // Check if the dart should be removed based on the given conditions
-            bool should_remove = !is_valid_name_and_time(dartlist.dart[i]); // ||
-                                                                            // is_within_workspace(dartlist.dart[i]);
+            // bool should_remove = !is_valid_name_and_time(dartlist.dart[i]); // ||
+            // is_within_workspace(dartlist.dart[i]);
             // if the dart is not valid, delete it
             if (!is_valid_dart_time(dartlist.dart[i]))
             {
@@ -766,14 +768,6 @@ private:
 
                     break;
                 }
-            }
-            if (!timer_active_)
-            {
-                // RCLCPP_INFO(this->get_logger(), "Start Timer");
-
-                timer_ = this->create_wall_timer(
-                    10ms, std::bind(&DartDetection::timer_callback, this));
-                timer_active_ = true;
             }
         }
 
