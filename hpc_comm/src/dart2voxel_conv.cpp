@@ -58,8 +58,8 @@ public:
             return;
         }
         // RCLCPP_INFO(this->get_logger(), "Transform: w=%.3f, x=%.3f, y=%.3f, z=%.3f", t.transform.rotation.w, t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z);
-
-        T.block(0, 0, 3, 3) = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+        rot=q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+        T.block(0, 0, 3, 3) = rot;
         T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
 
@@ -157,13 +157,10 @@ private:
                                                list.dart[i].pos.z,
                                                1.0);
 
-                Eigen::Vector4d temp2 = T * Eigen::Vector4d(
+                Eigen::Vector3d temp2 = rot * Eigen::Vector3d(
                                                 list.dart[i].vel.x,
                                                 list.dart[i].vel.y,
-                                                list.dart[i].vel.z,
-                                                1.0);
-
-                // RCLCPP_INFO(this->get_logger(), "Transformed dart position: x=%.3f, y=%.3f, z=%.3f", temp(0), temp(1), temp(2));
+                                                list.dart[i].vel.z);
 
                 // Compute ray values in panda_link0 frame
                 ray_points(
@@ -176,8 +173,8 @@ private:
                     vector_t val = ray_values[i * RAY_LEN + j];
 
                     // Skip if the voxel is outside bounds
-                    // if (val.x < 0 || val.x > SIZE_X || val.y < 0 || val.y > SIZE_Y || val.z < 0 || val.z > SIZE_Z)
-                    //     continue;
+                    if (val.x < 0 || val.x > SIZE_X || val.y < 0 || val.y > SIZE_Y || val.z < 0 || val.z > SIZE_Z)
+                        continue;
 
                     // Set marker properties
                     marker.id = i * RAY_LEN + j;    // Unique marker ID
@@ -223,6 +220,7 @@ private:
     size_t num_y_voxels = SIZE_Y;
     size_t num_z_voxels = SIZE_Z;
     Eigen::Matrix4d T;
+    Eigen::Matrix3d rot;
 };
 
 int main(int argc, char *argv[])

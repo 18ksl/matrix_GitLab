@@ -631,24 +631,6 @@ private:
 
         // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
         // RCLCPP_INFO(this->get_logger(), "LENGTH %d", saved_request.dartlist.length);
-        /****************** BEGIN GET DART INFO *********************/
-        for (int i = 0; i < saved_request.dartlist.length; i++)
-        {
-            Eigen::Vector4d temp = T * Eigen::Vector4d(
-                                           saved_request.dartlist.dart[i].pos.x, saved_request.dartlist.dart[i].pos.y, saved_request.dartlist.dart[i].pos.z, 1);
-
-            // Pass a pointer to the starting slot of this dart’s rays in ray_values
-            ray_points(
-                {saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z},
-                {temp(0), temp(1), temp(2)},
-                &ray_values[i * RAY_LEN], SIZE_X);
-        }
-        auto end_dart_time = std::chrono::high_resolution_clock::now();
-        auto dart_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_dart_time - start_time);
-        // RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
-        // RCLCPP_INFO(this->get_logger(), "DART INFO");
-
-        /****************** END GET DART INFO *********************/
 
         /****************** BEGIN GRID INIT *********************/
 
@@ -662,36 +644,37 @@ private:
 
         // RCLCPP_INFO(this->get_logger(), "GRID SET");
 
-        // Check darts and record only those within bounds
-        for (int j = 0; j < saved_request.dartlist.length; j++)
+        /****************** BEGIN GET DART INFO *********************/
+        for (int i = 0; i < saved_request.dartlist.length; i++)
         {
-            // Get dart's initial position, in [m]
-            Eigen::Vector4d temp = T * Eigen::Vector4d(saved_request.dartlist.dart[j].pos.x, saved_request.dartlist.dart[j].pos.y, saved_request.dartlist.dart[j].pos.z, 1);
-            // ray is stored in cm voxels, so need to convert from m to cm
+            Eigen::Vector4d shift_pos = T * Eigen::Vector4d(
+                                                saved_request.dartlist.dart[i].pos.x, saved_request.dartlist.dart[i].pos.y, saved_request.dartlist.dart[i].pos.z, 1);
 
-            double pos_x = temp(0) * 100;
-            double pos_y = temp(1) * 100;
-            double pos_z = temp(2) * 100;
+            Eigen::Vector4d shift_vel = T * Eigen::Vector4d(
+                                                saved_request.dartlist.dart[i].vel.x / 100, saved_request.dartlist.dart[i].vel.y / 100, saved_request.dartlist.dart[i].vel.z / 100, 1);
 
-            for (int i = 0; i < RAY_LEN; i++)
+            // Pass a pointer to the starting slot of this dart’s rays in ray_values
+            ray_points(
+                {shift_vel(0), shift_vel(1), shift_vel(2)},
+                {shift_pos(0), shift_pos(1), shift_pos(2)},
+                &ray_values[i * RAY_LEN], SIZE_X);
+            for (int j = 0; j < RAY_LEN; j++)
             {
-                // Calculate the ray's position based on its original and dart's position
-                // RCLCPP_INFO(this->get_logger(), "idx %d", j * RAY_LEN + i);
-
                 vector_t ray = ray_values[j * RAY_LEN + i];
-                double x = ray.x + pos_x;
-                double y = ray.y + pos_y;
-                double z = ray.z + pos_z;
-
-                // Check bounds and record if within
-                if ((-SIZE_X / 2 < x && x < SIZE_X / 2) &&
-                    (-SIZE_Y / 2 < y && y < SIZE_Y / 2) &&
-                    (-SIZE_Z / 2 < z && z < SIZE_Z / 2))
+                if ((-SIZE_X / 2 < ray.x && ray.x < SIZE_X / 2) &&
+                    (-SIZE_Y / 2 < ray.y && ray.y < SIZE_Y / 2) &&
+                    (-SIZE_Z / 2 < ray.z && ray.z < SIZE_Z / 2))
                 {
                     pGrid->array[to1D(ray)] = 0;
                 }
             }
         }
+        auto end_dart_time = std::chrono::high_resolution_clock::now();
+        auto dart_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_dart_time - start_time);
+        // RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
+        // RCLCPP_INFO(this->get_logger(), "DART INFO");
+
+        /****************** END GET DART INFO *********************/
 
         // Send a request
         msg_request_t requestMsg;
