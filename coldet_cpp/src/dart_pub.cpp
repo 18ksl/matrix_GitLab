@@ -81,10 +81,10 @@ private:
 
                 marker.header.frame_id = "world";
                 marker.action = 0;
-                marker.type = visualization_msgs::msg::Marker::LINE_STRIP;
+                marker.type = visualization_msgs::msg::Marker::CUBE;
                 marker.scale.x = 0.01;
-                // marker.scale.y = 0.1;
-                // marker.scale.z = 0.1;
+                marker.scale.y = 0.01;
+                marker.scale.z = 0.01;
                 marker.color.r = 0.0f;
                 marker.color.a = 1.0;
                 marker.pose.orientation.x = 0;

@@ -116,8 +116,8 @@ public:
             return;
         }
         // RCLCPP_INFO(this->get_logger(), "Transform: w=%.3f, x=%.3f, y=%.3f, z=%.3f", t.transform.rotation.w, t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z);
-
-        T.block(0, 0, 3, 3) = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+        rot = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+        T.block(0, 0, 3, 3) = rot;
         T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
 
@@ -650,8 +650,8 @@ private:
             Eigen::Vector4d shift_pos = T * Eigen::Vector4d(
                                                 saved_request.dartlist.dart[i].pos.x, saved_request.dartlist.dart[i].pos.y, saved_request.dartlist.dart[i].pos.z, 1);
 
-            Eigen::Vector4d shift_vel = T * Eigen::Vector4d(
-                                                saved_request.dartlist.dart[i].vel.x / 100, saved_request.dartlist.dart[i].vel.y / 100, saved_request.dartlist.dart[i].vel.z / 100, 1);
+            Eigen::Vector3d shift_vel = rot * Eigen::Vector3d(
+                                                  saved_request.dartlist.dart[i].vel.x / 100, saved_request.dartlist.dart[i].vel.y / 100, saved_request.dartlist.dart[i].vel.z / 100);
 
             // Pass a pointer to the starting slot of this dart’s rays in ray_values
             ray_points(
@@ -661,12 +661,10 @@ private:
             for (int j = 0; j < RAY_LEN; j++)
             {
                 vector_t ray = ray_values[j * RAY_LEN + i];
-                if ((-SIZE_X / 2 < ray.x && ray.x < SIZE_X / 2) &&
-                    (-SIZE_Y / 2 < ray.y && ray.y < SIZE_Y / 2) &&
-                    (-SIZE_Z / 2 < ray.z && ray.z < SIZE_Z / 2))
-                {
-                    pGrid->array[to1D(ray)] = 0;
-                }
+                // Skip if the voxel is outside bounds
+                if (ray.x < 0 || ray.x > SIZE_X || ray.y < 0 || ray.y > SIZE_Y || ray.z < 0 || ray.z > SIZE_Z)
+                    continue;
+                pGrid->array[to1D(ray)] = 0;
             }
         }
         auto end_dart_time = std::chrono::high_resolution_clock::now();
@@ -851,6 +849,7 @@ private:
     vector_t prev_start = {-1, -1, -1};
     vector_t target_loc;
     Eigen::Matrix4d T;
+    Eigen::Matrix3d rot;
     bool sent_req_flag = false;
     bool flip = false; // boolean to decide if target should be left or right
     matrix_msgs::msg::Searchreq saved_request;
