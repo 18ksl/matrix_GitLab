@@ -36,6 +36,9 @@ include_directories(
   ${CMAKE_INSTALL_PREFIX}/lib
   ${CMAKE_CURRENT_SOURCE_DIR}../RTPGHPC/libcomm/include
 	)
+add_executable(dart2voxel_conv src/dart2voxel_conv.cpp)
+ament_target_dependencies(dart2voxel_conv rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs matrix_msgs)
+
 
 # add_executable(blaster2voxel_conv src/blaster2voxel_conv.cpp)
 # ament_target_dependencies(blaster2voxel_conv rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs)
@@ -55,7 +58,7 @@ target_include_directories(HPCkin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/
 )
 target_link_libraries(HPCkin HPCcommon)
 target_link_libraries(search_node HPCcommon HPCkin)
-# target_link_libraries(blaster2voxel_conv HPCcommon)
+target_link_libraries(dart2voxel_conv HPCcommon HPCkin)
 
 
 target_include_directories(
@@ -73,20 +76,20 @@ target_include_directories(test_client PUBLIC include include/hpc_comm ${tf2_INC
 
 # target_link_libraries(blaster2voxel_conv grid)
 
-# target_include_directories(
-# 	blaster2voxel_conv
-#         PUBLIC
-#         include/hpc_comm
-#         include
-#         ${EIGEN3_INCLUDE_DIRS}
-#         ${tf2_ros_INCLUDE_DIRS}
-#         # ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/include
+target_include_directories(
+	dart2voxel_conv
+        PUBLIC
+        include/hpc_comm
+        include
+        ${EIGEN3_INCLUDE_DIRS}
+        ${tf2_ros_INCLUDE_DIRS}
+        # ${CMAKE_CURRENT_SOURCE_DIR}/../matrix/common/include
 
-# )
+)
 
 include_directories(/home/mithril)
 
-install(TARGETS search_node test_client #blaster2voxel_conv
+install(TARGETS search_node test_client dart2voxel_conv
 LIBRARY DESTINATION lib/${PROJECT_NAME}
 RUNTIME DESTINATION lib/${PROJECT_NAME})
 
