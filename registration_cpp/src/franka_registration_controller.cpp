@@ -510,7 +510,7 @@ namespace franka_registration_controllers
 
             // RCLCPP_INFO(get_node()->get_logger(), "Got vicon data");
             using namespace std::chrono_literals;
-            std::string fromFrameRel = "panda_link7";
+            std::string fromFrameRel = "panda_link8";
             std::string toFrameRel = "panda_link0";
             geometry_msgs::msg::TransformStamped t;
 

@@ -66,43 +66,38 @@ public:
 private:
     void dart_check(int i, double t)
     {
-        if (!dartlist.dart[0].name.empty())
+        if (!dartlist.dart[i].name.empty())
         {
             visualization_msgs::msg::Marker marker;
-            visualization_msgs::msg::Marker del;
-            geometry_msgs::msg::Point p;
 
             marker.header.frame_id = "world";
             marker.action = 0;
             marker.type = visualization_msgs::msg::Marker::CUBE;
-            marker.scale.x = 0.1;
-            marker.scale.y = 0.1;
-            marker.scale.z = 0.1;
-            marker.color.r = 0.0f;
+            marker.scale.x = 0.01;
+            marker.scale.y = 0.01;
+            marker.scale.z = 0.01;
+            marker.color.g = 0.0f;
             marker.color.a = 1.0;
             marker.pose.orientation.x = 0;
             marker.pose.orientation.y = 0;
             marker.pose.orientation.z = 0;
             marker.pose.orientation.w = 1;
 
-            del.header.frame_id = "world";
-            del.action = visualization_msgs::msg::Marker::DELETEALL;
-
-            marker_pub->publish(del);
             marker.id = stoi(dartlist.dart[i].name.substr(5)) + 5;
             marker.header.stamp = this->get_clock()->now();
-            marker.color.g = 1.0f - (0.1 * i);
+            marker.color.r = 1.0f - (0.1 * i);
             marker.color.b = 0.0f + (0.1 * i);
 
             marker.pose.position.x = dartlist.dart[i].pos.x + t * dartlist.dart[i].vel.x;
             marker.pose.position.y = dartlist.dart[i].pos.y + t * dartlist.dart[i].vel.y;
-            marker.pose.position.z = dartlist.dart[i].pos.z + t * dartlist.dart[i].vel.z;
+            marker.pose.position.z = dartlist.dart[i].pos.z + t * dartlist.dart[i].vel.z + 0.5 * t * t * dartlist.dart[i].acc.z;
 
             marker_pub->publish(marker);
         }
     }
     void timer_callback()
     {
+        // auto start_time = std::chrono::high_resolution_clock::now();
         /* This function checks for collisions between darts and the robot at a rate of 1kHz as specified in initialization of the timer.
          */
         // std::string msg;
@@ -172,39 +167,48 @@ private:
             do all darts in the list so we know how to adjust the end effector target
             */
 
-            int g;
+            // if (is_effector)
+            // {
+            bool any_hits = false; // Track if any dart hits the effector
 
-            if (is_effector)
+            for (int g = 0; g < dartlist.length; g++)
             {
-                bool any_hits = false; // Track if any dart hits the effector
-
-                for (g = 0; g < dartlist.length; g++)
+                if (dart_check_cyl(link, cyl_axis, radius, height,
+                                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+                                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
+                                   dartlist.dart[g].acc.z, g))
                 {
-                    if (dart_check_cyl(link, cyl_axis, radius, height,
-                                       Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
-                                       Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
-                                       dartlist.dart[g].acc.z))
+                    dartlist.dart[g].effector = is_effector; // Mark dart as hitting the effector
+                    if (is_effector)
                     {
-                        dartlist.dart[g].effector = true; // Mark dart as hitting the effector
-                        any_hits = true;                  // Record that there's at least one hit
+                        RCLCPP_INFO(this->get_logger(), "End Effector Hit by dart %d!",g);
                     }
-                }
+                    else
+                    {
+                        RCLCPP_INFO(this->get_logger(), "%s Hit by dart %d!", source_frame.c_str(), g);
+                    }
 
-                if (any_hits) // Publish only if there was at least one hit
-                {
-                    // RCLCPP_INFO(this->get_logger(), "g is %d", g);
-                    request.dartlist = dartlist;
-                    // RCLCPP_INFO(this->get_logger(), "End Effector Hit by %s %d!", dartlist.dart[g].name.c_str(), g);
-                    col_pub->publish(request);
+                    any_hits = true; // Record that there's at least one hit
                 }
             }
-            else if (dart_check_cyl(link, cyl_axis, radius, height))
+
+            if (any_hits) // Publish only if there was at least one hit
             {
-                RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
+                // RCLCPP_INFO(this->get_logger(), "g is %d", g);
                 request.dartlist = dartlist;
+                // RCLCPP_INFO(this->get_logger(), "End Effector Hit by %s %d!", dartlist.dart[g].name.c_str(), g);
                 col_pub->publish(request);
             }
+            // }
+            // else if (dart_check_cyl(link, cyl_axis, radius, height))
+            // {
+            // RCLCPP_INFO(this->get_logger(), "%s Hit!", source_frame.c_str());
+            // request.dartlist = dartlist;
+            // col_pub->publish(request);
+            // }
         };
+
+        remove_outdated_darts();
 
         // Check cylinders
         check_cylinder("panda_link1", 0.125, 0.25);    // Base Cylinder
@@ -241,6 +245,12 @@ private:
 
         // clean_dartlist();
         dart_pub->publish(dartlist);
+        // if (dartlist.length > 0)
+        // {
+        //     auto end_time = std::chrono::high_resolution_clock::now();
+        //     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
+        //     RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
+        // }
     }
     // checks if dart is within robot workspace to remove markers caused by reflections off robot itself
     bool is_within_workspace(const matrix_msgs::msg::Dart &dart)
@@ -271,7 +281,7 @@ private:
 
     bool is_valid_dart_time(const matrix_msgs::msg::Dart &dart)
     {
-        const rclcpp::Duration timeout(0, 250000000 * 4); // Second threshold
+        const rclcpp::Duration timeout(0, 250000000 * 2); // Half Second threshold
 
         auto current_time = this->get_clock()->now();
         // if the dart has been updated within the last 1.0 seconds,
@@ -498,7 +508,7 @@ private:
 
         return false; // No intersection
     }
-    bool dart_check_cyl(const Eigen::Vector3d &cb, const Eigen::Vector3d &a, const double r, const double h, const Eigen::Vector3d &o, const Eigen::Vector3d &n, const double acc)
+    bool dart_check_cyl(const Eigen::Vector3d &cb, const Eigen::Vector3d &a, const double r, const double h, const Eigen::Vector3d &o, const Eigen::Vector3d &n, const double acc, int i)
     {
         // The following function was developed based on the logic provided by:
         // https://en.wikipedia.org/wiki/Line-cylinder_intersection
@@ -589,13 +599,13 @@ private:
         if ((0 <= t1 && t1 <= h))
         {
             // // RCLCPP_INFO(this->get_logger(), "t1: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t1, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
-            // dart_check(i, t1);
+            dart_check(i, t1);
             return true;
         }
         else if (0 <= t2 && t2 <= h)
         {
             // // RCLCPP_INFO(this->get_logger(), "t2: %0.5f | n: %0.5f %0.5f %0.5f | norm: %0.5f", t2, n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
-            // dart_check(i, t2);
+            dart_check(i, t2);
             return true;
         }
         // else if ((0 <= t_crit && t_crit <= h))

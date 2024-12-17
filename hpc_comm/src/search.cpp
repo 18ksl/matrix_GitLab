@@ -565,8 +565,20 @@ private:
         for (int i = 0; i < dartlist.length; i++)
         {
             Line obstacle;
-            obstacle.point << dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z;
-            obstacle.direction << dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z;
+            // convert from mocap base to robot base
+            Eigen::Vector4d temp = T * Eigen::Vector4d(
+                                           dartlist.dart[i].pos.x,
+                                           dartlist.dart[i].pos.y,
+                                           dartlist.dart[i].pos.z,
+                                           1.0);
+
+            Eigen::Vector3d temp2 = rot * Eigen::Vector3d(
+                                              dartlist.dart[i].vel.x,
+                                              dartlist.dart[i].vel.y,
+                                              dartlist.dart[i].vel.z);
+
+            obstacle.point << temp(0),temp(1),temp(2);
+            obstacle.direction << temp2(0),temp2(1),temp2(2);
             // Vector3d pos(dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z);
             // Vector3d vel(dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z);
             // Vector3d acc(dartlist.dart[i].acc.x, dartlist.dart[i].acc.y, dartlist.dart[i].acc.z);
@@ -586,7 +598,8 @@ private:
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
         // RCLCPP_INFO(this->get_logger(), "calculateMinshift Time taken: %lld microseconds", duration.count());
 
-        return (vector_t){minShift(0), minShift(1), minShift(2)};
+        // convert from m to cm
+        return (vector_t){minShift(0) / 100, minShift(1) / 100, minShift(2) / 100};
     }
     void joint_request(const sensor_msgs::msg::JointState &msg)
     {
@@ -649,18 +662,22 @@ private:
         {
             Eigen::Vector4d shift_pos = T * Eigen::Vector4d(
                                                 saved_request.dartlist.dart[i].pos.x, saved_request.dartlist.dart[i].pos.y, saved_request.dartlist.dart[i].pos.z, 1);
+            // RCLCPP_INFO(this->get_logger(), "shift_pos SET");
 
             Eigen::Vector3d shift_vel = rot * Eigen::Vector3d(
                                                   saved_request.dartlist.dart[i].vel.x / 100, saved_request.dartlist.dart[i].vel.y / 100, saved_request.dartlist.dart[i].vel.z / 100);
+            // RCLCPP_INFO(this->get_logger(), "shift_vel SET");
 
             // Pass a pointer to the starting slot of this dart’s rays in ray_values
             ray_points(
                 {shift_vel(0), shift_vel(1), shift_vel(2)},
                 {shift_pos(0), shift_pos(1), shift_pos(2)},
                 &ray_values[i * RAY_LEN], SIZE_X);
+            // RCLCPP_INFO(this->get_logger(), "ray points");
+
             for (int j = 0; j < RAY_LEN; j++)
             {
-                vector_t ray = ray_values[j * RAY_LEN + i];
+                vector_t ray = ray_values[i * RAY_LEN + j];
                 // Skip if the voxel is outside bounds
                 if (ray.x < 0 || ray.x > SIZE_X || ray.y < 0 || ray.y > SIZE_Y || ray.z < 0 || ray.z > SIZE_Z)
                     continue;
@@ -702,8 +719,8 @@ private:
                 RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
                 temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                // requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                // RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
                 break;
             }
         }
