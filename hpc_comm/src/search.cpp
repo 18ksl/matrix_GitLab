@@ -490,7 +490,6 @@ private:
     // Function to calculate the shortest displacement vector between two lines
     Vector3d shortestDisplacementBetweenLines(const Line &line1, const Line &line2)
     {
-        const double cylinderRadius = 0.1;
         Vector3d p1 = line1.point;
         Vector3d p2 = line2.point;
         Vector3d dee1 = line1.direction.normalized();
@@ -577,8 +576,8 @@ private:
                                               dartlist.dart[i].vel.y,
                                               dartlist.dart[i].vel.z);
 
-            obstacle.point << temp(0),temp(1),temp(2);
-            obstacle.direction << temp2(0),temp2(1),temp2(2);
+            obstacle.point << temp(0), temp(1), temp(2);
+            obstacle.direction << temp2(0), temp2(1), temp2(2);
             // Vector3d pos(dartlist.dart[i].pos.x, dartlist.dart[i].pos.y, dartlist.dart[i].pos.z);
             // Vector3d vel(dartlist.dart[i].vel.x, dartlist.dart[i].vel.y, dartlist.dart[i].vel.z);
             // Vector3d acc(dartlist.dart[i].acc.x, dartlist.dart[i].acc.y, dartlist.dart[i].acc.z);
@@ -599,7 +598,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "calculateMinshift Time taken: %lld microseconds", duration.count());
 
         // convert from m to cm
-        return (vector_t){minShift(0) / 100, minShift(1) / 100, minShift(2) / 100};
+        return (vector_t){minShift(0) / 10, minShift(1) / 10, minShift(2) / 10};
     }
     void joint_request(const sensor_msgs::msg::JointState &msg)
     {
@@ -710,20 +709,22 @@ private:
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
 
         // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
-        for (int i = 0; i < saved_request.dartlist.length; i++)
-        {
-            if (saved_request.dartlist.dart[i].effector)
-            {
-                Line temp;
-                temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
-                RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        // for (int i = 0; i < saved_request.dartlist.length; i++)
+        // {
+        //     if (saved_request.dartlist.dart[i].effector)
+        //     {
+        Line temp;
+        temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
+        RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-                temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-                break;
-            }
-        }
+        temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
+        RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
+
+        requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+        RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        //         break;
+        //     }
+        // }
 
         prev_start = requestMsg.start;
 
@@ -796,7 +797,7 @@ private:
         // // printf("Got to after the loop.\n");
 
         // SEND PATH TO CONTROLLER
-        publisher_->publish(response);
+        // publisher_->publish(response);
 
         // if (sent_req_flag)
         //     close(soc);

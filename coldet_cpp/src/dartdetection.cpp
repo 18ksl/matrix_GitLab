@@ -15,6 +15,7 @@
 #include "matrix_msgs/msg/searchreq.hpp"
 #include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
 
 using namespace std::chrono_literals;
 
@@ -44,6 +45,8 @@ public:
         col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("dart_check", 1);
+
+        cyl_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("cyl_check", 1);
 
         while (!tf_buffer_->canTransform("world", "panda_link0", tf2::TimePointZero, 0ms) && rclcpp::ok())
         {
@@ -151,21 +154,44 @@ private:
         // First Cylinder: Base link 0
         // Eigen::Vector3d link;     // xyz position of base
         // Eigen::Vector3d cyl_axis = T.block(0, 0, 3, 3).transpose() * Eigen::Vector3d(0, 1, 0); // Cylinder axis
-
+        visualization_msgs::msg::MarkerArray list;
         // Helper to check additional cylinders
-        auto check_cylinder = [&](const std::string &source_frame, double radius, double height, bool is_effector = false)
+        auto check_cylinder = [&](const std::string &source_frame, double radius, double height, const double z, bool is_effector = false)
         {
             if (!lookup_transform("world", source_frame))
                 return;
 
             Eigen::Vector3d link(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
             Eigen::Vector4d linkq(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
-            Eigen::Vector3d cyl_axis = q2R(linkq(0), linkq(1), linkq(2), linkq(3)).transpose() * Eigen::Vector3d(0, 0, 1);
+            Eigen::Matrix3d rot;
+            rot = q2R(linkq(0), linkq(1), linkq(2), linkq(3));
+            Eigen::Vector3d cyl_axis = rot * Eigen::Vector3d(0, 0, 1); // why is this transposed
+            Eigen::Vector3d shift = rot * Eigen::Vector3d(0, 0, z); // why is this transposed
 
-            /*
-            do a normal check for other darts, if we're checking for the end effector,
-            do all darts in the list so we know how to adjust the end effector target
-            */
+            link+=shift;
+
+            // // publish marker
+            // visualization_msgs::msg::Marker cyl;
+            // cyl.header.frame_id = "world";
+            // cyl.id = stoi(source_frame.substr(10));
+            // cyl.header.stamp = this->get_clock()->now();
+            // cyl.type = visualization_msgs::msg::Marker::CYLINDER;
+            // cyl.scale.x = radius;
+            // cyl.scale.y = radius;
+            // cyl.scale.z = height;
+            // cyl.color.r = 0.0f;
+            // cyl.color.g = 1.0f;
+            // cyl.color.b = 0.0f;
+            // cyl.color.a = 1.0;
+            // cyl.pose.position.x = link(0)+shift(0);
+            // cyl.pose.position.y = link(1)+shift(1);
+            // cyl.pose.position.z = link(2)+shift(2);
+            // cyl.pose.orientation.x = linkq(0);
+            // cyl.pose.orientation.y = linkq(1);
+            // cyl.pose.orientation.z = linkq(2);
+            // cyl.pose.orientation.w = linkq(3);
+
+            // list.markers.push_back(cyl);
 
             // if (is_effector)
             // {
@@ -181,7 +207,7 @@ private:
                     dartlist.dart[g].effector = is_effector; // Mark dart as hitting the effector
                     if (is_effector)
                     {
-                        RCLCPP_INFO(this->get_logger(), "End Effector Hit by dart %d!",g);
+                        RCLCPP_INFO(this->get_logger(), "End Effector Hit by dart %d!", g);
                     }
                     else
                     {
@@ -211,11 +237,13 @@ private:
         remove_outdated_darts();
 
         // Check cylinders
-        check_cylinder("panda_link1", 0.125, 0.25);    // Base Cylinder
-        check_cylinder("panda_link3", 0.125, 0.3);     // Second Cylinder
-        check_cylinder("panda_link5", 0.125, 0.5);     // Third Cylinder
-        check_cylinder("panda_link4", 0.12, 0.25);     // Elbow Cylinder
-        check_cylinder("panda_link7", 0.1, 0.2, true); // End Effector Cylinder
+        check_cylinder("panda_link1", 0.125, 0.25, -0.125); // Base Cylinder
+        check_cylinder("panda_link3", 0.125, 0.3, -0.15);   // Second Cylinder
+        check_cylinder("panda_link5", 0.125, 0.5, -0.1);    // Third Cylinder
+        check_cylinder("panda_link4", 0.12, 0.25, 0);       // Elbow Cylinder
+        check_cylinder("panda_link7", 0.1, 0.2, 0, true);   // End Effector Cylinder
+
+        cyl_pub->publish(list);
 
         // checks for first instance of a hit, from then the search node should take a snapshot of the space
         // using the dartlist in the ros msg and determine which voxels need to be avoided.
@@ -520,6 +548,7 @@ private:
         // Let o be a point that the line passes through (use location of dart)
         // Let n be the velocity (direction) of the parabola
         // Let acc be the acceleration of the line in z component
+        // Let i be the ith dart
 
         Eigen::Vector3d b;
         Eigen::Vector3d cross_na;
@@ -540,7 +569,7 @@ private:
         // // RCLCPP_INFO(this->get_logger(), "n is %0.5f %0.5f %0.5f, norm is %0.5f", n(0), n(1), n(2), n.block(0, 0, 2, 1).norm());
         // // RCLCPP_INFO(this->get_logger(), "norm is %0.5f", n.block(0, 0, 2, 1).norm());
 
-        if ((n.block(0, 0, 2, 1).norm() < 0.005))
+        if ((n.block(0, 0, 3, 1).norm() < 0.005))
             return false;
 
         // // RCLCPP_INFO(this->get_logger(), "%s is %0.5f max is %0.5f", dartlist.dart[i].name.c_str(), n.norm(), max);
@@ -790,6 +819,8 @@ private:
     rclcpp::Publisher<matrix_msgs::msg::Searchreq>::SharedPtr col_pub;
     rclcpp::Publisher<matrix_msgs::msg::Dartlist>::SharedPtr dart_pub;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
+    rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr cyl_pub;
+
     double max = 0;
     rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr subscription_;
     matrix_msgs::msg::Dartlist dartlist;
