@@ -28,6 +28,7 @@ public:
             "Detected_Dartlist", 1, std::bind(&DartPublisher::line_callback, this, std::placeholders::_1));
 
         array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("Dart_Location", 1);
+        marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Obj_Location", 1);
     }
 
 private:
@@ -48,7 +49,7 @@ private:
             visualization_msgs::msg::Marker marker;
             marker.header.frame_id = "world";
             marker.id = stoi(msg.name.substr(5));
-            marker.header.stamp = this->get_clock()->now();
+            // marker.header.stamp = this->get_clock()->now();
             marker.action = 0;
             marker.type = visualization_msgs::msg::Marker::CUBE;
             marker.scale.x = 0.1;
@@ -66,7 +67,7 @@ private:
             marker.pose.orientation.y = 0;
             marker.pose.orientation.z = 0;
             marker.pose.orientation.w = 1;
-            // marker_pub->publish(marker);
+            marker_pub->publish(marker);
         }
     }
     void line_callback(const matrix_msgs::msg::Dartlist &msg)
@@ -91,7 +92,7 @@ private:
                 marker.pose.orientation.w = 1;
 
                 marker.id = stoi(msg.dart[i].name.substr(5));
-                marker.header.stamp = this->get_clock()->now();
+                // marker.header.stamp = this->get_clock()->now();
                 marker.color.g = 1.0f - (0.1 * i);
                 marker.color.b = 0.0f + (0.1 * i);
                 marker.points.clear(); // Clear points for each new marker
@@ -184,6 +185,8 @@ private:
     rclcpp::Subscription<matrix_msgs::msg::Dartlist>::SharedPtr detected_dart_sub;
 
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
+    rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
+
     rclcpp::TimerBase::SharedPtr timer_;
 };
 

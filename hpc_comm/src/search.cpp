@@ -709,22 +709,22 @@ private:
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
 
         // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
-        // for (int i = 0; i < saved_request.dartlist.length; i++)
-        // {
-        //     if (saved_request.dartlist.dart[i].effector)
-        //     {
-        Line temp;
-        temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
-        RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        for (int i = 0; i < saved_request.dartlist.length; i++)
+        {
+            if (saved_request.dartlist.dart[i].effector)
+            {
+                Line temp;
+                temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
+                RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-        temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-        RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
+                temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
+                RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
 
-        requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-        RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-        //         break;
-        //     }
-        // }
+                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+                break;
+            }
+        }
 
         prev_start = requestMsg.start;
 
@@ -764,7 +764,6 @@ private:
         // Receive main message
         // RCLCPP_INFO(this->get_logger(), "receive main msg");
         recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
-        sent_req_flag = false;
         // Allocate and receive the path
         pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
         ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
@@ -797,7 +796,8 @@ private:
         // // printf("Got to after the loop.\n");
 
         // SEND PATH TO CONTROLLER
-        // publisher_->publish(response);
+        publisher_->publish(response);
+        sent_req_flag = false;
 
         // if (sent_req_flag)
         //     close(soc);

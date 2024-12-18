@@ -166,32 +166,32 @@ private:
             Eigen::Matrix3d rot;
             rot = q2R(linkq(0), linkq(1), linkq(2), linkq(3));
             Eigen::Vector3d cyl_axis = rot * Eigen::Vector3d(0, 0, 1); // why is this transposed
-            Eigen::Vector3d shift = rot * Eigen::Vector3d(0, 0, z); // why is this transposed
+            Eigen::Vector3d shift = rot * Eigen::Vector3d(0, 0, z);    // why is this transposed
 
-            link+=shift;
+            link += shift;
 
-            // // publish marker
-            // visualization_msgs::msg::Marker cyl;
-            // cyl.header.frame_id = "world";
-            // cyl.id = stoi(source_frame.substr(10));
-            // cyl.header.stamp = this->get_clock()->now();
-            // cyl.type = visualization_msgs::msg::Marker::CYLINDER;
-            // cyl.scale.x = radius;
-            // cyl.scale.y = radius;
-            // cyl.scale.z = height;
-            // cyl.color.r = 0.0f;
-            // cyl.color.g = 1.0f;
-            // cyl.color.b = 0.0f;
-            // cyl.color.a = 1.0;
-            // cyl.pose.position.x = link(0)+shift(0);
-            // cyl.pose.position.y = link(1)+shift(1);
-            // cyl.pose.position.z = link(2)+shift(2);
-            // cyl.pose.orientation.x = linkq(0);
-            // cyl.pose.orientation.y = linkq(1);
-            // cyl.pose.orientation.z = linkq(2);
-            // cyl.pose.orientation.w = linkq(3);
+            // publish marker
+            visualization_msgs::msg::Marker cyl;
+            cyl.header.frame_id = "world";
+            cyl.id = stoi(source_frame.substr(10));
+            cyl.header.stamp = this->get_clock()->now();
+            cyl.type = visualization_msgs::msg::Marker::CYLINDER;
+            cyl.scale.x = radius;
+            cyl.scale.y = radius;
+            cyl.scale.z = height;
+            cyl.color.r = 0.0f;
+            cyl.color.g = 1.0f;
+            cyl.color.b = 0.0f;
+            cyl.color.a = 1.0;
+            cyl.pose.position.x = link(0)+shift(0);
+            cyl.pose.position.y = link(1)+shift(1);
+            cyl.pose.position.z = link(2)+shift(2);
+            cyl.pose.orientation.x = linkq(0);
+            cyl.pose.orientation.y = linkq(1);
+            cyl.pose.orientation.z = linkq(2);
+            cyl.pose.orientation.w = linkq(3);
 
-            // list.markers.push_back(cyl);
+            list.markers.push_back(cyl);
 
             // if (is_effector)
             // {
@@ -199,10 +199,14 @@ private:
 
             for (int g = 0; g < dartlist.length; g++)
             {
-                if (dart_check_cyl(link, cyl_axis, radius, height,
-                                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
-                                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
-                                   dartlist.dart[g].acc.z, g))
+                // if (dart_check_cyl(link, cyl_axis, radius, height,
+                //                    Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+                //                    Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
+                //                    dartlist.dart[g].acc.z, g))
+
+                if (check_capsule(link, cyl_axis, radius, height,
+                                  Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+                                  Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z)))
                 {
                     dartlist.dart[g].effector = is_effector; // Mark dart as hitting the effector
                     if (is_effector)
@@ -237,8 +241,8 @@ private:
         remove_outdated_darts();
 
         // Check cylinders
-        check_cylinder("panda_link1", 0.125, 0.25, -0.125); // Base Cylinder
-        check_cylinder("panda_link3", 0.125, 0.3, -0.15);   // Second Cylinder
+        check_cylinder("panda_link1", 0.125, 0.25, -0.05); // Base Cylinder
+        check_cylinder("panda_link3", 0.125, 0.3, -0.1);   // Second Cylinder
         check_cylinder("panda_link5", 0.125, 0.5, -0.1);    // Third Cylinder
         check_cylinder("panda_link4", 0.12, 0.25, 0);       // Elbow Cylinder
         check_cylinder("panda_link7", 0.1, 0.2, 0, true);   // End Effector Cylinder
@@ -279,6 +283,79 @@ private:
         //     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
         //     RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
         // }
+    }
+
+    bool check_capsule(const Eigen::Vector3d &cb, const Eigen::Vector3d &a, const float r, const float h, const Eigen::Vector3d &o, const Eigen::Vector3d &n)
+    {
+        // The following function was developed based on the logic provided by:
+        // https://en.wikipedia.org/wiki/Line-cylinder_intersection
+        // Let cb be the cylinder base,
+        // Let a be the cylinder axis,
+        // Let r be the cylinder radius,
+        // Let h be the cylinder height
+
+        // Let n be the unit vector (direction) of the line
+        // Let d be the distance from the origin
+        // Let o be a point that the line passes through (use location of blaster)
+        // get rid of low vel darts
+        if ((n.block(0, 0, 3, 1).norm() < 0.005))
+            return false;
+
+        Eigen::Vector3d b;
+        b = cb - o; // b is the distance between the cylinder base and the blaster
+
+        // Equation of line is p = o + n * d
+
+        // Let d represent the distance at which the line intersects the cylinder
+
+        double disc;
+        disc = (n.cross(a)).dot(n.cross(a)) * r * r - a.dot(a) * pow(b.dot(n.cross(a)), 2);
+
+        if (disc < 0)
+        {
+            return false;
+        }
+
+        double dist1, dist2;
+        // Possible solutions for solving quadratic equation
+        dist1 = ((n.cross(a)).dot(b.cross(a)) + sqrt(disc)) / ((n.cross(a)).dot(n.cross(a)));
+        dist2 = ((n.cross(a)).dot(b.cross(a)) - sqrt(disc)) / ((n.cross(a)).dot(n.cross(a)));
+        // Solve for t to see if it is within the height
+        double t1, t2;
+        t1 = a.dot(n * dist1 - b);
+        t2 = a.dot(n * dist2 - b);
+
+        if ((0 <= t1) && (t1 <= h))
+        {
+            return true;
+        }
+        else if ((0 <= t2) && (t2 <= h))
+        {
+            return true;
+        }
+        // If these statements return true, the line passes through the side of the cylinder
+        // Need to check the end caps, which are modeled as flat planes
+        // Let c1 and c2 be the planar surfaces at the end of the cylinder
+        Eigen::Vector3d c1, c2;
+        c1 = b;
+        c2 = b + a * h;
+
+        double d1, d2;
+        d1 = a.dot(c1) / a.dot(n);
+        d2 = a.dot(c2) / a.dot(n);
+        if ((n * d1 - c1).dot(n * d1 - c1) < r * r)
+        {
+            return true;
+        }
+        else if ((n * d2 - c2).dot(n * d2 - c2) < r * r)
+        {
+
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
     // checks if dart is within robot workspace to remove markers caused by reflections off robot itself
     bool is_within_workspace(const matrix_msgs::msg::Dart &dart)
