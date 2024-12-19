@@ -42,7 +42,7 @@ public:
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
         // initialize transform from robot base to mocap to find dart locations wrt robot base
-        while (!tf_buffer_->canTransform("panda_link0", "world", tf2::TimePointZero, 0ms) && rclcpp::ok())
+        while (!tf_buffer_->canTransform("world", "panda_link0", tf2::TimePointZero, 0ms) && rclcpp::ok())
         {
         }
         geometry_msgs::msg::TransformStamped t;
@@ -164,23 +164,23 @@ private:
 
                 // Compute ray values in panda_link0 frame
                 ray_points(
-                    {temp2(0) / 100, temp2(1) / 100, temp2(2) / 100}, // Velocity vector
-                    {temp(0), temp(1), temp(2)},                      // Transformed position
+                    {temp2(0), temp2(1), temp2(2)}, // Velocity vector
+                    {temp(0)*100, temp(1)*100, temp(2)*100},                      // Transformed position
                     &ray_values[i * RAY_LEN], SIZE_X);
 
                 for (int j = 0; j < RAY_LEN; j++)
                 {
                     vector_t val = ray_values[i * RAY_LEN + j];
-
+                    
                     // Skip if the voxel is outside bounds
-                    if (val.x < 0 || val.x > SIZE_X || val.y < 0 || val.y > SIZE_Y || val.z < 0 || val.z > SIZE_Z)
-                        continue;
+                    // if (val.x < 0 || val.x > SIZE_X || val.y < 0 || val.y > SIZE_Y || val.z < 0 || val.z > SIZE_Z)
+                    //     continue;
 
                     // Set marker properties
                     marker.id = i * RAY_LEN + j;    // Unique marker ID
-                    marker.pose.position.x = val.x; // Convert to meters
-                    marker.pose.position.y = val.y;
-                    marker.pose.position.z = val.z;
+                    marker.pose.position.x = val.x/100; // Convert to meters
+                    marker.pose.position.y = val.y/100;
+                    marker.pose.position.z = val.z/100;
 
                     // Adjust marker color for each dart
                     marker.color.b = 1.0f - i * 0.2f;

@@ -25,7 +25,7 @@ public:
         //     "ViconSystem", 1, std::bind(&DartPublisher::topic_callback, this, std::placeholders::_1));
 
         detected_dart_sub = this->create_subscription<matrix_msgs::msg::Dartlist>(
-            "Detected_Dartlist", 1, std::bind(&DartPublisher::line_callback, this, std::placeholders::_1));
+            "Detected_Dartlist", 1, std::bind(&DartPublisher::cube_callback, this, std::placeholders::_1));
 
         array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("Dart_Location", 1);
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Obj_Location", 1);

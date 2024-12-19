@@ -73,12 +73,12 @@ namespace franka_registration_controllers
 
             current_buf.flag = false;
 
-            // check height
-            if (!is_height_safe(target_pos))
-            {
-                throw std::runtime_error("HEIGHT LIMIT");
-                return controller_interface::return_type::ERROR;
-            }
+            // // check height
+            // if (!is_height_safe(target_pos))
+            // {
+            //     throw std::runtime_error("HEIGHT LIMIT");
+            //     return controller_interface::return_type::ERROR;
+            // }
 
             // Set ruckig inputs
             input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};

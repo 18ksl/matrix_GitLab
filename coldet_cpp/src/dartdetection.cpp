@@ -61,46 +61,43 @@ public:
             RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
                         ex.what());
         }
-
-        timer_ = this->create_wall_timer(
-            10ms, std::bind(&DartDetection::timer_callback, this));
     }
 
 private:
     void dart_check(int i, double t)
     {
-        if (!dartlist.dart[i].name.empty())
-        {
-            visualization_msgs::msg::Marker marker;
+        // if (!dartlist.dart[i].name.empty())
+        // {
+        //     visualization_msgs::msg::Marker marker;
 
-            marker.header.frame_id = "world";
-            marker.action = 0;
-            marker.type = visualization_msgs::msg::Marker::CUBE;
-            marker.scale.x = 0.01;
-            marker.scale.y = 0.01;
-            marker.scale.z = 0.01;
-            marker.color.g = 0.0f;
-            marker.color.a = 1.0;
-            marker.pose.orientation.x = 0;
-            marker.pose.orientation.y = 0;
-            marker.pose.orientation.z = 0;
-            marker.pose.orientation.w = 1;
+        //     marker.header.frame_id = "world";
+        //     marker.action = 0;
+        //     marker.type = visualization_msgs::msg::Marker::CUBE;
+        //     marker.scale.x = 0.01;
+        //     marker.scale.y = 0.01;
+        //     marker.scale.z = 0.01;
+        //     marker.color.g = 0.0f;
+        //     marker.color.a = 1.0;
+        //     marker.pose.orientation.x = 0;
+        //     marker.pose.orientation.y = 0;
+        //     marker.pose.orientation.z = 0;
+        //     marker.pose.orientation.w = 1;
 
-            marker.id = stoi(dartlist.dart[i].name.substr(5)) + 5;
-            marker.header.stamp = this->get_clock()->now();
-            marker.color.r = 1.0f - (0.1 * i);
-            marker.color.b = 0.0f + (0.1 * i);
+        //     marker.id = stoi(dartlist.dart[i].name.substr(5)) + 5;
+        //     marker.header.stamp = this->get_clock()->now();
+        //     marker.color.r = 1.0f - (0.1 * i);
+        //     marker.color.b = 0.0f + (0.1 * i);
 
-            marker.pose.position.x = dartlist.dart[i].pos.x + t * dartlist.dart[i].vel.x;
-            marker.pose.position.y = dartlist.dart[i].pos.y + t * dartlist.dart[i].vel.y;
-            marker.pose.position.z = dartlist.dart[i].pos.z + t * dartlist.dart[i].vel.z + 0.5 * t * t * dartlist.dart[i].acc.z;
+        //     marker.pose.position.x = dartlist.dart[i].pos.x + t * dartlist.dart[i].vel.x;
+        //     marker.pose.position.y = dartlist.dart[i].pos.y + t * dartlist.dart[i].vel.y;
+        //     marker.pose.position.z = dartlist.dart[i].pos.z + t * dartlist.dart[i].vel.z + 0.5 * t * t * dartlist.dart[i].acc.z;
 
-            marker_pub->publish(marker);
-        }
+        //     marker_pub->publish(marker);
+        // }
     }
     void timer_callback()
     {
-        // auto start_time = std::chrono::high_resolution_clock::now();
+        auto start_time = std::chrono::high_resolution_clock::now();
         /* This function checks for collisions between darts and the robot at a rate of 1kHz as specified in initialization of the timer.
          */
         // std::string msg;
@@ -146,7 +143,7 @@ private:
         };
 
         // Get end effector location (panda_link8)
-        if (!lookup_transform("panda_link0", "panda_link8"))
+        if (!lookup_transform("panda_link0", "panda_link7"))
             return;
 
         set_request_positions();
@@ -171,27 +168,27 @@ private:
             link += shift;
 
             // publish marker
-            visualization_msgs::msg::Marker cyl;
-            cyl.header.frame_id = "world";
-            cyl.id = stoi(source_frame.substr(10));
-            cyl.header.stamp = this->get_clock()->now();
-            cyl.type = visualization_msgs::msg::Marker::CYLINDER;
-            cyl.scale.x = radius;
-            cyl.scale.y = radius;
-            cyl.scale.z = height;
-            cyl.color.r = 0.0f;
-            cyl.color.g = 1.0f;
-            cyl.color.b = 0.0f;
-            cyl.color.a = 1.0;
-            cyl.pose.position.x = link(0)+shift(0);
-            cyl.pose.position.y = link(1)+shift(1);
-            cyl.pose.position.z = link(2)+shift(2);
-            cyl.pose.orientation.x = linkq(0);
-            cyl.pose.orientation.y = linkq(1);
-            cyl.pose.orientation.z = linkq(2);
-            cyl.pose.orientation.w = linkq(3);
+            // visualization_msgs::msg::Marker cyl;
+            // cyl.header.frame_id = "world";
+            // cyl.id = stoi(source_frame.substr(10));
+            // cyl.header.stamp = this->get_clock()->now();
+            // cyl.type = visualization_msgs::msg::Marker::CYLINDER;
+            // cyl.scale.x = radius;
+            // cyl.scale.y = radius;
+            // cyl.scale.z = height;
+            // cyl.color.r = 0.0f;
+            // cyl.color.g = 1.0f;
+            // cyl.color.b = 0.0f;
+            // cyl.color.a = 1.0;
+            // cyl.pose.position.x = link(0) + shift(0);
+            // cyl.pose.position.y = link(1) + shift(1);
+            // cyl.pose.position.z = link(2) + shift(2);
+            // cyl.pose.orientation.x = linkq(0);
+            // cyl.pose.orientation.y = linkq(1);
+            // cyl.pose.orientation.z = linkq(2);
+            // cyl.pose.orientation.w = linkq(3);
 
-            list.markers.push_back(cyl);
+            // list.markers.push_back(cyl);
 
             // if (is_effector)
             // {
@@ -243,9 +240,9 @@ private:
         // Check cylinders
         check_cylinder("panda_link1", 0.125, 0.25, -0.05); // Base Cylinder
         check_cylinder("panda_link3", 0.125, 0.3, -0.1);   // Second Cylinder
-        check_cylinder("panda_link5", 0.125, 0.5, -0.1);    // Third Cylinder
-        check_cylinder("panda_link4", 0.12, 0.25, 0);       // Elbow Cylinder
-        check_cylinder("panda_link7", 0.1, 0.2, 0, true);   // End Effector Cylinder
+        check_cylinder("panda_link5", 0.125, 0.5, -0.1);   // Third Cylinder
+        check_cylinder("panda_link4", 0.12, 0.25, 0);      // Elbow Cylinder
+        check_cylinder("panda_link7", 0.1, 0.2, 0, true);  // End Effector Cylinder
 
         cyl_pub->publish(list);
 
@@ -279,9 +276,9 @@ private:
         dart_pub->publish(dartlist);
         // if (dartlist.length > 0)
         // {
-        //     auto end_time = std::chrono::high_resolution_clock::now();
-        //     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
-        //     RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
+        // auto end_time = std::chrono::high_resolution_clock::now();
+        // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
+        // RCLCPP_INFO(this->get_logger(), "Time taken by coldet: %lld microseconds", duration.count());
         // }
     }
 
@@ -386,28 +383,43 @@ private:
 
     bool is_valid_dart_time(const matrix_msgs::msg::Dart &dart)
     {
-        const rclcpp::Duration timeout(0, 250000000 * 2); // Half Second threshold
-
         auto current_time = this->get_clock()->now();
-        // if the dart has been updated within the last 1.0 seconds,
-        // the dart is valid, therefore return true
-        return ((current_time - dart.header.stamp) <= timeout);
+        rclcpp::Duration elapsed_time = current_time - dart.header.stamp;
+
+        // Ensure elapsed_time is non-negative
+        if (elapsed_time < rclcpp::Duration(0, 0))
+        {
+            RCLCPP_WARN(this->get_logger(), "Dart timestamp is in the future!");
+            return false;
+        }
+
+        // Check if the dart has been updated within the last 1.0 seconds
+        return elapsed_time <= rclcpp::Duration(1, 0);
     }
+
+    void print_time_since_update(const matrix_msgs::msg::Dart &dart)
+    {
+        auto current_time = this->get_clock()->now();
+        rclcpp::Duration time_since_update = current_time - dart.header.stamp;
+
+        // Convert duration to seconds with fractional precision
+        double seconds_since_update = time_since_update.seconds();
+
+        RCLCPP_INFO(this->get_logger(), "Time since dart update: %.3f seconds", seconds_since_update);
+    }
+
     void remove_outdated_darts()
     {
-
         int validIndex = 0;
 
         for (int i = 0; i < dartlist.length; ++i)
         {
-            // RCLCPP_INFO(this->get_logger(), "Dart %d is within workspace: %s", i, is_within_workspace(dartlist.dart[i]) ? "true" : "false");
-            // Check if the dart should be removed based on the given conditions
-            // bool should_remove = !is_valid_name_and_time(dartlist.dart[i]); // ||
-            // is_within_workspace(dartlist.dart[i]);
-            // if the dart is not valid, delete it
-            if (!is_valid_dart_time(dartlist.dart[i]))
-            {
+            // Print how long it has been since the dart was updated
+            // print_time_since_update(dartlist.dart[i]);
 
+            // Check if the dart is valid
+            if (is_valid_dart_time(dartlist.dart[i]))
+            {
                 // Move valid dart to the front
                 if (validIndex != i)
                 {
@@ -868,6 +880,7 @@ private:
                     // // RCLCPP_INFO(this->get_logger(), "empty");
 
                     dartlist.dart[i].name = msg.name;
+                    dartlist.dart[i].header.stamp = this->get_clock()->now();
 
                     dartlist.dart[i].pos.x = msg.x;
                     dartlist.dart[i].pos.y = msg.y;

@@ -37,6 +37,7 @@
 #include <iostream>
 #include <Eigen/Eigen>
 #include "sensor_msgs/msg/joint_state.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
 
 // Common includes
 #include <time.h>
@@ -95,6 +96,8 @@ public:
 
         subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
             "Search_Request", 1, std::bind(&SearchNode::update_request, this, std::placeholders::_1));
+
+        // marker_publisher_ = this->create_publisher<visualization_msgs::msg::MarkerArray>("visualization_marker_array", 1);
 
         geometry_msgs::msg::TransformStamped t;
 
@@ -680,12 +683,13 @@ private:
                 // Skip if the voxel is outside bounds
                 if (ray.x < 0 || ray.x > SIZE_X || ray.y < 0 || ray.y > SIZE_Y || ray.z < 0 || ray.z > SIZE_Z)
                     continue;
+                ray = vec_mult(100, ray);
                 pGrid->array[to1D(ray)] = 0;
             }
         }
         auto end_dart_time = std::chrono::high_resolution_clock::now();
         auto dart_duration = std::chrono::duration_cast<std::chrono::microseconds>(end_dart_time - start_time);
-        // RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
+        RCLCPP_INFO(this->get_logger(), "Dart Time taken: %lld microseconds", dart_duration.count());
         // RCLCPP_INFO(this->get_logger(), "DART INFO");
 
         /****************** END GET DART INFO *********************/
@@ -708,23 +712,23 @@ private:
 
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
 
-        // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
-        for (int i = 0; i < saved_request.dartlist.length; i++)
-        {
-            if (saved_request.dartlist.dart[i].effector)
-            {
-                Line temp;
-                temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
-                RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        // // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
+        // for (int i = 0; i < saved_request.dartlist.length; i++)
+        // {
+        //     if (saved_request.dartlist.dart[i].effector)
+        //     {
+        //         Line temp;
+        //         temp.point << saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z;
+        //         RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-                temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
+        //         temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
+        //         RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
 
-                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-                break;
-            }
-        }
+        //         requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+        //         RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        //         break;
+        //     }
+        // }
 
         prev_start = requestMsg.start;
 
@@ -741,13 +745,13 @@ private:
         // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
         auto send_end_time = std::chrono::high_resolution_clock::now();
         auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
-        // RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
-        if (!sent_req_flag)
-        {
-            send(soc, &requestMsg, sizeof(msg_request_t), 0);
-            send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
-            sent_req_flag = true;
-        }
+        RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
+        // if (!sent_req_flag)
+        // {
+        send(soc, &requestMsg, sizeof(msg_request_t), 0);
+        send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
+        sent_req_flag = true;
+        // }
         // RCLCPP_INFO(this->get_logger(), "sent to cluster");
 
         // END Send Request
@@ -807,10 +811,10 @@ private:
         FREE(pResp);
         auto end_time = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - send_end_time);
-        // RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
+        RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
 
         duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
-        // RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
+        RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
         // }
     }
 
@@ -856,6 +860,7 @@ private:
     rclcpp::Publisher<matrix_msgs::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<matrix_msgs::msg::Searchreq>::SharedPtr subscription_;
     rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_subscription_;
+    // rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_publisher_;
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
