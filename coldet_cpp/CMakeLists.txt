@@ -26,6 +26,8 @@ find_package(builtin_interfaces REQUIRED)
 # add_executable(detector src/collisiondetection.cpp)
 # ament_target_dependencies(detector rclcpp ros2_vicon_cpp tf2_ros visualization_msgs matrix_msgs)
 
+add_executable(detector src/collisiondetection.cpp)
+ament_target_dependencies(detector rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs matrix_msgs)
 
 
 # add_executable(kalmanfilter src/kalmanfilter.cpp)
@@ -56,6 +58,13 @@ ament_target_dependencies(dart_pub rclcpp Eigen3 ros2_vicon_cpp geometry_msgs vi
 
 # )
 target_include_directories(
+	      detector
+        PUBLIC
+        include
+        ${EIGEN3_INCLUDE_DIRS}
+        ${tf2_ros_INCLUDE_DIRS} 
+)
+target_include_directories(
 	dart_detector
         PUBLIC
         include
@@ -79,7 +88,7 @@ target_include_directories(
 #         ${tf2_ros_INCLUDE_DIRS} 
 # )
 install(TARGETS
-  dart_detector dart_pub #kalmanfilter detector
+  dart_detector dart_pub detector #kalmanfilter 
   DESTINATION lib/${PROJECT_NAME}
   )
 

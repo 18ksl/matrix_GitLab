@@ -152,14 +152,14 @@ def generate_launch_description():
         ),
         Node(
             package='coldet_cpp',
-            executable='dart_detector',
+            executable='detector',
             output='screen',
         ),
-        Node(
-            package='coldet_cpp',
-            executable='dart_pub',
-            output='screen',
-        ),
+        # Node(
+        #     package='coldet_cpp',
+        #     executable='dart_pub',
+        #     output='screen',
+        # ),
         Node(
             package='hpc_comm',
             executable='search_node',
