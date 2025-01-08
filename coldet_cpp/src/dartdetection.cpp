@@ -35,7 +35,7 @@ public:
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
         timer_ = this->create_wall_timer(
-            1ms, std::bind(&DartDetection::timer_callback, this));
+            10ms, std::bind(&DartDetection::timer_callback, this));
 
         subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&DartDetection::dart_callback, this, std::placeholders::_1));
@@ -208,11 +208,11 @@ private:
                     dartlist.dart[g].effector = is_effector; // Mark dart as hitting the effector
                     if (is_effector)
                     {
-                        RCLCPP_INFO(this->get_logger(), "End Effector Hit by dart %d!", g);
+                        // RCLCPP_INFO(this->get_logger(), "End Effector Hit by dart %d!", g);
                     }
                     else
                     {
-                        RCLCPP_INFO(this->get_logger(), "%s Hit by dart %d!", source_frame.c_str(), g);
+                        // RCLCPP_INFO(this->get_logger(), "%s Hit by dart %d!", source_frame.c_str(), g);
                     }
 
                     any_hits = true; // Record that there's at least one hit
@@ -244,7 +244,7 @@ private:
         check_cylinder("panda_link4", 0.12, 0.25, 0);      // Elbow Cylinder
         check_cylinder("panda_link7", 0.1, 0.2, 0, true);  // End Effector Cylinder
 
-        cyl_pub->publish(list);
+        // cyl_pub->publish(list);
 
         // checks for first instance of a hit, from then the search node should take a snapshot of the space
         // using the dartlist in the ros msg and determine which voxels need to be avoided.
@@ -393,6 +393,13 @@ private:
             return false;
         }
 
+        // Ignore darts below a z value of 0.5
+        if (dart.pos.z < 0.5)
+        {
+            // RCLCPP_WARN(this->get_logger(), "Dart is below the minimum z threshold: %.3f", dart.pos.z);
+            return false;
+        }
+
         // Check if the dart has been updated within the last 1.0 seconds
         return elapsed_time <= rclcpp::Duration(1, 0);
     }
@@ -405,7 +412,7 @@ private:
         // Convert duration to seconds with fractional precision
         double seconds_since_update = time_since_update.seconds();
 
-        RCLCPP_INFO(this->get_logger(), "Time since dart update: %.3f seconds", seconds_since_update);
+        // RCLCPP_INFO(this->get_logger(), "Time since dart update: %.3f seconds", seconds_since_update);
     }
 
     void remove_outdated_darts()
@@ -900,7 +907,7 @@ private:
             }
         }
 
-        // // RCLCPP_INFO(this->get_logger(), "Dartlist length %d", dartlist.length);
+        // RCLCPP_INFO(this->get_logger(), "Dartlist length %d", dartlist.length);
     }
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};

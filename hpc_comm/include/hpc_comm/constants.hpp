@@ -6,6 +6,6 @@
 #define SIZE_X 100
 #define SIZE_Y 100
 #define SIZE_Z 100
-#define RAY_LEN 100
+#define RAY_LEN 700
 
 #endif

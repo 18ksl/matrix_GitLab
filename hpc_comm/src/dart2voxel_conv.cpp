@@ -58,7 +58,7 @@ public:
             return;
         }
         // RCLCPP_INFO(this->get_logger(), "Transform: w=%.3f, x=%.3f, y=%.3f, z=%.3f", t.transform.rotation.w, t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z);
-        rot=q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+        rot = q2R(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
         T.block(0, 0, 3, 3) = rot;
         T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
@@ -114,6 +114,7 @@ private:
     }
     void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
     {
+        // int i=sqrt(0.5*0.5*SIZE_X*SIZE_X+0.5*0.5*SIZE_Y*SIZE_Y)-
         for (int i = 0; i < RAY_LEN; i++)
         {
             // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
@@ -158,29 +159,30 @@ private:
                                                1.0);
 
                 Eigen::Vector3d temp2 = rot * Eigen::Vector3d(
-                                                list.dart[i].vel.x,
-                                                list.dart[i].vel.y,
-                                                list.dart[i].vel.z);
+                                                  list.dart[i].vel.x,
+                                                  list.dart[i].vel.y,
+                                                  list.dart[i].vel.z);
+                temp2.normalize();
 
                 // Compute ray values in panda_link0 frame
                 ray_points(
-                    {temp2(0), temp2(1), temp2(2)}, // Velocity vector
-                    {temp(0)*100, temp(1)*100, temp(2)*100},                      // Transformed position
+                    {temp2(0), temp2(1), temp2(2)},                // Velocity vector
+                    {temp(0) * 100, temp(1) * 100, temp(2) * 100}, // Transformed position
                     &ray_values[i * RAY_LEN], SIZE_X);
 
                 for (int j = 0; j < RAY_LEN; j++)
                 {
-                    vector_t val = ray_values[i * RAY_LEN + j];
-                    
+                    vector_t val = to_nearest_voxel(ray_values[i * RAY_LEN + j]);
+
                     // Skip if the voxel is outside bounds
-                    // if (val.x < 0 || val.x > SIZE_X || val.y < 0 || val.y > SIZE_Y || val.z < 0 || val.z > SIZE_Z)
-                    //     continue;
+                    if (val.x < -SIZE_X / 2 || val.x > SIZE_X / 2 || val.y < -SIZE_Y / 2 || val.y > SIZE_Y / 2 || val.z < 0 || val.z > SIZE_Z)
+                        continue;
 
                     // Set marker properties
-                    marker.id = i * RAY_LEN + j;    // Unique marker ID
-                    marker.pose.position.x = val.x/100; // Convert to meters
-                    marker.pose.position.y = val.y/100;
-                    marker.pose.position.z = val.z/100;
+                    marker.id = i * RAY_LEN + j;          // Unique marker ID
+                    marker.pose.position.x = val.x / 100; // Convert to meters for markers
+                    marker.pose.position.y = val.y / 100;
+                    marker.pose.position.z = val.z / 100;
 
                     // Adjust marker color for each dart
                     marker.color.b = 1.0f - i * 0.2f;
@@ -193,6 +195,10 @@ private:
 
         // Publish markers
         array_pub->publish(array);
+    }
+    vector_t to_nearest_voxel(vector_t point)
+    {
+        return (vector_t){round(point.x), round(point.y), round(point.z)};
     }
 
     const Eigen::Vector3i to3D(int idx)

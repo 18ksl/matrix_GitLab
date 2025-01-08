@@ -264,7 +264,7 @@ namespace franka_registration_controllers
                 {
                     current_buf.path[j](k) = (isnan(msg.path[j].q[k])) ? 0 : msg.path[j].q[k];
                 }
-                // RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
+                // RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", current_buf.path[j](0), current_buf.path[j](1), current_buf.path[j](2), current_buf.path[j](3), current_buf.path[j](4), current_buf.path[j](5), current_buf.path[j](6));
 
                 // path.push_back(temp);
             }
