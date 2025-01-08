@@ -166,11 +166,13 @@ private:
         return (vector_t){round(point.x), round(point.y), round(point.z)};
     }
 
-    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
+    void ray_points(vector_t acc, vector_t vel, vector_t pos, vector_t *ray_vals)
     {
+        double dt=1/7;
         for (int i = 0; i < RAY_LEN; i++)
         {
-            ray_vals[i] = to_nearest_voxel(vec_add(vec_mult(i, ray_ort), ray_og));
+            ray_vals[i] = vec_add(vec_mult(i, vel), pos);
+
         }
         return;
     }
@@ -230,269 +232,269 @@ private:
 
         /****************** END Send Init Message *********************/
     }
-    int calculateElbowID(vector_t vec_B_EE)
-    {
-        geometry_msgs::msg::TransformStamped t;
-        double sum_err[ELBOW_POSITIONS];
-        memset(sum_err, 0, sizeof(sum_err)); // set everything to 0
-        // while (!tf_buffer_->canTransform("panda_link1", "panda_link5", tf2::TimePointZero, 0ms) && rclcpp::ok())
-        // {
-        // }
-        // get transform between wrist and shoulder
-        try
-        {
-            t = tf_buffer_->lookupTransform("panda_link1", "panda_link5", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-        }
-        // set vector and quaternion for current position
-        vector_t vec_S_W = {t.transform.translation.x * 100,
-                            t.transform.translation.y * 100,
-                            t.transform.translation.z * 100};
-        quaternion_t quat = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
-        vector_t orientation_z = get_rotation_matrix_z(quat);
-        // if (isCollinear_z_threshold(orientation_z, 0.01))
-        // {
-        //     RCLCPP_INFO(this->get_logger(), "COLINEAR POSE ESTIMATE");
+    // int calculateElbowID(vector_t vec_B_EE)
+    // {
+    //     geometry_msgs::msg::TransformStamped t;
+    //     double sum_err[ELBOW_POSITIONS];
+    //     memset(sum_err, 0, sizeof(sum_err)); // set everything to 0
+    //     // while (!tf_buffer_->canTransform("panda_link1", "panda_link5", tf2::TimePointZero, 0ms) && rclcpp::ok())
+    //     // {
+    //     // }
+    //     // get transform between wrist and shoulder
+    //     try
+    //     {
+    //         t = tf_buffer_->lookupTransform("panda_link1", "panda_link5", tf2::TimePoint(), 0ms);
+    //     }
+    //     catch (const tf2::TransformException &ex)
+    //     {
+    //         RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+    //                     ex.what());
+    //     }
+    //     // set vector and quaternion for current position
+    //     vector_t vec_S_W = {t.transform.translation.x * 100,
+    //                         t.transform.translation.y * 100,
+    //                         t.transform.translation.z * 100};
+    //     quaternion_t quat = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
+    //     vector_t orientation_z = get_rotation_matrix_z(quat);
+    //     // if (isCollinear_z_threshold(orientation_z, 0.01))
+    //     // {
+    //     //     RCLCPP_INFO(this->get_logger(), "COLINEAR POSE ESTIMATE");
 
-        //     double L3 = vec_norm(vec_S_W);
+    //     //     double L3 = vec_norm(vec_S_W);
 
-        //     double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
+    //     //     double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
 
-        //     for (int i = 0; i < ELBOW_POSITIONS; i++)
-        //     {
-        //         double estimated_state[7];
-        //         vector_t vec_S_W = get_wrist_position(vec_B_EE, quat);
+    //     //     for (int i = 0; i < ELBOW_POSITIONS; i++)
+    //     //     {
+    //     //         double estimated_state[7];
+    //     //         vector_t vec_S_W = get_wrist_position(vec_B_EE, quat);
 
-        //         if (vec_S_W.y == 0)
-        //             vec_S_W.y += 0.000001;
-        //         if (vec_S_W.z == 0)
-        //             vec_S_W.z += 0.000001;
+    //     //         if (vec_S_W.y == 0)
+    //     //             vec_S_W.y += 0.000001;
+    //     //         if (vec_S_W.z == 0)
+    //     //             vec_S_W.z += 0.000001;
 
-        //         // assign the wrist position to the solution
-        //         // TODO add in colinearity clause
+    //     //         // assign the wrist position to the solution
+    //     //         // TODO add in colinearity clause
 
-        //         // length of the vector between the shoulder gimbal and wrist gimbal
-        //         double L3 = vec_norm(vec_S_W);
+    //     //         // length of the vector between the shoulder gimbal and wrist gimbal
+    //     //         double L3 = vec_norm(vec_S_W);
 
-        //         // angle between the elbow shoulder and wrist
-        //         double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
+    //     //         // angle between the elbow shoulder and wrist
+    //     //         double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
 
-        //         double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
+    //     //         double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
 
-        //         double angle_SEW = M_PI - (angle_ESW + angle_EWS);
+    //     //         double angle_SEW = M_PI - (angle_ESW + angle_EWS);
 
-        //         // ---------- JOINT 4 ----------
-        //         estimated_state[3] = -2 * M_PI + angle_SEW + atan2f(d3, a4) + atan2f(d5, a4);
+    //     //         // ---------- JOINT 4 ----------
+    //     //         estimated_state[3] = -2 * M_PI + angle_SEW + atan2f(d3, a4) + atan2f(d5, a4);
 
-        //         // let a be the radius of the circle that the elbow moves along
-        //         double a = L1 * L1 - 0.25 * (L3 + ((L1 * L1 - L2 * L2) / (L3))) * (L3 + ((L1 * L1 - L2 * L2) / (L3)));
-        //         a = sqrt(a);
-        //         vector_t u = (vector_t){1, 0, -vec_S_W.x / vec_S_W.z};
+    //     //         // let a be the radius of the circle that the elbow moves along
+    //     //         double a = L1 * L1 - 0.25 * (L3 + ((L1 * L1 - L2 * L2) / (L3))) * (L3 + ((L1 * L1 - L2 * L2) / (L3)));
+    //     //         a = sqrt(a);
+    //     //         vector_t u = (vector_t){1, 0, -vec_S_W.x / vec_S_W.z};
 
-        //         double t = elbow_shift_jose(i, sf, ELBOW_POSITIONS);
+    //     //         double t = elbow_shift_jose(i, sf, ELBOW_POSITIONS);
 
-        //         // ---------- JOINT 5 ----------
-        //         estimated_state[4] = get_joint5_angle(vec_B_EE, vec_S_W, quat, t);
+    //     //         // ---------- JOINT 5 ----------
+    //     //         estimated_state[4] = get_joint5_angle(vec_B_EE, vec_S_W, quat, t);
 
-        //         // ---------- JOINT 6 ----------
-        //         estimated_state[5] = get_joint6_angle(vec_B_EE, vec_S_W, quat, t);
+    //     //         // ---------- JOINT 6 ----------
+    //     //         estimated_state[5] = get_joint6_angle(vec_B_EE, vec_S_W, quat, t);
 
-        //         // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
-        //         vector_t h = elbow_h(vec_S_W, t);
+    //     //         // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
+    //     //         vector_t h = elbow_h(vec_S_W, t);
 
-        //         // ---------- JOINT 7 ----------
+    //     //         // ---------- JOINT 7 ----------
 
-        //         estimated_state[6] = -M_PI_4;
+    //     //         estimated_state[6] = -M_PI_4;
 
-        //         // ---------- JOINT 5 ----------
-        //         // z direction of elbow joint
-        //         vector_t dh = elbow_hp(vec_S_W, t);
+    //     //         // ---------- JOINT 5 ----------
+    //     //         // z direction of elbow joint
+    //     //         vector_t dh = elbow_hp(vec_S_W, t);
 
-        //         // add back the constant value to derivative
-        //         dh = vec_normalize(dh);
-        //         dh = (vector_t){dh.x, dh.y, dh.z};
+    //     //         // add back the constant value to derivative
+    //     //         dh = vec_normalize(dh);
+    //     //         dh = (vector_t){dh.x, dh.y, dh.z};
 
-        //         // ---------- JOINT 1 ,2 & 3 ----------
+    //     //         // ---------- JOINT 1 ,2 & 3 ----------
 
-        //         // Create new basis
-        //         vector_t F = {(1 / L1) * (h.x), (1 / L1) * (h.y), (1 / L1) * (h.z)};
-        //         vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
-        //         T = vec_normalize(T);
-        //         vector_t N = vec_cross(F, T);
-        //         // negative cross product
-        //         N = (vector_t){-N.x, -N.y, -N.z};
-        //         N = vec_normalize(N);
-        //         vector_t s = {L1 * F.x + a4 * N.x,
-        //                       L1 * F.y + a4 * N.y,
-        //                       L1 * F.z + a4 * N.z};
-        //         s = vec_normalize(s);
-        //         estimated_state[0] = atan(s.y / s.x);
-        //         estimated_state[1] = -acos(s.z);
+    //     //         // Create new basis
+    //     //         vector_t F = {(1 / L1) * (h.x), (1 / L1) * (h.y), (1 / L1) * (h.z)};
+    //     //         vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
+    //     //         T = vec_normalize(T);
+    //     //         vector_t N = vec_cross(F, T);
+    //     //         // negative cross product
+    //     //         N = (vector_t){-N.x, -N.y, -N.z};
+    //     //         N = vec_normalize(N);
+    //     //         vector_t s = {L1 * F.x + a4 * N.x,
+    //     //                       L1 * F.y + a4 * N.y,
+    //     //                       L1 * F.z + a4 * N.z};
+    //     //         s = vec_normalize(s);
+    //     //         estimated_state[0] = atan(s.y / s.x);
+    //     //         estimated_state[1] = -acos(s.z);
 
-        //         vector_t g = {s.y, -s.x, 0};
-        //         g = vec_normalize(g);
-        //         estimated_state[2] = acos(-vec_dot(g, T));
+    //     //         vector_t g = {s.y, -s.x, 0};
+    //     //         g = vec_normalize(g);
+    //     //         estimated_state[2] = acos(-vec_dot(g, T));
 
-        //         if (vec_dot(T, g) <= -1)
-        //             estimated_state[2] = acos(1);
-        //         else if (vec_dot(T, g) >= 1)
-        //             estimated_state[2] = acos(1);
+    //     //         if (vec_dot(T, g) <= -1)
+    //     //             estimated_state[2] = acos(1);
+    //     //         else if (vec_dot(T, g) >= 1)
+    //     //             estimated_state[2] = acos(1);
 
-        //         for (int j = 0; j < 6; j++)
-        //         {
-        //             if (j < 3)
-        //             {
-        //                 sum_err[i] += abs(joints.position[j] - estimated_state[j]);
-        //             }
-        //             else
-        //             {
-        //                 sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
-        //             }
-        //         }
-        //     }
-        // }
-        // else
-        {
-            // RCLCPP_INFO(this->get_logger(), "NON COLINEAR POSE ESTIMATE");
+    //     //         for (int j = 0; j < 6; j++)
+    //     //         {
+    //     //             if (j < 3)
+    //     //             {
+    //     //                 sum_err[i] += abs(joints.position[j] - estimated_state[j]);
+    //     //             }
+    //     //             else
+    //     //             {
+    //     //                 sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
+    //     //             }
+    //     //         }
+    //     //     }
+    //     // }
+    //     // else
+    //     {
+    //         // RCLCPP_INFO(this->get_logger(), "NON COLINEAR POSE ESTIMATE");
 
-            vector_t qet = vec_sub(vec_mult(-FRANKA_df, orientation_z), vec_B_EE);
-            vector_t eta = get_eta_vector(vec_B_EE, qet); // is e, endt?? and is o, qet?? gonna assume so but idk goddamit jose
-            vector_t eps = get_epsilon_vector(orientation_z, eta);
+    //         vector_t qet = vec_sub(vec_mult(-FRANKA_df, orientation_z), vec_B_EE);
+    //         vector_t eta = get_eta_vector(vec_B_EE, qet); // is e, endt?? and is o, qet?? gonna assume so but idk goddamit jose
+    //         vector_t eps = get_epsilon_vector(orientation_z, eta);
 
-            double L3 = vec_norm(vec_S_W);
-            // find current top position
-            double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
+    //         double L3 = vec_norm(vec_S_W);
+    //         // find current top position
+    //         double sf = -atan((vec_S_W.x * L3) / (vec_S_W.y * vec_S_W.z));
 
-            // loop through all possible elbow positions and calculate error between each state and curren joint config
-            for (int i = 0; i < ELBOW_POSITIONS; i++)
-            {
-                double estimated_state[7];
-                double t = elbow_shift(i, sf, ELBOW_POSITIONS);
-                // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
-                vector_t h = elbow_h(vec_S_W, t);
+    //         // loop through all possible elbow positions and calculate error between each state and curren joint config
+    //         for (int i = 0; i < ELBOW_POSITIONS; i++)
+    //         {
+    //             double estimated_state[7];
+    //             double t = elbow_shift(i, sf, ELBOW_POSITIONS);
+    //             // circle h(t) that contains the intersection between the shoulder and wrist spheres, also add in the offset from the base to the z coord
+    //             vector_t h = elbow_h(vec_S_W, t);
 
-                // // assign elbow position to solution
-                // soln->elbow = h;
+    //             // // assign elbow position to solution
+    //             // soln->elbow = h;
 
-                // z direction of elbow joint
-                vector_t dh = elbow_hp(vec_S_W, t);
+    //             // z direction of elbow joint
+    //             vector_t dh = elbow_hp(vec_S_W, t);
 
-                // radius
-                double a = intersection_radius(vec_S_W);
+    //             // radius
+    //             double a = intersection_radius(vec_S_W);
 
-                // add back the constant value to derivative
-                dh = vec_normalize(dh);
-                dh = (vector_t){dh.x, dh.y, dh.z};
+    //             // add back the constant value to derivative
+    //             dh = vec_normalize(dh);
+    //             dh = (vector_t){dh.x, dh.y, dh.z};
 
-                // Create new basis
-                vector_t F = {(1 / d3) * (h.x), (1 / d3) * (h.y), (1 / d3) * (h.z)};
-                vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
+    //             // Create new basis
+    //             vector_t F = {(1 / d3) * (h.x), (1 / d3) * (h.y), (1 / d3) * (h.z)};
+    //             vector_t T = {(1 / a) * (dh.x), (1 / a) * (dh.y), (1 / a) * (dh.z)};
 
-                // for theta 6
-                //  u and v
-                vector_t u_hat = toCartesian(vec_add(toSpherical(orientation_z), (vector_t){0, M_PI_2, 0}));
-                vector_t v_hat = vec_cross(orientation_z, u_hat);
-                vector_t w_curve_hat = vec_normalize(vec_add(vec_add(vec_mult(a7 * (cos(t)), u_hat), vec_mult(a7 * sin(t), v_hat)), qet));
-                // f_hat
-                // vector_t f_hat = vec_normalize(vec_sub(vec_mult(t, vec_normalize(F)), w_curve_hat));
-                vector_t f_hat = vec_normalize(vec_sub((vec_normalize(F)), w_curve_hat));
+    //             // for theta 6
+    //             //  u and v
+    //             vector_t u_hat = toCartesian(vec_add(toSpherical(orientation_z), (vector_t){0, M_PI_2, 0}));
+    //             vector_t v_hat = vec_cross(orientation_z, u_hat);
+    //             vector_t w_curve_hat = vec_normalize(vec_add(vec_add(vec_mult(a7 * (cos(t)), u_hat), vec_mult(a7 * sin(t), v_hat)), qet));
+    //             // f_hat
+    //             // vector_t f_hat = vec_normalize(vec_sub(vec_mult(t, vec_normalize(F)), w_curve_hat));
+    //             vector_t f_hat = vec_normalize(vec_sub((vec_normalize(F)), w_curve_hat));
 
-                // L_hat
-                vector_t L_hat = vec_cross((vec_normalize(T)), f_hat);
+    //             // L_hat
+    //             vector_t L_hat = vec_cross((vec_normalize(T)), f_hat);
 
-                // calculate Sw
-                vector_t sw = vec_mult(((L2) / sqrt(d5 * d5 + a4 * a4)), vec_add(vec_mult(L2, f_hat), vec_mult(a4, L_hat)));
+    //             // calculate Sw
+    //             vector_t sw = vec_mult(((L2) / sqrt(d5 * d5 + a4 * a4)), vec_add(vec_mult(L2, f_hat), vec_mult(a4, L_hat)));
 
-                // Joint 5
-                estimated_state[4] = acos(-vec_dot((vec_normalize(T)), vec_normalize(eps))); // from eps
+    //             // Joint 5
+    //             estimated_state[4] = acos(-vec_dot((vec_normalize(T)), vec_normalize(eps))); // from eps
 
-                // Joint 6
-                estimated_state[5] = acos(vec_dot(vec_mult(1 / L2, vec_normalize(sw)), vec_normalize(orientation_z)));
+    //             // Joint 6
+    //             estimated_state[5] = acos(vec_dot(vec_mult(1 / L2, vec_normalize(sw)), vec_normalize(orientation_z)));
 
-                // angle between the elbow shoulder and wrist
-                double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
+    //             // angle between the elbow shoulder and wrist
+    //             double angle_EWS = acos(((L2 * L2) + (L3 * L3) - (L1 * L1)) / (2 * L2 * L3));
 
-                double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
+    //             double angle_ESW = acos((L1 * L1 + L3 * L3 - L2 * L2) / (2 * L1 * L3));
 
-                double angle_SEW = M_PI - (angle_ESW + angle_EWS);
+    //             double angle_SEW = M_PI - (angle_ESW + angle_EWS);
 
-                // ---------- JOINT 4 ----------
-                estimated_state[3] = -2 * M_PI + angle_SEW + atan2(d3, a4) + atan2(d5, a4);
+    //             // ---------- JOINT 4 ----------
+    //             estimated_state[3] = -2 * M_PI + angle_SEW + atan2(d3, a4) + atan2(d5, a4);
 
-                // ---------- JOINT 7 ----------
-                // linearly independent, relies on end effector attachment (gripper)
-                estimated_state[6] = M_PI_4;
+    //             // ---------- JOINT 7 ----------
+    //             // linearly independent, relies on end effector attachment (gripper)
+    //             estimated_state[6] = M_PI_4;
 
-                // ---------- JOINT 1 ,2 & 3 ----------
+    //             // ---------- JOINT 1 ,2 & 3 ----------
 
-                T = vec_normalize(T);
-                vector_t N = vec_cross(F, T);
-                // negative cross product
-                N = (vector_t){-N.x, -N.y, -N.z};
-                N = vec_normalize(N);
-                vector_t s = {d3 * F.x + a4 * N.x,
-                              d3 * F.y + a4 * N.y,
-                              d3 * F.z + a4 * N.z};
-                s = vec_mult(1 / (L1 * L1 + a4 * a4), s);
-                // s = vec_normalize(s);
-                estimated_state[0] = atan(s.y / s.x);
-                // RCLCPP_INFO(this->get_logger(), "%d s.z : %0.5f", i, s.z);
+    //             T = vec_normalize(T);
+    //             vector_t N = vec_cross(F, T);
+    //             // negative cross product
+    //             N = (vector_t){-N.x, -N.y, -N.z};
+    //             N = vec_normalize(N);
+    //             vector_t s = {d3 * F.x + a4 * N.x,
+    //                           d3 * F.y + a4 * N.y,
+    //                           d3 * F.z + a4 * N.z};
+    //             s = vec_mult(1 / (L1 * L1 + a4 * a4), s);
+    //             // s = vec_normalize(s);
+    //             estimated_state[0] = atan(s.y / s.x);
+    //             // RCLCPP_INFO(this->get_logger(), "%d s.z : %0.5f", i, s.z);
 
-                estimated_state[1] = -acos(s.z / vec_norm(s));
+    //             estimated_state[1] = -acos(s.z / vec_norm(s));
 
-                vector_t g = {s.y, -s.x, 0};
-                g = vec_normalize(g);
+    //             vector_t g = {s.y, -s.x, 0};
+    //             g = vec_normalize(g);
 
-                estimated_state[2] = acos(-vec_dot(T, g));
+    //             estimated_state[2] = acos(-vec_dot(T, g));
 
-                if (vec_dot(T, g) <= -1)
-                    estimated_state[2] = acos(1);
-                else if (vec_dot(T, g) >= 1)
-                    estimated_state[2] = acos(1);
+    //             if (vec_dot(T, g) <= -1)
+    //                 estimated_state[2] = acos(1);
+    //             else if (vec_dot(T, g) >= 1)
+    //                 estimated_state[2] = acos(1);
 
-                // printf("arcos of dot: %0.5f\n", acos(vec_dot(T, g)));
-                // RCLCPP_INFO(this->get_logger(), "arccos of %d dot is %0.5f", i, vec_dot(T, g));
+    //             // printf("arcos of dot: %0.5f\n", acos(vec_dot(T, g)));
+    //             // RCLCPP_INFO(this->get_logger(), "arccos of %d dot is %0.5f", i, vec_dot(T, g));
 
-                // RCLCPP_INFO(this->get_logger(), "estimated pos: i is %d, %0.5f,%0.5f,%0.5f,%0.5f,%0.5f,%0.5f", i, estimated_state[0], estimated_state[1], estimated_state[2], estimated_state[3], estimated_state[4], estimated_state[5]);
+    //             // RCLCPP_INFO(this->get_logger(), "estimated pos: i is %d, %0.5f,%0.5f,%0.5f,%0.5f,%0.5f,%0.5f", i, estimated_state[0], estimated_state[1], estimated_state[2], estimated_state[3], estimated_state[4], estimated_state[5]);
 
-                // find error between estimated state and current posn, excluding joint 7 because it is constant
+    //             // find error between estimated state and current posn, excluding joint 7 because it is constant
 
-                for (int j = 0; j < 6; j++)
-                {
-                    if (j < 3)
-                    {
-                        sum_err[i] += abs(joints.position[j] - estimated_state[j]);
-                    }
-                    else
-                    {
-                        sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
-                    }
-                }
-            }
-        }
-        // find minimum value in array
-        int idx = 0;
-        // RCLCPP_INFO(this->get_logger(), "sum err at %d is %f", idx, sum_err[idx]);
+    //             for (int j = 0; j < 6; j++)
+    //             {
+    //                 if (j < 3)
+    //                 {
+    //                     sum_err[i] += abs(joints.position[j] - estimated_state[j]);
+    //                 }
+    //                 else
+    //                 {
+    //                     sum_err[i] += 0.5 * abs(joints.position[j] - estimated_state[j]);
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     // find minimum value in array
+    //     int idx = 0;
+    //     // RCLCPP_INFO(this->get_logger(), "sum err at %d is %f", idx, sum_err[idx]);
 
-        double min_value = sum_err[0];
-        for (int i = 1; i < ELBOW_POSITIONS; i++)
-        {
-            // RCLCPP_INFO(this->get_logger(), "sum err at %d is %f", i, sum_err[i]);
+    //     double min_value = sum_err[0];
+    //     for (int i = 1; i < ELBOW_POSITIONS; i++)
+    //     {
+    //         // RCLCPP_INFO(this->get_logger(), "sum err at %d is %f", i, sum_err[i]);
 
-            if (sum_err[i] < min_value)
-            {
-                min_value = sum_err[i];
-                idx = i;
-            }
-        }
-        // RCLCPP_INFO(this->get_logger(), "min value is %0.5f", sum_err[idx]);
+    //         if (sum_err[i] < min_value)
+    //         {
+    //             min_value = sum_err[i];
+    //             idx = i;
+    //         }
+    //     }
+    //     // RCLCPP_INFO(this->get_logger(), "min value is %0.5f", sum_err[idx]);
 
-        return idx;
-    }
+    //     return idx;
+    // }
 
     // Function to calculate the shortest displacement vector between two lines
     Vector3d shortestDisplacementBetweenLines(const Line &line1, const Line &line2)
@@ -582,10 +584,9 @@ private:
                                               dartlist.dart[i].vel.x,
                                               dartlist.dart[i].vel.y,
                                               dartlist.dart[i].vel.z);
-                                              temp2.normalize();
+            temp2.normalize();
 
-            RCLCPP_INFO(this->get_logger(), "dart dir: %0.3f, %0.3f, %0.3f", temp2(0),temp2(1), temp2(2));
-
+            RCLCPP_INFO(this->get_logger(), "dart dir: %0.3f, %0.3f, %0.3f", temp2(0), temp2(1), temp2(2));
 
             obstacle.point << temp(0), temp(1), temp(2);
             obstacle.direction << temp2(0), temp2(1), temp2(2);
@@ -650,10 +651,19 @@ private:
             target_loc = {30.0, 20.0, 70.0};
     }
 
+    bool is_new_dartlist()
+    {
+        // function to check if the system is sending the same request to the supercomputer
+        // should prevent multiple requests for the same set of darts
+
+        // if lengths != then return false
+
+        //
+    }
+
     void search_request()
     {
-        // if (!sent_req_flag)
-        // {
+
         auto start_time = std::chrono::high_resolution_clock::now();
 
         // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
@@ -681,14 +691,20 @@ private:
             Eigen::Vector3d shift_vel = rot * Eigen::Vector3d(
                                                   saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z);
             shift_vel.normalize();
+
+            Eigen::Vector3d shift_acc = rot * Eigen::Vector3d(
+                                                  saved_request.dartlist.dart[i].acc.x, saved_request.dartlist.dart[i].acc.y, saved_request.dartlist.dart[i].acc.z);
+            shift_acc.normalize();
+
             // RCLCPP_INFO(this->get_logger(), "shift_vel SET");
 
             // Pass a pointer to the starting slot of this dart’s rays in ray_values
             // Multiply by 100 because we want voxels in terms of cm, and the position of the darts in the dartlist is in m
             ray_points(
+                {shift_acc(0), shift_acc(1), shift_acc(2)},
                 {shift_vel(0), shift_vel(1), shift_vel(2)},
                 {shift_pos(0) * 100, shift_pos(1) * 100, shift_pos(2) * 100},
-                &ray_values[i * RAY_LEN], SIZE_X);
+                &ray_values[i * RAY_LEN]);
             // RCLCPP_INFO(this->get_logger(), "ray points");
 
             for (int j = 0; j < RAY_LEN; j++)
@@ -712,72 +728,78 @@ private:
         requestMsg.header.msgtype = eMSGREQUEST;
 
         requestMsg.start = (vector_t){round(saved_request.start.position.x), round(saved_request.start.position.y), round(saved_request.start.position.z)};
-        RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
         // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
 
         // set requestMsg = target_loc when the timer is active, otherwise...
         // requestMsg.target = target_loc;
 
         // ...use the old request used to keep end effector in place
-        requestMsg.target = start_pos;
+        requestMsg.target = requestMsg.start;
 
-        RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
         // Clamp q[0] to -3pi/4 - 3pi/4 for elbow positions
         requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
+        // RCLCPP_INFO(this->get_logger(), "sent_req_flag: %s", sent_req_flag ? "true" : "false");
 
-        // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
-        for (int i = 0; i < saved_request.dartlist.length; i++)
+        if ((!is_previous_request(prev_start, requestMsg.start, prev_q, requestMsg.q)) && (!sent_req_flag))
         {
-            if (saved_request.dartlist.dart[i].effector)
+            RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+
+            RCLCPP_INFO(this->get_logger(), "Previous request: x=%0.3f, y=%0.3f, z=%0.3f", prev_start.x, prev_start.y, prev_start.z);
+
+            // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
+            for (int i = 0; i < saved_request.dartlist.length; i++)
             {
-                Line temp;
-                // convert to m to match darts
-                temp.point << saved_request.start.position.x / 100, saved_request.start.position.y / 100, saved_request.start.position.z / 100;
-                temp.point.normalize();
-                RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+                if (saved_request.dartlist.dart[i].effector)
+                {
+                    Line temp;
+                    // convert to m to match darts
+                    temp.point << saved_request.start.position.x / 100, saved_request.start.position.y / 100, saved_request.start.position.z / 100;
+                    temp.point.normalize();
+                    // RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-                temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
-                Eigen::Vector3d dart;
-                dart << saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z;
-                dart.normalize();
+                    temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
+                    // RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
+                    Eigen::Vector3d dart;
+                    dart << saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z;
+                    dart.normalize();
 
-                requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-                break;
+                    requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+                    // RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+                    break;
+                }
             }
-        }
-        // round target to nearest whole number
-        requestMsg.target.x = round(requestMsg.target.x);
-        requestMsg.target.y = round(requestMsg.target.y);
-        requestMsg.target.z = round(requestMsg.target.z);
+            // round target to nearest whole number
+            requestMsg.target.x = round(requestMsg.target.x);
+            requestMsg.target.y = round(requestMsg.target.y);
+            requestMsg.target.z = round(requestMsg.target.z);
 
-        // requestMsg.elbow_shift = calculateElbowID(requestMsg.start);
-        requestMsg.elbow_shift = round((2 * (requestMsg.q[0] + 3 * M_PI_4) / (3 * M_PI)) * ELBOW_POSITIONS);
+            RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-        RCLCPP_INFO(this->get_logger(), "Request Joint 0: %0.3f", requestMsg.q[0]);
+            // requestMsg.elbow_shift = calculateElbowID(requestMsg.start);
+            requestMsg.elbow_shift = round((2 * (requestMsg.q[0] + 3 * M_PI_4) / (3 * M_PI)) * ELBOW_POSITIONS);
 
-        RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
+            // RCLCPP_INFO(this->get_logger(), "Request Joint 0: %0.3f", requestMsg.q[0]);
 
-        requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
-        // RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
-        size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
-        size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
-        // printf("Packed Size: %ld\n", msg_size);
+            // RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
 
-        // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
-        auto send_end_time = std::chrono::high_resolution_clock::now();
-        auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
-        // RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
-        // if (!sent_req_flag)
-        // {
-        msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
+            requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
+            // RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
+            size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
+            size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
+            // printf("Packed Size: %ld\n", msg_size);
 
-        // if (!is_previous_request(prev_start, requestMsg.start))
-        {
+            // RCLCPP_INFO(this->get_logger(), "SENDING TO CLUSTER");
+            auto send_end_time = std::chrono::high_resolution_clock::now();
+            auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
+            // RCLCPP_INFO(this->get_logger(), "Time taken to send: %lld microseconds", send_duration.count());
+
+            msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
+
             prev_start = requestMsg.start;
+            memcpy(prev_q, requestMsg.q, 7 * sizeof(double));
             send(soc, &requestMsg, sizeof(msg_request_t), 0);
             send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
             sent_req_flag = true;
@@ -796,6 +818,7 @@ private:
             // Receive main message
             // RCLCPP_INFO(this->get_logger(), "receive main msg");
             recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
+
             // Allocate and receive the path
             pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
             ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
@@ -830,22 +853,21 @@ private:
             // SEND PATH TO CONTROLLER
             publisher_->publish(response);
             sent_req_flag = false;
+            FREE(pResp->path);
+            FREE(pResp);
         }
 
         // if (sent_req_flag)
         //     close(soc);
         // grid_free(&pGrid);
         // FREE(iteration_times);
-        FREE(pResp->path);
-        FREE(pResp);
+
         auto end_time = std::chrono::high_resolution_clock::now();
-        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - send_end_time);
+        // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - send_end_time);
         // RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
 
-        duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
+        // duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
         // RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
-        // }
-        // std::this_thread::sleep_for(std::chrono::seconds(3));
     }
 
     const Eigen::Matrix3d q2R(double x, double y, double z, double w)
@@ -878,26 +900,38 @@ private:
         else
             return num;
     }
-    bool is_previous_request(vector_t prev, vector_t request)
+    bool is_previous_request(vector_t prev, vector_t request, const double *prev_joint, const double *curr_joint)
     {
         double distance = sqrt(pow(prev.x - request.x, 2) +
                                pow(prev.y - request.y, 2) +
                                pow(prev.z - request.z, 2));
-        if (distance <= 5.0)
+
+        // check if the joint starting positions are the same
+        bool joints_match = true;
+        for (int i = 0; i < 7; i++)
+        {
+            if (std::fabs(prev_joint[i] - curr_joint[i]) > M_PI_4 / 8)
+            {
+                joints_match = false;
+                break; // exit early
+            }
+        }
+
+        if (distance <= 1.0 && joints_match)
         {
             RCLCPP_INFO(this->get_logger(), "Denied: Previous request: x=%0.3f, y=%0.3f, z=%0.3f", prev_start.x, prev_start.y, prev_start.z);
+
             return true;
         }
-        else
-        {
-            return false;
-        }
+
+        return false;
     }
 
     rclcpp::Publisher<matrix_msgs::msg::Searchresp>::SharedPtr publisher_;
     rclcpp::Subscription<matrix_msgs::msg::Searchreq>::SharedPtr subscription_;
     rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_subscription_;
     // rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_publisher_;
+    std::chrono::time_point<std::chrono::high_resolution_clock> global_start_time;
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
@@ -907,6 +941,7 @@ private:
     quaternion_t q;
     vector_t ray_values[RAY_LEN * 5]; // Assuming 5 darts
     vector_t prev_start = {-1, -1, -1};
+    double prev_q[7] = {0, 0, 0, 0, 0, 0, 0};
     vector_t target_loc;
     vector_t start_pos;
     Eigen::Matrix4d T;

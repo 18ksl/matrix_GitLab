@@ -140,6 +140,12 @@ def generate_launch_description():
             output='screen',
         ),
         Node(
+            package='udp_receiver',
+            executable='obj_pub',
+            
+            output='screen',
+        ),
+        Node(
             package='vicontransformpub_cpp',
             executable='mocaptransform_bcr',
             output='screen',
@@ -159,11 +165,11 @@ def generate_launch_description():
             executable='search_node',
             output='screen',
         ),
-        # Node(
-        #     package='hpc_comm',
-        #     executable='dart2voxel_conv',
-        #     output='screen',
-        # ),
+        Node(
+            package='hpc_comm',
+            executable='dart2voxel_conv',
+            output='screen',
+        ),
         Node(
             package='vicontransformpub_cpp',
             executable='gridtransform',

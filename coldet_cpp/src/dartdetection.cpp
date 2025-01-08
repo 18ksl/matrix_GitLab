@@ -196,14 +196,14 @@ private:
 
             for (int g = 0; g < dartlist.length; g++)
             {
-                // if (dart_check_cyl(link, cyl_axis, radius, height,
-                //                    Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
-                //                    Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
-                //                    dartlist.dart[g].acc.z, g))
+                if (dart_check_cyl(link, cyl_axis, radius, height,
+                                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+                                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z),
+                                   dartlist.dart[g].acc.z, g))
 
-                if (check_capsule(link, cyl_axis, radius, height,
-                                  Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
-                                  Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z)))
+                // if (check_capsule(link, cyl_axis, radius, height,
+                //                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+                //                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z)))
                 {
                     dartlist.dart[g].effector = is_effector; // Mark dart as hitting the effector
                     if (is_effector)

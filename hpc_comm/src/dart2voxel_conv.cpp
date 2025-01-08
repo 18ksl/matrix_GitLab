@@ -112,17 +112,13 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
+    void ray_points(vector_t acc, vector_t vel, vector_t pos, vector_t *ray_vals)
     {
-        // int i=sqrt(0.5*0.5*SIZE_X*SIZE_X+0.5*0.5*SIZE_Y*SIZE_Y)-
+        double dt=1/7;
         for (int i = 0; i < RAY_LEN; i++)
         {
-            // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
-            ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
-
-            // ray_vals[i] = round_nearest_half(ray_vals[i]);
+            ray_vals[i] = vec_add(vec_mult(i, vel), pos);
         }
-
         return;
     }
     void dart_callback(const matrix_msgs::msg::Dartlist &list)
@@ -164,15 +160,23 @@ private:
                                                   list.dart[i].vel.z);
                 temp2.normalize();
 
+                Eigen::Vector3d temp3 = rot * Eigen::Vector3d(
+                                    list.dart[i].acc.x,
+                                    list.dart[i].acc.y,
+                                    list.dart[i].acc.z);
+                temp3.normalize();
+
                 // Compute ray values in panda_link0 frame
                 ray_points(
+                    {temp3(0), temp3(1), temp3(2)},                // Acceleration vector
                     {temp2(0), temp2(1), temp2(2)},                // Velocity vector
                     {temp(0) * 100, temp(1) * 100, temp(2) * 100}, // Transformed position
-                    &ray_values[i * RAY_LEN], SIZE_X);
+                    &ray_values[i * RAY_LEN]);
 
                 for (int j = 0; j < RAY_LEN; j++)
                 {
                     vector_t val = to_nearest_voxel(ray_values[i * RAY_LEN + j]);
+                    // RCLCPP_INFO(this->get_logger(), "Voxel value: x=%.3f, y=%.3f, z=%.3f", val.x, val.y, val.z);
 
                     // Skip if the voxel is outside bounds
                     if (val.x < -SIZE_X / 2 || val.x > SIZE_X / 2 || val.y < -SIZE_Y / 2 || val.y > SIZE_Y / 2 || val.z < 0 || val.z > SIZE_Z)
