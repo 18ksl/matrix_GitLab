@@ -12,6 +12,8 @@
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "visualization_msgs/msg/marker.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
+
 
 class BlasterPublisher : public rclcpp::Node
 {
@@ -31,5 +33,5 @@ private:
     Eigen::Matrix4f T_ME, T_ER;
     rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr subscription_;
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
-    rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr arrow_pub;
+    rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
 };

@@ -139,12 +139,19 @@ def generate_launch_description():
             
             output='screen',
         ),
-        Node(
-            package='udp_receiver',
-            executable='obj_pub',
+        # Node(
+        #     package='udp_receiver',
+        #     executable='obj_pub',
             
+        #     output='screen',
+        # ),
+        
+        Node(
+            package='vicontransformpub_cpp',
+            executable='blasterpub',
             output='screen',
         ),
+
         Node(
             package='vicontransformpub_cpp',
             executable='mocaptransform_bcr',
@@ -167,7 +174,7 @@ def generate_launch_description():
         ),
         Node(
             package='hpc_comm',
-            executable='dart2voxel_conv',
+            executable='blaster2voxel_conv',
             output='screen',
         ),
         Node(

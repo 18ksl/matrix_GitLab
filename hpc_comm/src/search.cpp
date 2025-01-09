@@ -333,7 +333,7 @@ private:
 
     void update_request(const matrix_msgs::msg::Searchreq &msg)
     {
-        RCLCPP_INFO(this->get_logger(), "update request");
+        // RCLCPP_INFO(this->get_logger(), "update request");
 
         // this function updates saved search request and then performs a search request
         saved_request = msg;
@@ -399,29 +399,22 @@ private:
         blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3d){0, 1, 0}); // Orientation
         blasterDir = blasterDir.normalized();
         ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
+    }
 
-        // try
-        // {
-        //     t = tf_buffer_->lookupTransform("panda_link0", "panda_link5", tf2::TimePoint(), 0ms);
-        // }
-        // catch (const tf2::TransformException &ex)
-        // {
-        //     RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-        //                 ex.what());
-        //     return;
-        // }
+    vector_t shiftEE(vector_t &EE, vector_t &dir)
+    {
+        Eigen::Vector3d EE_temp(EE.x, EE.y, EE.z);
+        EE_temp.normalize();
+        Eigen::Vector3d dir_temp(dir.x, dir.y, dir.z);
+        dir_temp.normalize();
+        // Vector3d temp2 = rot * dir_temp;
+        Vector3d minShift = EE_temp.cross(dir_temp);
+        // printf("temp is %f %f %f", temp.x, temp.y, temp.z);
+        // RCLCPP_INFO(this->get_logger(), "temp is %f %f %f", temp.x, temp.y, temp.z);
+        minShift.normalize();
+        const int shift = 10;
 
-        // try
-        // {
-        //     t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
-        // }
-        // catch (const tf2::TransformException &ex)
-        // {
-        //     // RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-        //     // ex.what());
-        //     return;
-        // }
-        // q = {t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
+        return (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)};
     }
 
     void search_request()
@@ -494,7 +487,9 @@ private:
 
         for (int i = 0; i < RAY_LEN; i++)
         {
-            if ((ray_values[i].x + ray_origin.x / 100 < SIZE_X) && (ray_values[i].x + ray_origin.x / 100 > 0) && (ray_values[i].y + ray_origin.y / 100 < SIZE_Y) && (ray_values[i].y + ray_origin.y / 100 > 0) && (ray_values[i].z + ray_origin.z / 100 < SIZE_Z) && (ray_values[i].z + ray_origin.z / 100 > 0))
+            vector_t val = to_nearest_voxel(ray_values[i]);
+            if (val.x < -SIZE_X / 2 || val.x > SIZE_X / 2 || val.y < -SIZE_Y / 2 || val.y > SIZE_Y / 2 || val.z < 0 || val.z > SIZE_Z)
+                continue;
             {
                 pGrid->array[to1D(ray_values[i])] = 0;
             }
@@ -530,34 +525,51 @@ private:
 
             RCLCPP_INFO(this->get_logger(), "Previous request: x=%0.3f, y=%0.3f, z=%0.3f", prev_start.x, prev_start.y, prev_start.z);
 
-            // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
-            for (int i = 0; i < saved_request.dartlist.length; i++)
+            // // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
+            // for (int i = 0; i < saved_request.dartlist.length; i++)
+            // {
+            //     if (saved_request.dartlist.dart[i].effector)
+            //     {
+            //         Line temp;
+            //         // convert to m to match darts
+            //         temp.point << saved_request.start.position.x / 100, saved_request.start.position.y / 100, saved_request.start.position.z / 100;
+            //         temp.point.normalize();
+            //         // RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+
+            //         temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
+            //         // RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
+            //         Eigen::Vector3d dart;
+            //         dart << saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z;
+            //         dart.normalize();
+
+            //         requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
+            //         // RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+            //         break;
+            //     }
+            // }
+
+            if (saved_request.effector) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
             {
-                if (saved_request.dartlist.dart[i].effector)
-                {
-                    Line temp;
-                    // convert to m to match darts
-                    temp.point << saved_request.start.position.x / 100, saved_request.start.position.y / 100, saved_request.start.position.z / 100;
-                    temp.point.normalize();
-                    // RCLCPP_INFO(this->get_logger(), "Old target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+                RCLCPP_INFO(this->get_logger(), "shifting EE!");
+                printf("shifting EE!\n");
 
-                    temp.direction = q2R(saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w).block(0, 2, 3, 1);
-                    // RCLCPP_INFO(this->get_logger(), "EE dir: %0.3f, %0.3f, %0.3f", temp.direction(0), temp.direction(1), temp.direction(2));
-                    Eigen::Vector3d dart;
-                    dart << saved_request.dartlist.dart[i].vel.x, saved_request.dartlist.dart[i].vel.y, saved_request.dartlist.dart[i].vel.z;
-                    dart.normalize();
-
-                    requestMsg.target = vec_add(calculateMinShift(temp, saved_request.dartlist), requestMsg.target);
-                    // RCLCPP_INFO(this->get_logger(), "New target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-                    break;
-                }
+                requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
+                requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+                // printf("target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
             }
+            else
+            {
+                // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
+                requestMsg.target = {shift((saved_request.target.position.x), SIZE_X), shift((saved_request.target.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+            }
+
             // round target to nearest whole number
             requestMsg.target.x = round(requestMsg.target.x);
             requestMsg.target.y = round(requestMsg.target.y);
             requestMsg.target.z = round(requestMsg.target.z);
+            RCLCPP_INFO(this->get_logger(),"target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-            RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+            // RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
             // requestMsg.elbow_shift = calculateElbowID(requestMsg.start);
             requestMsg.elbow_shift = round((2 * (requestMsg.q[0] + 3 * M_PI_4) / (3 * M_PI)) * ELBOW_POSITIONS);
