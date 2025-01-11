@@ -412,14 +412,15 @@ private:
         // printf("temp is %f %f %f", temp.x, temp.y, temp.z);
         // RCLCPP_INFO(this->get_logger(), "temp is %f %f %f", temp.x, temp.y, temp.z);
         minShift.normalize();
-        const int shift = 10;
+        const int shift = 5;
 
         return (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)};
     }
 
     void search_request()
     {
-
+        // if ((sent_req_flag))
+        //     return;
         auto start_time = std::chrono::high_resolution_clock::now();
 
         // RCLCPP_INFO(this->get_logger(), "Begin DART INFO");
@@ -433,7 +434,7 @@ private:
 
         /****************** END GRID INIT *********************/
 
-        memset(pGrid->array, 1, sizeof(pGrid->array));
+        // memset(pGrid->array, 1, sizeof(pGrid->array));
 
         // RCLCPP_INFO(this->get_logger(), "GRID SET");
 
@@ -484,16 +485,24 @@ private:
         // RCLCPP_INFO(this->get_logger(), "blaster before");
 
         ray_points(ray_orientation, ray_origin, &ray_values[0]);
-
+        int counter = 0;
         for (int i = 0; i < RAY_LEN; i++)
         {
             vector_t val = to_nearest_voxel(ray_values[i]);
-            if (val.x < -SIZE_X / 2 || val.x > SIZE_X / 2 || val.y < -SIZE_Y / 2 || val.y > SIZE_Y / 2 || val.z < 0 || val.z > SIZE_Z)
+            cartesian_t temp=idx_shift(val);
+            if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1)
                 continue;
             {
-                pGrid->array[to1D(ray_values[i])] = 0;
+                // RCLCPP_INFO(this->get_logger(), "elem %d before shift: %0.1f %0.1f %0.1f after shift: %0.1f %0.1f %0.1f | %0.1f %0.1f %0.1f", counter, val.x, val.y, val.z, temp.x,temp.y,temp.z,to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
+                // RCLCPP_INFO(this->get_logger(), "vector %0.1f %0.1f %0.1f ",val.x,val.y,val.z);
+
+                pGrid->array[grid_vidx(val,pGrid->max)] = 0;
+                // RCLCPP_INFO(this->get_logger(), "array elem %d %0.1f %0.1f %0.1f", to1D(ray_values[i]), to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
+
+                counter++;
             }
         }
+        RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
 
         // RCLCPP_INFO(this->get_logger(), "blaster after");
 
@@ -519,11 +528,11 @@ private:
         requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
         // RCLCPP_INFO(this->get_logger(), "sent_req_flag: %s", sent_req_flag ? "true" : "false");
 
-        if ((!is_previous_request(prev_start, requestMsg.start, prev_q, requestMsg.q)) && (!sent_req_flag))
+        // if ((!is_previous_request(prev_start, requestMsg.start, prev_q, requestMsg.q)) && (!sent_req_flag))
         {
-            RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+            // RCLCPP_INFO(this->get_logger(), "start: %0.3f, %0.3f, %0.3f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
 
-            RCLCPP_INFO(this->get_logger(), "Previous request: x=%0.3f, y=%0.3f, z=%0.3f", prev_start.x, prev_start.y, prev_start.z);
+            // RCLCPP_INFO(this->get_logger(), "Previous request: x=%0.3f, y=%0.3f, z=%0.3f", prev_start.x, prev_start.y, prev_start.z);
 
             // // Go through each dart and if one is hitting the end effector, find the minimum shift needed to be applied to the end effector
             // for (int i = 0; i < saved_request.dartlist.length; i++)
@@ -551,7 +560,6 @@ private:
             if (saved_request.effector) //&& (requestMsg.start.x == requestMsg.target.x) && (requestMsg.start.y == requestMsg.target.y) && (requestMsg.start.z == requestMsg.target.z) == 0)
             {
                 RCLCPP_INFO(this->get_logger(), "shifting EE!");
-                printf("shifting EE!\n");
 
                 requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
                 requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
@@ -567,7 +575,7 @@ private:
             requestMsg.target.x = round(requestMsg.target.x);
             requestMsg.target.y = round(requestMsg.target.y);
             requestMsg.target.z = round(requestMsg.target.z);
-            RCLCPP_INFO(this->get_logger(),"target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+            // RCLCPP_INFO(this->get_logger(), "target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
             // RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
@@ -595,6 +603,9 @@ private:
             memcpy(prev_q, requestMsg.q, 7 * sizeof(double));
             send(soc, &requestMsg, sizeof(msg_request_t), 0);
             send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
+            // for (int i = 0; i < packed_size; i++) {
+            //     RCLCPP_INFO(this->get_logger(), "Packed Grid Element %ld: %u", i, requestMsg.packed_grid[i]);
+            // }
             sent_req_flag = true;
             // RCLCPP_INFO(this->get_logger(), "sent to cluster");
 
@@ -642,10 +653,10 @@ private:
             // // printf("Got to just before the loop.\n");
 
             // // printf("Got to after the loop.\n");
+            sent_req_flag = false;
 
             // SEND PATH TO CONTROLLER
             publisher_->publish(response);
-            sent_req_flag = false;
             FREE(pResp->path);
             FREE(pResp);
         }
@@ -680,9 +691,24 @@ private:
         R = Eigen::Matrix3d::Identity() + (2 / n2) * r;
         return R;
     }
-    int to1D(vector_t t)
+    cartesian_t idx_shift(vector_t s)
     {
+        return (cartesian_t){(int)s.x + SIZE_X / 2, (int)s.y + SIZE_Y / 2,(int) s.z};
+    }
+    int to1D(vector_t s)
+    {
+        cartesian_t t=idx_shift(s);
         return (t.z * SIZE_X * SIZE_Y) + (t.y * SIZE_X) + t.x;
+    }
+    const vector_t to3D(int idx)
+    {
+        int x, y, z;
+        z = idx / (SIZE_X * SIZE_Y);
+        idx -= (z * SIZE_X * SIZE_Y);
+        y = idx / SIZE_X;
+        x = idx % SIZE_X;
+        vector_t res = {x, y, z};
+        return res;
     }
     double shift(double num, int SIZE)
     {

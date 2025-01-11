@@ -194,12 +194,11 @@ private:
         }
 
         test << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
-        int norm = (int)test.norm();
 
         // RCLCPP_INFO(this->get_logger(), "transformx %f", t.transform.translation.x);
         // RCLCPP_INFO(this->get_logger(), "transformy %f", t.transform.translation.y);
         // RCLCPP_INFO(this->get_logger(), "transformz %f", t.transform.translation.z);
-
+        int counter=0;
         for (int i = 0; i < RAY_LEN; i++)
         {
 
@@ -228,8 +227,10 @@ private:
             marker.pose.position.y = val.y / 100;
             marker.pose.position.z = val.z / 100;
             list.markers.push_back(marker);
+            counter++;
         }
-
+        // RCLCPP_INFO(this->get_logger(), "invalid units: %d", counter);
+        // RCLCPP_INFO(this->get_logger(), "50th els[49].y, ray_values[49].z);
         array_pub->publish(list);
 
         // elapsed time = stop - start time to get duration of run
