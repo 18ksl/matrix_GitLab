@@ -149,6 +149,7 @@ public:
         saved_request.start.orientation.w = t.transform.rotation.w;
 
         start_pos = (vector_t){(saved_request.start.position.x), (saved_request.start.position.y), (saved_request.start.position.z)};
+        start_ori = (quaternion_t){(saved_request.start.orientation.x), (saved_request.start.orientation.y), (saved_request.start.orientation.z),(saved_request.start.orientation.w)};
         RCLCPP_INFO(this->get_logger(), "Saved Request Position: x=%.3f, y=%.3f, z=%.3f", saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z);
 
         // RCLCPP_INFO(this->get_logger(), "Saved Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
@@ -157,8 +158,8 @@ public:
         // Timer to test search requests to HPC
 
         set_target_loc();
-        // timer_ = this->create_wall_timer(
-        //     5000ms, std::bind(&SearchNode::update_timer, this));
+        timer_ = this->create_wall_timer(
+            3000ms, std::bind(&SearchNode::update_timer, this));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -347,7 +348,7 @@ private:
         set_target_loc();
         flip = !flip;
         // RCLCPP_INFO(this->get_logger(), "flip status: %s", flip ? "true" : "false");
-        saved_request.dartlist = {}; // empty dartlist so it forgets any old darts
+        // saved_request.dartlist = {}; // empty dartlist so it forgets any old darts
         search_request();
     }
     // this function sets the target location
@@ -358,7 +359,7 @@ private:
         if (flip)
             target_loc = {30.0, -30.0, 70.0};
         else if (!flip)
-            target_loc = {30.0, 20.0, 70.0};
+            target_loc = {30.0, 30.0, 70.0};
     }
 
     const Eigen::Vector3d qv(double x, double y, double z, double w, const Eigen::Vector3d &vin)
@@ -516,12 +517,12 @@ private:
         // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
 
         // set requestMsg = target_loc when the timer is active, otherwise...
-        // requestMsg.target = target_loc;
+        requestMsg.target = target_loc;
 
         // ...use the old request used to keep end effector in place
-        requestMsg.target = requestMsg.start;
+        // requestMsg.target = requestMsg.start;
 
-        // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
         // Clamp q[0] to -3pi/4 - 3pi/4 for elbow positions
@@ -568,7 +569,7 @@ private:
             else
             {
                 // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
-                requestMsg.target = {shift((saved_request.target.position.x), SIZE_X), shift((saved_request.target.position.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+                requestMsg.target = {shift((requestMsg.target.x), SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
             }
 
             // round target to nearest whole number
@@ -577,7 +578,7 @@ private:
             requestMsg.target.z = round(requestMsg.target.z);
             // RCLCPP_INFO(this->get_logger(), "target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
-            // RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+            RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
             // requestMsg.elbow_shift = calculateElbowID(requestMsg.start);
             requestMsg.elbow_shift = round((2 * (requestMsg.q[0] + 3 * M_PI_4) / (3 * M_PI)) * ELBOW_POSITIONS);
@@ -586,7 +587,7 @@ private:
 
             // RCLCPP_INFO(this->get_logger(), "estimated elbow: %d", requestMsg.elbow_shift);
 
-            requestMsg.orientation = {saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
+            requestMsg.orientation = start_ori;//{saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w}; // 0.92, -0.38, 1.32E-12, 3.12E-12
             // RCLCPP_INFO(this->get_logger(), "Request Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", requestMsg.orientation.w, requestMsg.orientation.x, requestMsg.orientation.y, requestMsg.orientation.z);
             size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
             size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
@@ -765,6 +766,7 @@ private:
     double prev_q[7] = {0, 0, 0, 0, 0, 0, 0};
     vector_t target_loc;
     vector_t start_pos;
+    quaternion_t start_ori;
     Eigen::Matrix4d T;
     Eigen::Matrix3d rot;
     bool sent_req_flag = false;
