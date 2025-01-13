@@ -158,8 +158,8 @@ public:
         // Timer to test search requests to HPC
 
         set_target_loc();
-        timer_ = this->create_wall_timer(
-            3000ms, std::bind(&SearchNode::update_timer, this));
+        // timer_ = this->create_wall_timer(
+        //     3000ms, std::bind(&SearchNode::update_timer, this));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -402,7 +402,7 @@ private:
         ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
     }
 
-    vector_t shiftEE(vector_t &EE, vector_t &dir)
+    vector_t shiftEE(vector_t &EE, vector_t &dir,bool backwards)
     {
         Eigen::Vector3d EE_temp(EE.x, EE.y, EE.z);
         EE_temp.normalize();
@@ -413,9 +413,12 @@ private:
         // printf("temp is %f %f %f", temp.x, temp.y, temp.z);
         // RCLCPP_INFO(this->get_logger(), "temp is %f %f %f", temp.x, temp.y, temp.z);
         minShift.normalize();
-        const int shift = 5;
+        const int shift = 10;
 
-        return (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)};
+        if(backwards){ return vec_sub(EE,(vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)});}
+        else {return vec_add(EE,(vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)});}
+
+        
     }
 
     void search_request()
@@ -503,7 +506,7 @@ private:
                 counter++;
             }
         }
-        RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
+        // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
 
         // RCLCPP_INFO(this->get_logger(), "blaster after");
 
@@ -517,12 +520,12 @@ private:
         // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
 
         // set requestMsg = target_loc when the timer is active, otherwise...
-        requestMsg.target = target_loc;
+        // requestMsg.target = target_loc;
 
         // ...use the old request used to keep end effector in place
-        // requestMsg.target = requestMsg.start;
+        requestMsg.target = requestMsg.start;
 
-        RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+        // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
         // Clamp q[0] to -3pi/4 - 3pi/4 for elbow positions
@@ -562,14 +565,15 @@ private:
             {
                 RCLCPP_INFO(this->get_logger(), "shifting EE!");
 
-                requestMsg.target = shiftEE(requestMsg.target, ray_orientation);
-                requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+                requestMsg.target = shiftEE(requestMsg.target, ray_orientation, (requestMsg.target.x>0)||(requestMsg.target.y<0));
+                requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.5 : requestMsg.target.z};
                 // printf("target is now %f %f %f\n", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
             }
             else
             {
                 // requestMsg.target = {shift(round(msg.target.position.x), SIZE_X), shift(round(msg.target.position.y), SIZE_Y), (shift(round(msg.target.position.z), SIZE_Z) <= 10.0) ? SIZE_Z * 0.75 : (shift(round(msg.start.position.z), SIZE_Z))};
                 requestMsg.target = {shift((requestMsg.target.x), SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
+                requestMsg.target.z>=SIZE_Z-1 ? requestMsg.target.z=SIZE_Z-2 : requestMsg.target.z;
             }
 
             // round target to nearest whole number
@@ -713,10 +717,10 @@ private:
     }
     double shift(double num, int SIZE)
     {
-        if (num < -(double)SIZE / 2)
-            return -(double)SIZE / 2;
-        else if (num > (double)SIZE / 2)
-            return (double)SIZE / 2;
+        if (num < -1*(double){SIZE} / 2)
+            return -1*(double){SIZE} / 2;
+        else if (num > (double){SIZE} / 2)
+            return (double){SIZE} / 2;
         else
             return num;
     }
