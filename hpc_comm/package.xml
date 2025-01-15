@@ -11,13 +11,14 @@
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
-  <build_depend>messages_cpp</build_depend>
+  <build_depend>ros2_vicon_cpp</build_depend>
 
 
   <depend>rclcpp</depend>
     <depend>geometry_msgs</depend>
         <depend>visualiation_msgs</depend>
         <depend>sensor_msgs</depend>
+  <build_depend>matrix_msgs</build_depend>
 
      <depend>tf2</depend>
   <depend>tf2_ros</depend>

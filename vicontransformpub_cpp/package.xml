@@ -8,8 +8,10 @@
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <build_depend>messages_cpp</build_depend>
+  <build_depend>ros2_vicon_cpp</build_depend>
   <build_depend>hpc_comm</build_depend>
+  <build_depend>matrix_msgs</build_depend>
+
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

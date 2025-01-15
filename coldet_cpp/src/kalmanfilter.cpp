@@ -2,9 +2,9 @@
 #include <regex>
 #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Eigen>
-#include "messages_cpp/msg/objectros.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "visualization_msgs/msg/marker.hpp"
-#include "coldet_cpp/msg/dartlist.hpp"
+#include "matrix_msgs/msg/dartlist.hpp"
 
 using namespace std::chrono_literals;
 
@@ -26,12 +26,12 @@ public:
     KalmanFilter()
         : Node("kalman_filter")
     {
-        subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
+        subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&KalmanFilter::topic_callback, this, std::placeholders::_1));
 
         marker_pub = this->create_publisher<visualization_msgs::msg::Marker>("Kalman_Filter", 1);
 
-        dart_pub = this->create_publisher<coldet_cpp::msg::Dartlist>("Darts", 1);
+        dart_pub = this->create_publisher<matrix_msgs::msg::Dartlist>("Darts", 1);
 
         // initial conditions for all objects
         F << 1, T, 0, 0, 0, 0, 0,
@@ -69,7 +69,7 @@ public:
     }
 
 private:
-    void topic_callback(const messages_cpp::msg::Objectros &msg)
+    void topic_callback(const ros2_vicon_cpp::msg::Objectros &msg)
     {
         // Regex to match "dart" followed by digits
         const std::regex reg("dart_\\d+");
@@ -120,7 +120,7 @@ private:
     }
     void timer_callback()
     {
-        coldet_cpp::msg::Dartlist dartlist;
+        matrix_msgs::msg::Dartlist dartlist;
         // RCLCPP_INFO(this->get_logger(), "Timer Loop");
 
         for (int i = 0; i < num_darts; i++)
@@ -235,9 +235,9 @@ private:
     std::array<kf_msg_t, 10> darts;
     int num_darts = 0;
     // std::array<visualization_msgs::msg::Marker, 10> markers;
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr subscription_;
+    rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr subscription_;
     rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_pub;
-    rclcpp::Publisher<coldet_cpp::msg::Dartlist>::SharedPtr dart_pub;
+    rclcpp::Publisher<matrix_msgs::msg::Dartlist>::SharedPtr dart_pub;
     bool timer_active_ = false;
     rclcpp::TimerBase::SharedPtr timer_;
 };

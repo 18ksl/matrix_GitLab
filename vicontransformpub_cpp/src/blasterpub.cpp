@@ -7,11 +7,10 @@ BlasterPublisher::BlasterPublisher()
     tf_broadcaster_ =
         std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
-    subscription_ = this->create_subscription<messages_cpp::msg::Objectros>(
-        "/ViconSystem", 10,
+    subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
+        "/ViconSystem", 1,
         std::bind(&BlasterPublisher::handle_pose, this, std::placeholders::_1));
-
-    arrow_pub = this->create_publisher<visualization_msgs::msg::Marker>("blasterLine", 10);
+    array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("blaster_loc", 1);
 
     // transform_sub = this->create_subscription<geometry_msgs::msg::TransformStamped>(
     //     "ViconTransform", 10, std::bind(&BlasterPublisher::tf_callback, this, std::placeholders::_1));
@@ -50,7 +49,7 @@ BlasterPublisher::BlasterPublisher()
     // RCLCPP_INFO(this->get_logger(), "done");
 }
 // TODO: MAKE A Broadcaster that broadcasts
-void BlasterPublisher::handle_pose(const messages_cpp::msg::Objectros &msg)
+void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
 {
 
     geometry_msgs::msg::TransformStamped t;
@@ -117,23 +116,45 @@ void BlasterPublisher::handle_pose(const messages_cpp::msg::Objectros &msg)
         tf_broadcaster_->sendTransform(t);
 
         // Create Line Marker
+        visualization_msgs::msg::MarkerArray array;
         visualization_msgs::msg::Marker line;
+        visualization_msgs::msg::Marker cube;
+        geometry_msgs::msg::Point p1, p2;
+
         line.header.frame_id = "blaster";
         line.id = 1;
-        line.header.stamp = this->get_clock()->now();
-        line.type = visualization_msgs::msg::Marker::ARROW;
-        line.scale.x = 5;
+        // line.header.stamp = this->get_clock()->now();
+        line.type = visualization_msgs::msg::Marker::LINE_LIST;
+        line.scale.x = 0.1;
         line.scale.y = 0.1;
         line.scale.z = 0.1;
-        line.color.r = 0.2f;
-        line.color.g = 0.2f;
-        line.color.b = 0.2f;
+        line.color.r = 0.0f;
+        line.color.g = 1.0f;
+        line.color.b = 1.0f;
         line.color.a = 1.0;
         line.pose.orientation.x = 0;
         line.pose.orientation.y = 0;
         line.pose.orientation.z = 0; //.7071068;
-        line.pose.orientation.w = 0; //.7071068;
-        arrow_pub->publish(line);
+        line.pose.orientation.w = 1; //.7071068;
+        // line.points.clear(); // Clear points for each new marker
+
+        p1.x = 0;
+        p1.y = 0;
+        p1.z = 0;
+
+        Eigen::Matrix3f dir = q2R(msg.qw, msg.qx, msg.qy, msg.qz);
+        Eigen::Vector3f y_dir = dir.block(0, 0, 3, 1);
+
+        // Second point of the line
+        p2.x = 0;
+        p2.y = 100;
+        p2.z = 0;
+
+        line.points.push_back(p1);
+        line.points.push_back(p2);
+        array.markers.push_back(line);
+
+        array_pub->publish(array);
     }
 }
 void BlasterPublisher::tf_callback(const geometry_msgs::msg::TransformStamped &msg)
@@ -211,4 +232,3 @@ const Eigen::Vector4f BlasterPublisher::R2q(const Eigen::Matrix3f &R)
 
 //     // Add to grid
 // }
-

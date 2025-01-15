@@ -36,7 +36,7 @@ private:
         t.header.frame_id = "panda_link0";
         t.child_frame_id = "grid_start";
 
-        t.transform.translation.x = -(double)SIZE_X / 200.0; // divided by 100 to convert from cm to metres and by 2 because its 80 total in both directions
+        t.transform.translation.x = -(double)SIZE_X / 200.0; // divided by 100 to convert from cm to metres and by 2 because its SIZE total in both directions
         t.transform.translation.y = -(double)SIZE_Y / 200.0;
         t.transform.translation.z = 0.0;
 

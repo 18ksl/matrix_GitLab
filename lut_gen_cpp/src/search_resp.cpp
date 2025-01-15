@@ -4,7 +4,7 @@
 #include <chrono>
 #include <franky.hpp>
 #include "rclcpp/rclcpp.hpp"
-#include "messages_cpp/msg/searchresp.hpp"
+#include "matrix_msgs/msg/searchresp.hpp"
 #include <array>
 #include <thread>
 #include "geometry_msgs/msg/transform_stamped.hpp"
@@ -24,7 +24,7 @@ public:
     SearchResponse()
         : Node("search_response"), robot("172.16.0.2") // Connect to the robot
     {
-        subscription_ = this->create_subscription<messages_cpp::msg::Searchresp>(
+        subscription_ = this->create_subscription<matrix_msgs::msg::Searchresp>(
             "Search_Response", 1, std::bind(&SearchResponse::topic_callback, this, _1));
 
         tf_broadcaster_ =
@@ -76,7 +76,7 @@ public:
     }
 
 private:
-    void topic_callback(const messages_cpp::msg::Searchresp::SharedPtr msg)
+    void topic_callback(const matrix_msgs::msg::Searchresp::SharedPtr msg)
     {
         RCLCPP_INFO(this->get_logger(), "search response topic callback");
         auto path_size = msg->path.size();
@@ -136,7 +136,7 @@ private:
             tf_broadcaster_->sendTransform(t);
         }
     }
-    rclcpp::Subscription<messages_cpp::msg::Searchresp>::SharedPtr subscription_;
+    rclcpp::Subscription<matrix_msgs::msg::Searchresp>::SharedPtr subscription_;
     Robot robot;
     rclcpp::TimerBase::SharedPtr timer_;
     bool forward;

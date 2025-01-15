@@ -56,50 +56,52 @@ namespace franka_registration_controllers
         const rclcpp::Time & /*time*/,
         const rclcpp::Duration & /*period*/)
     {
-        updateJointStates();
-        auto trajectory_time = this->get_node()->now() - start_time_;
-        Ruckig<7> otg(0.001);
+        updateJointStates(); // get new joint positions and velocities and store in q_ and dq_
+
+        auto trajectory_time = this->get_node()->now() - start_time_; // calculate current time since trajectory started
         // Create dummy variable
         Vector7d target_pos;
-        if ((current_buf.counter < current_buf.size) && (current_buf.flag))
+        // RCLCPP_INFO(get_node()->get_logger(), "Current buffer counter: %d, Current buffer size: %d", current_buf.counter, current_buf.path.size());
+
+        // if there are more positions to move to, and there is a new position set...
+        if ((current_buf.counter < current_buf.path.size()))
         {
-            RCLCPP_INFO(get_node()->get_logger(), "SETTING TARGET POSITION");
-            target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
-            // RCLCPP_INFO(get_node()->get_logger(), "target: %0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f,%0.3f", target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
+            if (current_buf.flag) // flag to represent new position
+                target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
+            else
+                target_pos = q_;
 
             current_buf.flag = false;
+
+            // // check height
+            // if (!is_height_safe(target_pos))
+            // {
+            //     throw std::runtime_error("HEIGHT LIMIT");
+            //     return controller_interface::return_type::ERROR;
+            // }
 
             // Set ruckig inputs
             input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};
             input.current_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
+
             // assume current acceleration is 0
             input.current_acceleration = {0, 0, 0, 0, 0, 0, 0};
+            // set target position
             input.target_position = {target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6)};
-            // select target velocity to be a fraction of velocity limit
-            if (current_buf.counter == current_buf.size)
-            {
-                RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter == PATH SIZE");
 
-                input.target_velocity = {0, 0, 0, 0, 0, 0, 0}; //{speed_factor * vel_limits[0], speed_factor * vel_limits[1], speed_factor * vel_limits[2], speed_factor * vel_limits[3], speed_factor * vel_limits[4], speed_factor * vel_limits[5], speed_factor * vel_limits[6]};
-                // set target acceleration at point to be 0
-                input.target_acceleration = {0, 0, 0, 0, 0, 0, 0}; //{speed_factor * accel_limits[0], speed_factor * accel_limits[1], speed_factor * accel_limits[2], speed_factor * accel_limits[3], speed_factor * accel_limits[4], speed_factor * accel_limits[5], speed_factor * accel_limits[6]};
-            }
-            else
-            {
-                RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter NOT == PATH SIZE");
+            // set target velocity and acceleration at point to be 0
+            input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
+            input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
 
-                input.target_velocity = {speed_factor * vel_limits[0], speed_factor * vel_limits[1], speed_factor * vel_limits[2], speed_factor * vel_limits[3], speed_factor * vel_limits[4], speed_factor * vel_limits[5], speed_factor * vel_limits[6]};
-                input.target_acceleration = {speed_factor * accel_limits[0], speed_factor * accel_limits[1], speed_factor * accel_limits[2], speed_factor * accel_limits[3], speed_factor * accel_limits[4], speed_factor * accel_limits[5], speed_factor * accel_limits[6]};
-            }
             // set maximums
             input.max_velocity = vel_limits;
             input.max_acceleration = accel_limits;
             input.max_jerk = jerk_limits;
         }
-
-        if (otg.update(input, output) == Result::Working)
+        
+        if (this->otg->update(input, output) == Result::Working)
         {
-            // RCLCPP_INFO(get_node()->get_logger(), "WORKING");
+            // RCLCPP_INFO(get_node()->get_logger(), "                 WORKING");
 
             Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
             Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
@@ -109,27 +111,43 @@ namespace franka_registration_controllers
 
             for (int i = 0; i < 7; ++i)
             {
-                RCLCPP_INFO(get_node()->get_logger(), "%d | p:%0.5f v:%0.5f tau:%0.5f", i + 1, eigen_new_position(i), eigen_new_velocity(i), tau_d_calculated(i));
-
-                if (abs(tau_d_calculated(i)) >= torque_limits.at(i))
-                {
-                    throw std::runtime_error("WAY too much torque");
-                }
-                else
-                {
-                    command_interfaces_[i].set_value(tau_d_calculated(i));
-                }
+                command_interfaces_[i].set_value(tau_d_calculated(i));
             }
 
-            if ((q_diff(target_pos, q_) <= 0.02) && (current_buf.counter < current_buf.size)) // Old controller to test pd gains
+            if (current_buf.counter < current_buf.path.size())
             {
-                // RCLCPP_INFO(get_node()->get_logger(), "current_buf.counter INCREMENTED");
+                // RCLCPP_INFO(get_node()->get_logger(), "                 WORKING      INCREMENTED");
                 current_buf.counter++;
                 current_buf.flag = true;
                 start_time_ = this->get_node()->now();
             }
 
             output.pass_to_input(input);
+        }
+        // makes sure to maintain a position once the end of the path has been reached
+        else if ((this->otg->update(input, output) == Result::Finished))
+        {
+            // RCLCPP_INFO(get_node()->get_logger(), "FINISHED");
+
+            Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
+            Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
+
+            tau_d_calculated =
+                k_gains_.cwiseProduct(eigen_new_position - q_) + d_gains_.cwiseProduct(eigen_new_velocity - dq_);
+
+            for (int i = 0; i < 7; ++i)
+            {
+
+                command_interfaces_[i].set_value(tau_d_calculated(i));
+            }
+            // if (current_buf.counter < current_buf.path.size())
+            // {
+            //                 RCLCPP_INFO(get_node()->get_logger(), "FINISHED INCREMENTED");
+
+            //     current_buf.counter++;
+            //     current_buf.flag = true;
+            //     start_time_ = this->get_node()->now();
+            // }
         }
 
         return controller_interface::return_type::OK;
@@ -140,17 +158,13 @@ namespace franka_registration_controllers
         q_goal_ = q_;
         current_buf.counter = 0;
 
-        // initialize buffers
-        current_buf.size = 0;
-        previous_buf.size = 0;
-
         current_buf.flag = false;
         previous_buf.flag = false;
 
         current_buf.counter = 0;
         previous_buf.counter = 0;
 
-        search_resp_subscription = get_node()->create_subscription<messages_cpp::msg::Searchresp>(
+        search_resp_subscription = get_node()->create_subscription<matrix_msgs::msg::Searchresp>(
             "/Search_Response", 10,
             std::bind(&HPCResponseController::searchresp_callback, this, std::placeholders::_1));
         try
@@ -201,7 +215,7 @@ namespace franka_registration_controllers
             d_gains_(i) = d_gains.at(i);
             k_gains_(i) = k_gains.at(i);
         }
-
+        this->otg = std::make_unique<ruckig::Ruckig<7>>(0.001);
         return CallbackReturn::SUCCESS;
     }
 
@@ -229,34 +243,33 @@ namespace franka_registration_controllers
         }
     }
 
-    void HPCResponseController::searchresp_callback(const messages_cpp::msg::Searchresp &msg)
+    void HPCResponseController::searchresp_callback(const matrix_msgs::msg::Searchresp &msg)
     { // callback function to listen to Search Response topic and get the entire path which is loaded into a global variable
 
-        current_buf.size = msg.path.size();
+        // RCLCPP_INFO(get_node()->get_logger(), "next size is %d", msg.path.size());
 
-        if (is_new_path(current_buf.path, previous_buf.path, current_buf.size, previous_buf.size))
+        if (is_new_path(current_buf.path, previous_buf.path, msg.path.size(), previous_buf.path.size()))
         {
+
+            current_buf.flag = false;
             // RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
             std::swap(previous_buf.path, current_buf.path);
-            previous_buf.size = current_buf.size;
-
-            // (current_buf.size <= 2) ? path.erase(path.begin(), path.end()) : path.erase(path.begin(), path.end() - 1);
+            // (current_buf.path.size() <= 2) ? path.erase(path.begin(), path.end()) : path.erase(path.begin(), path.end() - 1);
             current_buf.path.clear();
-            current_buf.path.resize(current_buf.size);
-            for (int j = 0; j < current_buf.size; j++)
+            current_buf.path.resize(msg.path.size());
+            for (int j = 0; j < msg.path.size(); j++)
             {
                 // temp << msg.path[j].q[0], msg.path[j].q[1], msg.path[j].q[2], msg.path[j].q[3], msg.path[j].q[4], msg.path[j].q[5], msg.path[j].q[6];
                 for (int k = 0; k < 7; k++)
                 {
                     current_buf.path[j](k) = (isnan(msg.path[j].q[k])) ? 0 : msg.path[j].q[k];
                 }
-                // RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", temp(0), temp(1), temp(2), temp(3), temp(4), temp(5), temp(6));
+                // RCLCPP_INFO(get_node()->get_logger(), "target is %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f %0.3f", current_buf.path[j](0), current_buf.path[j](1), current_buf.path[j](2), current_buf.path[j](3), current_buf.path[j](4), current_buf.path[j](5), current_buf.path[j](6));
 
                 // path.push_back(temp);
             }
             current_buf.counter = 0;
             start_time_ = this->get_node()->now();
-            // RCLCPP_INFO(get_node()->get_logger(), "current_buf.flag true");
             current_buf.flag = true;
         }
     }

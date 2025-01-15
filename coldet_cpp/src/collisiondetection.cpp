@@ -10,12 +10,12 @@
 #include "std_msgs/msg/string.hpp"
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
-#include "messages_cpp/msg/objectros.hpp"
-#include "messages_cpp/msg/searchreq.hpp"
+#include "ros2_vicon_cpp/msg/objectros.hpp"
+#include "matrix_msgs/msg/searchreq.hpp"
 
 using namespace std::chrono_literals;
 
-typedef Eigen::Matrix<float, 2, 1> Vector2f;
+typedef Eigen::Matrix<double, 2, 1> Vector2f;
 class CollisionDetection : public rclcpp::Node
 {
 public:
@@ -31,10 +31,11 @@ public:
         timer_ = this->create_wall_timer(
             1ms, std::bind(&CollisionDetection::timer_callback, this));
 
-        blaster_sub = this->create_subscription<messages_cpp::msg::Objectros>(
+        blaster_sub = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&CollisionDetection::blaster_callback, this, std::placeholders::_1));
 
-        col_pub = this->create_publisher<messages_cpp::msg::Searchreq>("Search_Request", 1);
+        col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
+
     }
 
 private:
@@ -42,156 +43,103 @@ private:
     {
         // std::string msg;
         geometry_msgs::msg::TransformStamped t;
-        messages_cpp::msg::Searchreq request;
+        matrix_msgs::msg::Searchreq request;
 
-        // Get end effector location using ROS TF2
-        try
+        auto lookup_transform = [&](const std::string &target_frame, const std::string &source_frame) -> bool
         {
-            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
+            try
+            {
+                t = tf_buffer_->lookupTransform(target_frame, source_frame, tf2::TimePoint(), 0ms);
+                return true;
+            }
+            catch (const tf2::TransformException &ex)
+            {
+                // RCLCPP_INFO(this->get_logger(), "Could not transform: %s", ex.what());
+                return false;
+            }
+        };
 
         // Create a search request message with the desired start and target position of the end effector
-        request.start.position.x = t.transform.translation.x * 100;
-        request.start.position.y = t.transform.translation.y * 100;
-        request.start.position.z = t.transform.translation.z * 100;
+        // Set up start and target positions for request
+        auto set_request_positions = [&]()
+        {
+            request.start.position.x = t.transform.translation.x * 100;
+            request.start.position.y = t.transform.translation.y * 100;
+            request.start.position.z = t.transform.translation.z * 100;
 
-        request.target.position.x = t.transform.translation.x * 100;
-        request.target.position.y = t.transform.translation.y * 100;
-        request.target.position.z = t.transform.translation.z * 100;
+            request.target.position.x = t.transform.translation.x * 100;
+            request.target.position.y = t.transform.translation.y * 100;
+            request.target.position.z = t.transform.translation.z * 100;
 
-        request.start.orientation.x = t.transform.rotation.x;
-        request.start.orientation.y = t.transform.rotation.y;
-        request.start.orientation.z = t.transform.rotation.z;
-        request.start.orientation.w = t.transform.rotation.w;
+            request.start.orientation.x = t.transform.rotation.x;
+            request.start.orientation.y = t.transform.rotation.y;
+            request.start.orientation.z = t.transform.rotation.z;
+            request.start.orientation.w = t.transform.rotation.w;
 
-        request.target.orientation.x = t.transform.rotation.x;
-        request.target.orientation.y = t.transform.rotation.y;
-        request.target.orientation.z = t.transform.rotation.z;
-        request.target.orientation.w = t.transform.rotation.w;
+            request.target.orientation.x = t.transform.rotation.x;
+            request.target.orientation.y = t.transform.rotation.y;
+            request.target.orientation.z = t.transform.rotation.z;
+            request.target.orientation.w = t.transform.rotation.w;
+            // // RCLCPP_INFO(this->get_logger(), "start: %0.3f %0.3f %0.3f", request.start.position.x, request.start.position.y, request.start.position.z);
+        };
         // RCLCPP_INFO(this->get_logger(), "request position %f %f %f", request.start.position.x, request.start.position.y, request.start.position.z);
 
-        // First Cylinder--------------------------------------------
-        //  Create cylinder 1 at link 0
-        Eigen::Vector3f link = -1 * T.block(0, 0, 3, 3).transpose() * T.block(0, 3, 3, 1); // vector to xyz position of base
-        // RCLCPP_INFO(this->get_logger(), "coldet %f %f %f", link0(0), link0(1), link0(2));
-
-        Eigen::Vector4f linkq = R2q(T.block(0, 0, 3, 3).transpose());
-
-        Eigen::Vector3f cyl_axis;
-        cyl_axis << 0, 1, 0;
-        cyl_axis << T.block(0, 0, 3, 3).transpose() * cyl_axis;
-
-        // Send link0 cylinder to be checked if it is colliding with the blaster's direction
-        if (check_capsule(link, cyl_axis, 0.12, 0.25, blasterPos, blasterDir))
-        {
-            // RCLCPP_INFO(this->get_logger(), "CYLINDER 1");
-            request.effector = false;
-            col_pub->publish(request);
-        }
-
-        // Second Cylinder --------------------------------------------
-        try
-        {
-            t = tf_buffer_->lookupTransform("world", "panda_link3", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
+        // Get end effector location (panda_link8)
+        if (!lookup_transform("panda_link0", "panda_link7"))
             return;
-        }
 
-        link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
-        linkq << t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w;
+        set_request_positions();
 
-        cyl_axis << 0, 0, 1;
-        cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
-        if (check_capsule(link, cyl_axis, 0.125, 0.3, blasterPos, blasterDir))
+        auto check_cylinder = [&](const std::string &source_frame, double radius, double height, const double z, bool is_effector = false)
         {
-            request.effector = false;
+            if (!lookup_transform("world", source_frame))
+                return;
 
-            // RCLCPP_INFO(this->get_logger(), "CYLINDER 2");
-            col_pub->publish(request);
-        }
+            Eigen::Vector3d link(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
+            Eigen::Vector4d linkq(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+            Eigen::Matrix3d rot;
+            rot = q2R(linkq(0), linkq(1), linkq(2), linkq(3));
+            Eigen::Vector3d cyl_axis = rot * Eigen::Vector3d(0, 0, 1); // why is this transposed
+            Eigen::Vector3d shift = rot * Eigen::Vector3d(0, 0, z);    // why is this transposed
 
-        // Third Cylinder--------------------------------------------
-        try
-        {
-            t = tf_buffer_->lookupTransform("world", "panda_link5", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
+            link += shift;
+            // link += shift;
+            bool any_hits = false; // Track if any dart hits the effector
 
-        link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
-        linkq << t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w;
+            if (check_capsule(link, cyl_axis, radius, height, blasterPos, blasterDir))
 
-        cyl_axis << 0, 0, 1;
-        cyl_axis << q2R(linkq(0), linkq(1), linkq(2), linkq(3)).block(0, 0, 3, 3).transpose() * cyl_axis;
-        if (check_capsule(link, cyl_axis, 0.125, 0.5, blasterPos, blasterDir))
-        {
-            request.effector = false;
+            // if (check_capsule(link, cyl_axis, radius, height,
+            //                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+            //                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z)))
+            {
+                request.effector = is_effector; // Mark dart as hitting the effector
+                if (is_effector)
+                {
+                    // RCLCPP_INFO(this->get_logger(), "End Effector Hit");
+                }
+                else
+                {
+                    // RCLCPP_INFO(this->get_logger(), "%s Hit", source_frame.c_str());
+                }
 
-            // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-            col_pub->publish(request);
-        }
+                any_hits = true; // Record that there's at least one hit
+            }
 
-        // Elbow Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
-
-        // Note: Same as 2nd and 3rd cylinders
-        try
-        {
-            t = tf_buffer_->lookupTransform("world", "panda_link4", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
-
-        link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
-        if (check_capsule(link, cyl_axis, 0.12, 0.25, blasterPos, blasterDir))
-        {
-            request.effector = false;
-
-            // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-            col_pub->publish(request);
-        }
-
-        // End Effector Cylinder//////////////////////////////////////////////////////////////////////////////////////////////
-
-        // Note: Same as 2nd and 3rd cylinders
-        try
-        {
-            t = tf_buffer_->lookupTransform("world", "panda_link7", tf2::TimePoint(), 0ms);
-        }
-        catch (const tf2::TransformException &ex)
-        {
-            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-                        ex.what());
-            return;
-        }
-
-        link << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
-        if (check_capsule(link, cyl_axis, 0.1, 0.2, blasterPos, blasterDir))
-        {
-            request.effector = true;
-
-            // RCLCPP_INFO(this->get_logger(), "CYLINDER 3 COLLISION");
-            col_pub->publish(request);
-        }
+            if (any_hits) // Publish only if there was at least one hit
+            {
+                // RCLCPP_INFO(this->get_logger(), "g is %d", g);
+                // request.effector = ;
+                col_pub->publish(request);
+            }
+        };
+        // Check cylinders
+        check_cylinder("panda_link7", 0.1, 0.2, -0.1, true);  // End Effector Cylinder
+        check_cylinder("panda_link5", 0.1, 0.35, -0.35);   // Third Cylinder
+        check_cylinder("panda_link4", 0.05, 0.25, -0.15);      // Elbow Cylinder
+        check_cylinder("panda_link3", 0.125, 0.3, -0.3);   // Second Cylinder
+        // check_cylinder("panda_link1", 0.125, 0.25, -0.15); // Base Cylinder
     }
-    bool check_cyl(const Eigen::Vector3f &start, const Eigen::Vector3f &dir, const Eigen::Vector3f &Cpos, const Eigen::Vector4f &Cori, const float r, const float z)
+    bool check_cyl(const Eigen::Vector3d &start, const Eigen::Vector3d &dir, const Eigen::Vector3d &Cpos, const Eigen::Vector4d &Cori, const double r, const double z)
     { // start=blasterPos,end=dir
         // sort out components of 3d into 2d to create a 2d intersection
         // https://stackoverflow.com/questions/1073336/circle-line-segment-collision-detection-algorithm
@@ -200,25 +148,25 @@ private:
         d << dir(0), dir(1);
         f << start(0) - Cpos(0), start(1) - Cpos(1);
 
-        float a = d.dot(d);
-        float b = 2 * f.dot(d);
-        float c = f.dot(f) - r * r;
+        double a = d.dot(d);
+        double b = 2 * f.dot(d);
+        double c = f.dot(f) - r * r;
 
-        float disc = b * b - 4 * a * c;
+        double disc = b * b - 4 * a * c;
         if (disc < 0)
         {
             return false;
         }
         else
         {
-            float t1 = (-b - disc) / (2 * a);
-            float t2 = (-b + disc) / (2 * a);
+            double t1 = (-b - disc) / (2 * a);
+            double t2 = (-b + disc) / (2 * a);
             // What height does the intersection occur?
-            float height1 = start(2) + t1 * dir(2);
-            float height2 = start(2) + t2 * dir(2);
+            double height1 = start(2) + t1 * dir(2);
+            double height2 = start(2) + t2 * dir(2);
             // Turn quaternion into rotation matrix and multiply by 0,0,1 to get direction of z axis
-            Eigen::Matrix3f R = q2R(Cori(0), Cori(1), Cori(2), Cori(3));
-            Eigen::Vector3f z_axis;
+            Eigen::Matrix3d R = q2R(Cori(0), Cori(1), Cori(2), Cori(3));
+            Eigen::Vector3d z_axis;
             z_axis << 0, 0, z;
             z_axis = R * z_axis;
 
@@ -229,7 +177,7 @@ private:
         }
     }
 
-    bool check_capsule(const Eigen::Vector3f &cb, const Eigen::Vector3f &a, const float r, const float h, const Eigen::Vector3f &o, const Eigen::Vector3f &n)
+    bool check_capsule(const Eigen::Vector3d &cb, const Eigen::Vector3d &a, const double r, const double h, const Eigen::Vector3d &o, const Eigen::Vector3d &n)
     {
         // The following function was developed based on the logic provided by:
         // https://en.wikipedia.org/wiki/Line-cylinder_intersection
@@ -241,15 +189,18 @@ private:
         // Let n be the unit vector (direction) of the line
         // Let d be the distance from the origin
         // Let o be a point that the line passes through (use location of blaster)
+        // get rid of low vel darts
+        if ((n.block(0, 0, 3, 1).norm() < 0.005))
+            return false;
 
-        Eigen::Vector3f b;
+        Eigen::Vector3d b;
         b = cb - o; // b is the distance between the cylinder base and the blaster
 
         // Equation of line is p = o + n * d
 
         // Let d represent the distance at which the line intersects the cylinder
 
-        float disc;
+        double disc;
         disc = (n.cross(a)).dot(n.cross(a)) * r * r - a.dot(a) * pow(b.dot(n.cross(a)), 2);
 
         if (disc < 0)
@@ -257,12 +208,12 @@ private:
             return false;
         }
 
-        float dist1, dist2;
+        double dist1, dist2;
         // Possible solutions for solving quadratic equation
         dist1 = ((n.cross(a)).dot(b.cross(a)) + sqrt(disc)) / ((n.cross(a)).dot(n.cross(a)));
         dist2 = ((n.cross(a)).dot(b.cross(a)) - sqrt(disc)) / ((n.cross(a)).dot(n.cross(a)));
         // Solve for t to see if it is within the height
-        float t1, t2;
+        double t1, t2;
         t1 = a.dot(n * dist1 - b);
         t2 = a.dot(n * dist2 - b);
 
@@ -277,11 +228,11 @@ private:
         // If these statements return true, the line passes through the side of the cylinder
         // Need to check the end caps, which are modeled as flat planes
         // Let c1 and c2 be the planar surfaces at the end of the cylinder
-        Eigen::Vector3f c1, c2;
+        Eigen::Vector3d c1, c2;
         c1 = b;
         c2 = b + a * h;
 
-        float d1, d2;
+        double d1, d2;
         d1 = a.dot(c1) / a.dot(n);
         d2 = a.dot(c2) / a.dot(n);
         if ((n * d1 - c1).dot(n * d1 - c1) < r * r)
@@ -299,20 +250,20 @@ private:
         }
     }
 
-    bool check_sphere(const Eigen::Vector3f &E, const Eigen::Vector3f &d, const Eigen::Vector3f &C, const float r)
+    bool check_sphere(const Eigen::Vector3d &E, const Eigen::Vector3d &d, const Eigen::Vector3d &C, const double r)
     {
         // E starting point of ray
         // d direction of ray
         // C center of sphere
         // r radius of sphere
-        Eigen::Vector3f f;
+        Eigen::Vector3d f;
 
         f << E - C;
-        float a = d.dot(d);
-        float b = 2 * f.dot(d);
-        float c = f.dot(f) - r * r;
+        double a = d.dot(d);
+        double b = 2 * f.dot(d);
+        double c = f.dot(f) - r * r;
 
-        float disc = b * b - 4 * a * c;
+        double disc = b * b - 4 * a * c;
         if (disc < 0)
         {
             return false;
@@ -323,19 +274,19 @@ private:
         }
     }
 
-    bool check_circle(float xa, float ya, float xc, float yc, float r)
+    bool check_circle(double xa, double ya, double xc, double yc, double r)
     {
         return ((xa - xc) * (xa - xc) + (ya - yc) * (ya - yc)) < r * r;
     }
 
-    const Eigen::Vector4f R2q(const Eigen::Matrix3f &R)
+    const Eigen::Vector4d R2q(const Eigen::Matrix3d &R)
     {
-        float w, x, y, z;
+        double w, x, y, z;
 
-        w = 0.5 * std::sqrt(std::max(1 + R(0, 0) + R(1, 1) + R(2, 2), static_cast<float>(0)));
-        x = 0.5 * std::sqrt(std::max(1 + R(0, 0) - R(1, 1) - R(2, 2), static_cast<float>(0)));
-        y = 0.5 * std::sqrt(std::max(1 - R(0, 0) + R(1, 1) - R(2, 2), static_cast<float>(0)));
-        z = 0.5 * std::sqrt(std::max(1 - R(0, 0) - R(1, 1) + R(2, 2), static_cast<float>(0)));
+        w = 0.5 * std::sqrt(std::max(1 + R(0, 0) + R(1, 1) + R(2, 2), static_cast<double>(0)));
+        x = 0.5 * std::sqrt(std::max(1 + R(0, 0) - R(1, 1) - R(2, 2), static_cast<double>(0)));
+        y = 0.5 * std::sqrt(std::max(1 - R(0, 0) + R(1, 1) - R(2, 2), static_cast<double>(0)));
+        z = 0.5 * std::sqrt(std::max(1 - R(0, 0) - R(1, 1) + R(2, 2), static_cast<double>(0)));
 
         if (R(2, 1) < R(1, 2))
             x = -x;
@@ -344,15 +295,15 @@ private:
         if (R(1, 0) < R(0, 1))
             z = -z;
 
-        Eigen::Vector4f q;
+        Eigen::Vector4d q;
         q << w, x, y, z;
         return q;
     }
-    const Eigen::Matrix3f q2R(float x, float y, float z, float w)
+    const Eigen::Matrix3d q2R(double x, double y, double z, double w)
     {
-        float n2 = w * w + x * x + y * y + z * z;
-        Eigen::Matrix3f R;
-        Eigen::Matrix3f r;
+        double n2 = w * w + x * x + y * y + z * z;
+        Eigen::Matrix3d R;
+        Eigen::Matrix3d r;
         r << -y * y - z * z,
             x * y - w * z,
             x * z + w * y,
@@ -362,33 +313,33 @@ private:
             x * z - w * y,
             y * z + w * x,
             -x * x - y * y;
-        R = Eigen::Matrix3f::Identity() + (2 / n2) * r;
+        R = Eigen::Matrix3d::Identity() + (2 / n2) * r;
         return R;
     }
 
     void tf_callback(const geometry_msgs::msg::TransformStamped &msg)
     {
         // Get the registration transform and store in T
-        float x = msg.transform.rotation.x;
-        float y = msg.transform.rotation.y;
-        float z = msg.transform.rotation.z;
-        float w = msg.transform.rotation.w;
+        double x = msg.transform.rotation.x;
+        double y = msg.transform.rotation.y;
+        double z = msg.transform.rotation.z;
+        double w = msg.transform.rotation.w;
         Tq << x, y, z, w;
-        Eigen::Matrix3f R = q2R(x, y, z, w);
+        Eigen::Matrix3d R = q2R(x, y, z, w);
 
         x = msg.transform.translation.x;
         y = msg.transform.translation.y;
         z = msg.transform.translation.z;
-        Eigen::Vector3f p;
+        Eigen::Vector3d p;
         p << x, y, z;
         T.block(0, 0, 3, 3) = R;
         T.block(0, 3, 3, 1) = p;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
         // RCLCPP_INFO(this->get_logger(), "%f %f %f", x, y, z);
     }
-    const Eigen::Vector3f qv(float x, float y, float z, float w, const Eigen::Vector3f &vin)
+    const Eigen::Vector3d qv(double x, double y, double z, double w, const Eigen::Vector3d &vin)
     {
-        Eigen::Vector3f vout, q, a, b;
+        Eigen::Vector3d vout, q, a, b;
         q << x, y, z;
         a = q.cross(vin);
         a = a + w * vin;
@@ -396,13 +347,13 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void blaster_callback(const messages_cpp::msg::Objectros &msg)
+    void blaster_callback(const ros2_vicon_cpp::msg::Objectros &msg)
     {
         // get robot request and store it
         if (msg.name == "blaster")
         {
             blasterPos << msg.x, msg.y, msg.z;
-            Eigen::Vector3f v(0, 1, 0); // forward unit vector of blaster
+            Eigen::Vector3d v(0, 1, 0); // forward unit vector of blaster
             blasterDir = qv(msg.qx, msg.qy, msg.qz, msg.qw, v);
         }
     }
@@ -410,12 +361,12 @@ private:
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     rclcpp::TimerBase::SharedPtr timer_;
-    rclcpp::Publisher<messages_cpp::msg::Searchreq>::SharedPtr col_pub;
+    rclcpp::Publisher<matrix_msgs::msg::Searchreq>::SharedPtr col_pub;
 
-    rclcpp::Subscription<messages_cpp::msg::Objectros>::SharedPtr blaster_sub;
-    Eigen::Matrix4f T;
-    Eigen::Vector3f blasterPos, blasterDir;
-    Eigen::Vector4f Tq;
+    rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr blaster_sub;
+    Eigen::Matrix4d T;
+    Eigen::Vector3d blasterPos, blasterDir;
+    Eigen::Vector4d Tq;
 };
 
 int main(int argc, char *argv[])

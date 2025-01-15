@@ -1,5 +1,5 @@
 #include "rclcpp/rclcpp.hpp"
-#include "messages_cpp/srv/search.hpp"
+#include "ros2_vicon_cpp/srv/search.hpp"
 
 #include <chrono>
 #include <cstdlib>
@@ -18,10 +18,10 @@ int main(int argc, char **argv)
     }
 
     std::shared_ptr<rclcpp::Node> node = rclcpp::Node::make_shared("search_request_client");
-    rclcpp::Client<messages_cpp::srv::Search>::SharedPtr client =
-        node->create_client<messages_cpp::srv::Search>("search_request");
+    rclcpp::Client<ros2_vicon_cpp::srv::Search>::SharedPtr client =
+        node->create_client<ros2_vicon_cpp::srv::Search>("search_request");
 
-    auto request = std::make_shared<messages_cpp::srv::Search::Request>();
+    auto request = std::make_shared<ros2_vicon_cpp::srv::Search::Request>();
     request->start.position.x = atoll(argv[1]);
     request->start.position.y = atoll(argv[2]);
     request->start.position.z = atoll(argv[3]);

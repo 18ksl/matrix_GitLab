@@ -18,29 +18,30 @@ find_package(Eigen3 REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
-find_package(messages_cpp REQUIRED)
+find_package(ros2_vicon_cpp REQUIRED)
+find_package(matrix_msgs REQUIRED)
 find_package(hpc_comm REQUIRED)
 find_package(ruckig REQUIRED)
 
 
 add_executable(gridtransform src/gridtransform_bcr.cpp)
-ament_target_dependencies(gridtransform rclcpp geometry_msgs messages_cpp tf2 tf2_ros hpc_comm)
+ament_target_dependencies(gridtransform rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros hpc_comm)
 
 add_executable(transform_pub src/transform_pub.cpp)
 ament_target_dependencies(transform_pub rclcpp geometry_msgs)
 
 add_executable(cyl_pub src/cyl_pub.cpp)
-ament_target_dependencies(cyl_pub rclcpp geometry_msgs tf2_ros visualization_msgs messages_cpp)
+ament_target_dependencies(cyl_pub rclcpp geometry_msgs tf2_ros visualization_msgs ros2_vicon_cpp matrix_msgs)
 
 add_library(libblasterpub src/blasterpub.cpp)
-ament_target_dependencies(libblasterpub Eigen3 rclcpp geometry_msgs messages_cpp tf2 tf2_ros visualization_msgs)
+ament_target_dependencies(libblasterpub Eigen3 rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros visualization_msgs)
 include_directories(libblasterpub include)
 add_executable(blasterpub src/blasterpub_node.cpp)
-ament_target_dependencies(blasterpub Eigen3 rclcpp geometry_msgs messages_cpp tf2 tf2_ros visualization_msgs)
+ament_target_dependencies(blasterpub Eigen3 rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros visualization_msgs)
 target_link_libraries(blasterpub libblasterpub)
 
 add_executable(mocaptransform_bcr src/mocaptransform_bcr.cpp)
-ament_target_dependencies(mocaptransform_bcr rclcpp geometry_msgs messages_cpp tf2 tf2_ros)
+ament_target_dependencies(mocaptransform_bcr rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros)
 
 add_executable(test_ruckig src/test_ruckig_controller.cpp)
 ament_target_dependencies(test_ruckig rclcpp)
