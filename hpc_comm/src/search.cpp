@@ -157,9 +157,9 @@ public:
 
         // Timer to test search requests to HPC
 
-        set_target_loc();
-        timer_ = this->create_wall_timer(
-            3000ms, std::bind(&SearchNode::update_timer, this));
+        // set_target_loc();
+        // timer_ = this->create_wall_timer(
+        //     3000ms, std::bind(&SearchNode::update_timer, this));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -529,10 +529,10 @@ private:
         // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
 
         // set requestMsg = target_loc when the timer is active, otherwise...
-        requestMsg.target = target_loc;
+        // requestMsg.target = target_loc;
 
         // ...use the old request used to keep end effector in place
-        // requestMsg.target = requestMsg.start;
+        requestMsg.target = requestMsg.start;
 
         // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
