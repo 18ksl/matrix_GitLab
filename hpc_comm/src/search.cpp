@@ -58,7 +58,7 @@ extern "C"
 #endif
 
 #ifndef ELBOW_POSITIONS
-#define ELBOW_POSITIONS 8U
+#define ELBOW_POSITIONS 16U
 #endif
 
 using namespace std::chrono_literals;
@@ -158,8 +158,8 @@ public:
         // Timer to test search requests to HPC
 
         set_target_loc();
-        // timer_ = this->create_wall_timer(
-        //     3000ms, std::bind(&SearchNode::update_timer, this));
+        timer_ = this->create_wall_timer(
+            3000ms, std::bind(&SearchNode::update_timer, this));
 
         // RCLCPP_INFO(this->get_logger(), "INIT");
     }
@@ -357,9 +357,9 @@ private:
         RCLCPP_INFO(this->get_logger(), "set target loc");
 
         if (flip)
-            target_loc = {30.0, -30.0, 70.0};
+            target_loc = {30.0, -20.0, 50.0};
         else if (!flip)
-            target_loc = {30.0, 30.0, 70.0};
+            target_loc = {30.0, 20.0, 50.0};
     }
 
     const Eigen::Vector3d qv(double x, double y, double z, double w, const Eigen::Vector3d &vin)
@@ -506,6 +506,15 @@ private:
                 counter++;
             }
         }
+        // constant points for testing
+        for (int x = 28; x <= 32; x++) {
+            for(int y=-5;y<=5;y++){
+                for (int z = 45; z <= 55; z++) {
+                    pGrid->array[grid_vidx((vector_t){(double)x, (double)y, (double)z},pGrid->max)] = 0;
+                }
+            }
+
+        }
         // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
 
         // RCLCPP_INFO(this->get_logger(), "blaster after");
@@ -520,10 +529,10 @@ private:
         // RCLCPP_INFO(this->get_logger(), "Request Start Orientation: w=%.3f, x=%.3f, y=%.3f, z=%.3f", saved_request.start.orientation.w, saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z);
 
         // set requestMsg = target_loc when the timer is active, otherwise...
-        // requestMsg.target = target_loc;
+        requestMsg.target = target_loc;
 
         // ...use the old request used to keep end effector in place
-        requestMsg.target = requestMsg.start;
+        // requestMsg.target = requestMsg.start;
 
         // RCLCPP_INFO(this->get_logger(), "target: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
@@ -644,7 +653,7 @@ private:
                     {
                         vec.q[j] = pResp->path[i].joints[j];
                     }
-                    // RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
+                    RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
 
                     // // RCLCPP_INFO(this->get_logger(), "assigned path to vector");
                     response.path.push_back(vec);

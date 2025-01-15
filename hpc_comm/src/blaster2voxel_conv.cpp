@@ -198,7 +198,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "transformx %f", t.transform.translation.x);
         // RCLCPP_INFO(this->get_logger(), "transformy %f", t.transform.translation.y);
         // RCLCPP_INFO(this->get_logger(), "transformz %f", t.transform.translation.z);
-        int counter=0;
+        int counter = 0;
         for (int i = 0; i < RAY_LEN; i++)
         {
 
@@ -229,7 +229,42 @@ private:
             list.markers.push_back(marker);
             counter++;
         }
-        // RCLCPP_INFO(this->get_logger(), "invalid units: %d", counter);
+        counter=0;
+        vector_t val;
+        for (int x = 28; x <= 32; x++)
+        {
+            for (int y = -5; y <= 5; y++)
+            {
+                for (int z = 45; z <= 55; z++)
+                {
+                    val = (vector_t){(double)x, (double)y, (double)z};
+                    marker.header.frame_id = "panda_link0";
+                    marker.id = counter;
+                    marker.header.stamp = this->get_clock()->now();
+                    marker.type = visualization_msgs::msg::Marker::CUBE;
+
+                    marker.scale.x = 0.01;
+                    marker.scale.y = 0.01;
+                    marker.scale.z = 0.01;
+                    marker.color.r = 1.0f;
+                    marker.color.g = 0.0f;
+                    marker.color.b = 0.0f;
+
+                    marker.color.a = 1.0;
+
+                    marker.pose.orientation.x = 0.0;
+                    marker.pose.orientation.y = 0.0;
+                    marker.pose.orientation.z = 0.0;
+                    marker.pose.orientation.w = 1.0;
+                    marker.pose.position.x = val.x / 100; // Convert to meters for markers
+                    marker.pose.position.y = val.y / 100;
+                    marker.pose.position.z = val.z / 100;
+                    counter++;
+                    list.markers.push_back(marker);
+                }
+            }
+        }
+        RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
         // RCLCPP_INFO(this->get_logger(), "50th els[49].y, ray_values[49].z);
         array_pub->publish(list);
 
