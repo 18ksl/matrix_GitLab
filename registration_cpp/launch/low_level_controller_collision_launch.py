@@ -172,11 +172,11 @@ def generate_launch_description():
             executable='search_node',
             output='screen',
         ),
-        # Node(
-        #     package='hpc_comm',
-        #     executable='blaster2voxel_conv',
-        #     output='screen',
-        # ),
+        Node(
+            package='hpc_comm',
+            executable='blaster2voxel_conv',
+            output='screen',
+        ),
         Node(
             package='vicontransformpub_cpp',
             executable='gridtransform',
