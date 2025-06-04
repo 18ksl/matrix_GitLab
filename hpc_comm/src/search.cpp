@@ -500,7 +500,7 @@ private:
                 // RCLCPP_INFO(this->get_logger(), "elem %d before shift: %0.1f %0.1f %0.1f after shift: %0.1f %0.1f %0.1f | %0.1f %0.1f %0.1f", counter, val.x, val.y, val.z, temp.x,temp.y,temp.z,to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
                 // RCLCPP_INFO(this->get_logger(), "vector %0.1f %0.1f %0.1f ",val.x,val.y,val.z);
 
-                pGrid->array[grid_vidx(val,pGrid->max)] = 0;
+                pGrid->array[grid_robot_position_to_index(val,pGrid->max)] = 0;
                 // RCLCPP_INFO(this->get_logger(), "array elem %d %0.1f %0.1f %0.1f", to1D(ray_values[i]), to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
 
                 counter++;
@@ -510,7 +510,7 @@ private:
         for (int x = 28; x <= 32; x++) {
             for(int y=-5;y<=5;y++){
                 for (int z = 45; z <= 55; z++) {
-                    pGrid->array[grid_vidx((vector_t){(double)x, (double)y, (double)z},pGrid->max)] = 0;
+                    pGrid->array[grid_robot_position_to_index((vector_t){(double)x, (double)y, (double)z},pGrid->max)] = 0;
                 }
             }
 
