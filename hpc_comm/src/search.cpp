@@ -342,7 +342,7 @@ private:
             if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2) - 1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2) - 1 || val.z < 0 || val.z > SIZE_Z - 1)
                 continue;
             {
-                pGrid->array[grid_vidx(val, pGrid->max)] = 0;
+                pGrid->array[grid_robot_position_to_index(val, pGrid->max)] = 0;
             }
         }
         // // add constant points for testing
