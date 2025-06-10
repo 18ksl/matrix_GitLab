@@ -98,8 +98,14 @@ public:
         joint_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
             "joint_states", 1, std::bind(&SearchNode::joint_request, this, std::placeholders::_1));
         // subscriber that listens for when a search request is needed (from collision detection node)
-        subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
-            "Search_Request", 1, std::bind(&SearchNode::update_request, this, std::placeholders::_1));
+        // subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
+        //     "Search_Request", 1, std::bind(&SearchNode::update_request, this, std::placeholders::_1));
+        
+        // Initialize counter and start the search timer with a 5-second period
+        counter = 3;  // Start at position 3
+        first_half_done = false;  // Track first half completion
+        search_timer_ = this->create_wall_timer(
+            5s, std::bind(&SearchNode::search_request, this));
 
         geometry_msgs::msg::TransformStamped t;
 
@@ -320,78 +326,57 @@ private:
 
     void search_request()
     {
+        // Check if we've gone through all positions
+        if (counter < 4 && !first_half_done) {
+            // First half: 3->2->1->0
+            RCLCPP_INFO(this->get_logger(), "First half - Testing elbow position %d", counter);
+        } else if (counter == 0 && !first_half_done) {
+            // Transition from first half to second half
+            counter = 7;
+            first_half_done = true;
+            RCLCPP_INFO(this->get_logger(), "Starting second half - Testing elbow position %d", counter);
+        } else if (counter >= 4 && first_half_done) {
+            // Second half: 7->6->5->4
+            RCLCPP_INFO(this->get_logger(), "Second half - Testing elbow position %d", counter);
+            if (counter == 4) {
+                // We're done with both halves
+                RCLCPP_INFO(this->get_logger(), "Completed testing all elbow positions. Canceling timer.");
+                search_timer_->cancel();
+                return;
+            }
+        }
 
         auto start_time = std::chrono::high_resolution_clock::now();
 
         /****************** BEGIN GRID INIT *********************/
-
         // Allocate memory for client side grid (test grid)
         grid_t *pGrid =
             grid_new(((cartesian_t){SIZE_X, SIZE_Y, SIZE_Z}));
 
         /****************** END GRID INIT *********************/
 
-        /****************** BEGIN GET BLASTER INFO *********************/
-        vector_t ray_values[RAY_LEN]; // 7 metres
-        // record the line that the object travels through
-        ray_points(ray_orientation, ray_origin, &ray_values[0]);
-        // add all points of this line to the grid to be sent to supercomputer
-        for (int i = 0; i < RAY_LEN; i++)
-        {
-            vector_t val = to_nearest_voxel(ray_values[i]);
-            if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2) - 1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2) - 1 || val.z < 0 || val.z > SIZE_Z - 1)
-                continue;
-            {
-                pGrid->array[grid_robot_position_to_index(val, pGrid->max)] = 0;
-            }
-        }
-        // // add constant points for testing
-        // for (int x = 28; x <= 32; x++) {
-        //     for(int y=-5;y<=5;y++){
-        //         for (int z = 45; z <= 55; z++) {
-        //             pGrid->array[grid_vidx((vector_t){(double)x, (double)y, (double)z},pGrid->max)] = 0;
-        //         }
-        //     }
-
-        // }
-        /****************** END GET BLASTER INFO *********************/
-
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
 
         requestMsg.start = (vector_t){round(saved_request.start.position.x), round(saved_request.start.position.y), round(saved_request.start.position.z)};
-
-        // ...use the old request used to keep end effector in place
-        requestMsg.target = requestMsg.start;
-
+        requestMsg.target = (vector_t){30,0,60};  // Fixed target position
+        
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
-
-        // Clamp q[0] to -3pi/4 - 3pi/4 for elbow positions
         requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
 
-        if (saved_request.effector)
-        {
-            RCLCPP_INFO(this->get_logger(), "shifting EE!");
-            requestMsg.target = shiftEE(requestMsg.target, ray_orientation, (requestMsg.target.x > 0) || (requestMsg.target.y < 0));
-            requestMsg.target = {shift(requestMsg.target.x, SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.5 : requestMsg.target.z};
+        requestMsg.elbow_shift = counter;
+        requestMsg.orientation = (quaternion_t){0.92,0.38,0.0,0.0};
+
+        RCLCPP_INFO(this->get_logger(), "Testing elbow position %d at target position: %0.3f, %0.3f, %0.3f", 
+            counter, requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+
+        // Update counter for next position
+        if (!first_half_done) {
+            counter--;  // Going down from 3->0
+        } else {
+            counter--;  // Going down from 7->4
         }
-        else
-        {
-            requestMsg.target = {shift((requestMsg.target.x), SIZE_X), shift((requestMsg.target.y), SIZE_Y), (requestMsg.target.z <= 10.0) ? SIZE_Z * 0.75 : requestMsg.target.z};
-            requestMsg.target.z >= SIZE_Z - 1 ? requestMsg.target.z = SIZE_Z - 2 : requestMsg.target.z;
-        }
-
-        // round target to nearest whole number
-        requestMsg.target.x = round(requestMsg.target.x);
-        requestMsg.target.y = round(requestMsg.target.y);
-        requestMsg.target.z = round(requestMsg.target.z);
-
-        RCLCPP_INFO(this->get_logger(), "target position: %0.3f, %0.3f, %0.3f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-
-        // set current shift according to position of joint 1
-        requestMsg.elbow_shift = round((2 * (requestMsg.q[0] + 3 * M_PI_4) / (3 * M_PI)) * ELBOW_POSITIONS);
-        requestMsg.orientation = start_ori;
 
         // compress the grid
         size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
@@ -431,7 +416,7 @@ private:
                 {
                     vec.q[j] = pResp->path[i].joints[j];
                 }
-                RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
+                RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f (%d)", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6], pResp->path[i].elbow_shift);
                 response.path.push_back(vec);
             }
         }
@@ -487,7 +472,7 @@ private:
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
     int soc;
     rclcpp::TimerBase::SharedPtr tf2_timer_;
-
+    rclcpp::TimerBase::SharedPtr search_timer_;
     quaternion_t q;
     vector_t ray_values[RAY_LEN];
     vector_t target_loc;
@@ -500,6 +485,8 @@ private:
     sensor_msgs::msg::JointState joints;
     vector_t ray_orientation;
     vector_t ray_origin;
+    int counter;
+    bool first_half_done;  // Replace first_four_done with first_half_done
 };
 
 int main(int argc, char *argv[])

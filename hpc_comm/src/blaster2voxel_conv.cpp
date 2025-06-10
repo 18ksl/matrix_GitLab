@@ -264,7 +264,7 @@ private:
                 }
             }
         }
-        RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
+        // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
         // RCLCPP_INFO(this->get_logger(), "50th els[49].y, ray_values[49].z);
         array_pub->publish(list);
 
