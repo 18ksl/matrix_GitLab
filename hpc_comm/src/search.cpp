@@ -61,6 +61,8 @@ extern "C"
 #define ELBOW_POSITIONS 8U
 #endif
 
+#define ENABLE_ELBOW_TIMER 0  // Set to 1 to enable automatic elbow position testing timer
+
 using namespace std::chrono_literals;
 using namespace Eigen;
 class SearchNode : public rclcpp::Node
@@ -98,14 +100,18 @@ public:
         joint_subscription_ = this->create_subscription<sensor_msgs::msg::JointState>(
             "joint_states", 1, std::bind(&SearchNode::joint_request, this, std::placeholders::_1));
         // subscriber that listens for when a search request is needed (from collision detection node)
-        // subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
-        //     "Search_Request", 1, std::bind(&SearchNode::update_request, this, std::placeholders::_1));
+
+#ifndef ENABLE_ELBOW_TIMER
+        subscription_ = this->create_subscription<matrix_msgs::msg::Searchreq>(
+            "Search_Request", 1, std::bind(&SearchNode::update_request, this, std::placeholders::_1));
+#endif
         
-        // Initialize counter and start the search timer with a 5-second period
+#if ENABLE_ELBOW_TIMER
         counter = 3;  // Start at position 3
         first_half_done = false;  // Track first half completion
         search_timer_ = this->create_wall_timer(
             5s, std::bind(&SearchNode::search_request, this));
+#endif
 
         geometry_msgs::msg::TransformStamped t;
 
@@ -326,6 +332,7 @@ private:
 
     void search_request()
     {
+#if ENABLE_ELBOW_TIMER
         // Check if we've gone through all positions
         if (counter < 4 && !first_half_done) {
             // First half: 3->2->1->0
@@ -345,6 +352,7 @@ private:
                 return;
             }
         }
+#endif
 
         auto start_time = std::chrono::high_resolution_clock::now();
 
@@ -360,23 +368,38 @@ private:
         requestMsg.header.msgtype = eMSGREQUEST;
 
         requestMsg.start = (vector_t){round(saved_request.start.position.x), round(saved_request.start.position.y), round(saved_request.start.position.z)};
+#ifndef ENABLE_ELBOW_TIMER
         requestMsg.target = (vector_t){30,0,60};  // Fixed target position
+#else
+        requestMsg.target = (vector_t){round(saved_request.target.position.x), round(saved_request.target.position.y), round(saved_request.target.position.z)};
+#endif
         
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
         requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
 
+#ifndef ENABLE_ELBOW_TIMER
         requestMsg.elbow_shift = counter;
+#else
+        requestMsg.elbow_shift = 7;  // Default to position 7 when timer is disabled
+#endif
         requestMsg.orientation = (quaternion_t){0.92,0.38,0.0,0.0};
 
         RCLCPP_INFO(this->get_logger(), "Testing elbow position %d at target position: %0.3f, %0.3f, %0.3f", 
-            counter, requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
+#ifndef ENABLE_ELBOW_TIMER
+            counter,
+#else
+            requestMsg.elbow_shift,
+#endif
+            requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 
         // Update counter for next position
+#if ENABLE_ELBOW_TIMER
         if (!first_half_done) {
             counter--;  // Going down from 3->0
         } else {
             counter--;  // Going down from 7->4
         }
+#endif
 
         // compress the grid
         size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
@@ -472,7 +495,11 @@ private:
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
     int soc;
     rclcpp::TimerBase::SharedPtr tf2_timer_;
+#if ENABLE_ELBOW_TIMER
     rclcpp::TimerBase::SharedPtr search_timer_;
+    int counter;
+    bool first_half_done;  // Replace first_four_done with first_half_done
+#endif
     quaternion_t q;
     vector_t ray_values[RAY_LEN];
     vector_t target_loc;
@@ -485,8 +512,6 @@ private:
     sensor_msgs::msg::JointState joints;
     vector_t ray_orientation;
     vector_t ray_origin;
-    int counter;
-    bool first_half_done;  // Replace first_four_done with first_half_done
 };
 
 int main(int argc, char *argv[])
