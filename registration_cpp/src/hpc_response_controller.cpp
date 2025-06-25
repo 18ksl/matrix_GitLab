@@ -59,50 +59,53 @@ namespace franka_registration_controllers
         updateJointStates(); // get new joint positions and velocities and store in q_ and dq_
 
         auto trajectory_time = this->get_node()->now() - start_time_; // calculate current time since trajectory started
-        // Create dummy variable
-        Vector7d target_pos;
-        // RCLCPP_INFO(get_node()->get_logger(), "Current buffer counter: %d, Current buffer size: %d", current_buf.counter, current_buf.path.size());
 
-        // if there are more positions to move to, and there is a new position set...
-        if ((current_buf.counter < current_buf.path.size()))
+        // Determine whether a new waypoint needs to be loaded into the OTG.
+        // We only do this when the flag is set (after a new path arrives, or after the
+        // previous waypoint has been reached).
+        if (current_buf.flag && (current_buf.counter < current_buf.path.size()))
         {
-            if (current_buf.flag) // flag to represent new position
-                target_pos = (Vector7d)(current_buf.path.at(current_buf.counter));
-            else
-                target_pos = q_;
+            const Vector7d &target_pos = current_buf.path.at(current_buf.counter);
 
-            current_buf.flag = false;
-
-            // // check height
-            // if (!is_height_safe(target_pos))
-            // {
-            //     throw std::runtime_error("HEIGHT LIMIT");
-            //     return controller_interface::return_type::ERROR;
-            // }
-
-            // Set ruckig inputs
+            // Populate Ruckig input with the current robot state
             input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};
             input.current_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
-
-            // assume current acceleration is 0
             input.current_acceleration = {0, 0, 0, 0, 0, 0, 0};
-            // set target position
+
+            // Target state for the new waypoint.
+            // For intermediate waypoints we keep the current velocity so the robot does **not**
+            // fully stop, leading to smoother, more continuous motion. For the final waypoint
+            // we still command a full stop.
+
             input.target_position = {target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6)};
 
-            // set target velocity and acceleration at point to be 0
-            input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
+            if (current_buf.counter + 1 >= current_buf.path.size())
+            {
+                // Final waypoint – come to rest.
+                input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
+            }
+            else
+            {
+                // Keep moving: match the current velocity to avoid stopping.
+                input.target_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
+            }
+
             input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
 
-            // set maximums
+            // Limits
             input.max_velocity = vel_limits;
             input.max_acceleration = accel_limits;
             input.max_jerk = jerk_limits;
-        }
-        
-        if (this->otg->update(input, output) == Result::Working)
-        {
-            // RCLCPP_INFO(get_node()->get_logger(), "                 WORKING");
 
+            current_buf.flag = false; // Clear the flag so we don't re-initialise until next waypoint
+        }
+
+        // Call the OTG exactly once per controller cycle and handle the result.
+        const auto result = this->otg->update(input, output);
+
+        if (result == Result::Working || result == Result::Finished)
+        {
+            // Compute control torques based on the new position/velocity provided by Ruckig.
             Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
             Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
 
@@ -113,41 +116,29 @@ namespace franka_registration_controllers
             {
                 command_interfaces_[i].set_value(tau_d_calculated(i));
             }
+        }
 
-            if (current_buf.counter < current_buf.path.size())
-            {
-                // RCLCPP_INFO(get_node()->get_logger(), "                 WORKING      INCREMENTED");
-                current_buf.counter++;
-                current_buf.flag = true;
-                start_time_ = this->get_node()->now();
-            }
-
+        if (result == Result::Working)
+        {
+            // Continue the current trajectory.
             output.pass_to_input(input);
         }
-        // makes sure to maintain a position once the end of the path has been reached
-        else if ((this->otg->update(input, output) == Result::Finished))
+        else if (result == Result::Finished)
         {
-            // RCLCPP_INFO(get_node()->get_logger(), "FINISHED");
+            RCLCPP_INFO(get_node()->get_logger(), "Reached waypoint %zu of %zu", current_buf.counter + 1, current_buf.path.size());
 
-            Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
-            Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
-
-            tau_d_calculated =
-                k_gains_.cwiseProduct(eigen_new_position - q_) + d_gains_.cwiseProduct(eigen_new_velocity - dq_);
-
-            for (int i = 0; i < 7; ++i)
+            // Advance to the next waypoint, if any.
+            current_buf.counter++;
+            if (current_buf.counter < current_buf.path.size())
             {
-
-                command_interfaces_[i].set_value(tau_d_calculated(i));
+                current_buf.flag = true; // Trigger loading of the next waypoint on the next cycle
+                start_time_ = this->get_node()->now();
+            } else if (current_buf.counter >= current_buf.path.size()) {
+                RCLCPP_INFO(get_node()->get_logger(), "Reached end of path");
+                current_buf.flag = false;
+                current_buf.counter = current_buf.path.size();
+                start_time_ = this->get_node()->now();
             }
-            // if (current_buf.counter < current_buf.path.size())
-            // {
-            //                 RCLCPP_INFO(get_node()->get_logger(), "FINISHED INCREMENTED");
-
-            //     current_buf.counter++;
-            //     current_buf.flag = true;
-            //     start_time_ = this->get_node()->now();
-            // }
         }
 
         return controller_interface::return_type::OK;
