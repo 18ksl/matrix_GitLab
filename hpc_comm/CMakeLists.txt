@@ -56,6 +56,7 @@ target_include_directories(HPCcommon PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGH
 add_library(HPCkin ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/analytic_ikin.c)
 target_include_directories(HPCkin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/include
 )
+target_compile_definitions(HPCkin PUBLIC NO_MPI)
 target_link_libraries(HPCkin HPCcommon)
 target_link_libraries(search_node HPCcommon HPCkin)
 target_link_libraries(dart2voxel_conv HPCcommon HPCkin)
