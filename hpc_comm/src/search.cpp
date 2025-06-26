@@ -52,6 +52,9 @@ extern "C"
 #include "kinematics.h"
 }
 
+#include "analytic_ikin.h"  // C++ header, must be outside extern "C"
+#include "closest_elbow.hpp"   // reusable helper
+
 // if the port is not defined in definitions.h
 #ifndef PORT
 #define PORT 8085
@@ -61,7 +64,7 @@ extern "C"
 #define ELBOW_POSITIONS 8U
 #endif
 
-#define ENABLE_ELBOW_TIMER 0  // Set to 1 to enable automatic elbow position testing timer
+// #define ENABLE_ELBOW_TIMER  // Set to enable automatic elbow position testing timer
 
 using namespace std::chrono_literals;
 using namespace Eigen;
@@ -106,11 +109,11 @@ public:
             "Search_Request", 1, std::bind(&SearchNode::update_request, this, std::placeholders::_1));
 #endif
         
-#if ENABLE_ELBOW_TIMER
-        counter = 3;  // Start at position 3
-        first_half_done = false;  // Track first half completion
+#ifdef ENABLE_ELBOW_TIMER
+        counter = 0;            // Start at the first elbow configuration
+        direction = 1;          // 1 -> ascending, -1 -> descending
         search_timer_ = this->create_wall_timer(
-            5s, std::bind(&SearchNode::search_request, this));
+            10s, std::bind(&SearchNode::search_request, this));
 #endif
 
         geometry_msgs::msg::TransformStamped t;
@@ -138,13 +141,13 @@ public:
         T.block(0, 3, 3, 1) << t.transform.translation.x, t.transform.translation.y, t.transform.translation.z;
         T.block(3, 0, 1, 4) << 0, 0, 0, 1;
 
-        while (!tf_buffer_->canTransform("panda_link0", "panda_link7", tf2::TimePointZero, 0ms) && rclcpp::ok())
+        while (!tf_buffer_->canTransform("panda_link0", "panda_link8", tf2::TimePointZero, 0ms) && rclcpp::ok())
         {
         }
 
         try
         {
-            t = tf_buffer_->lookupTransform("panda_link0", "panda_link7", tf2::TimePoint(), 0ms);
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
         }
         catch (const tf2::TransformException &ex)
         {
@@ -332,26 +335,8 @@ private:
 
     void search_request()
     {
-#if ENABLE_ELBOW_TIMER
-        // Check if we've gone through all positions
-        if (counter < 4 && !first_half_done) {
-            // First half: 3->2->1->0
-            RCLCPP_INFO(this->get_logger(), "First half - Testing elbow position %d", counter);
-        } else if (counter == 0 && !first_half_done) {
-            // Transition from first half to second half
-            counter = 7;
-            first_half_done = true;
-            RCLCPP_INFO(this->get_logger(), "Starting second half - Testing elbow position %d", counter);
-        } else if (counter >= 4 && first_half_done) {
-            // Second half: 7->6->5->4
-            RCLCPP_INFO(this->get_logger(), "Second half - Testing elbow position %d", counter);
-            if (counter == 4) {
-                // We're done with both halves
-                RCLCPP_INFO(this->get_logger(), "Completed testing all elbow positions. Canceling timer.");
-                search_timer_->cancel();
-                return;
-            }
-        }
+#ifdef ENABLE_ELBOW_TIMER
+        RCLCPP_INFO(this->get_logger(), "Testing elbow position %d", counter);
 #endif
 
         auto start_time = std::chrono::high_resolution_clock::now();
@@ -363,43 +348,81 @@ private:
 
         /****************** END GRID INIT *********************/
 
+        /****************** BEGIN GET BLASTER INFO *********************/
+        vector_t ray_values[RAY_LEN]; // 6 metres
+        // RCLCPP_INFO(this->get_logger(), "blaster before");
+
+        ray_points(ray_orientation, ray_origin, &ray_values[0]);
+        int counter = 0;
+        for (int i = 0; i < RAY_LEN; i++)
+        {
+            vector_t val = to_nearest_voxel(ray_values[i]);
+            if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1)
+                continue;
+            {
+                // RCLCPP_INFO(this->get_logger(), "elem %d before shift: %0.1f %0.1f %0.1f after shift: %0.1f %0.1f %0.1f | %0.1f %0.1f %0.1f", counter, val.x, val.y, val.z, temp.x,temp.y,temp.z,to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
+                // RCLCPP_INFO(this->get_logger(), "vector %0.1f %0.1f %0.1f ",val.x,val.y,val.z);
+
+                pGrid->array[grid_robot_position_to_index(val,pGrid->max)] = 0;
+                // RCLCPP_INFO(this->get_logger(), "array elem %d %0.1f %0.1f %0.1f", to1D(ray_values[i]), to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
+
+                counter++;
+            }
+        }
+        // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
+
+        // RCLCPP_INFO(this->get_logger(), "blaster after");
+
+        /****************** END GET BLASTER INFO *********************/
+
+
         // Send a request
         msg_request_t requestMsg;
         requestMsg.header.msgtype = eMSGREQUEST;
+        // update start position for elbow
+#ifdef ENABLE_ELBOW_TIMER
+        geometry_msgs::msg::TransformStamped t;
+                try
+        {
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+        }
+        saved_request.start.position.x = t.transform.translation.x * 100; // to convert to cm
+        saved_request.start.position.y = t.transform.translation.y * 100; // to convert to cm
+        saved_request.start.position.z = t.transform.translation.z * 100; // to convert to cm
+#endif
 
         requestMsg.start = (vector_t){round(saved_request.start.position.x), round(saved_request.start.position.y), round(saved_request.start.position.z)};
-#ifndef ENABLE_ELBOW_TIMER
+        RCLCPP_INFO(this->get_logger(), "start: %0.5f %0.5f %0.5f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+#ifdef ENABLE_ELBOW_TIMER
         requestMsg.target = (vector_t){30,0,60};  // Fixed target position
 #else
         requestMsg.target = (vector_t){round(saved_request.target.position.x), round(saved_request.target.position.y), round(saved_request.target.position.z)};
 #endif
         
+        double q_now[7];
+        std::copy(joints.position.begin(), joints.position.begin()+7, q_now);
+
+        /* EE pose comes from TF you already look up */
+        vector_t      ee_pos_cm = { saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z };   // analytic_ikin expects cm
+        quaternion_t  ee_quat   = { saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w };
+
+        int elbow = find_closest_elbow(q_now, ee_pos_cm, ee_quat);   
+        RCLCPP_INFO(this->get_logger(), "Closest elbow variation = %d", elbow);
+
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
         requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
 
-#ifndef ENABLE_ELBOW_TIMER
+#ifdef ENABLE_ELBOW_TIMER
         requestMsg.elbow_shift = counter;
 #else
-        requestMsg.elbow_shift = 7;  // Default to position 7 when timer is disabled
+        requestMsg.elbow_shift = elbow;  // Default to position 7 when timer is disabled
 #endif
         requestMsg.orientation = (quaternion_t){0.92,0.38,0.0,0.0};
-
-        RCLCPP_INFO(this->get_logger(), "Testing elbow position %d at target position: %0.3f, %0.3f, %0.3f", 
-#ifndef ENABLE_ELBOW_TIMER
-            counter,
-#else
-            requestMsg.elbow_shift,
-#endif
-            requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
-
-        // Update counter for next position
-#if ENABLE_ELBOW_TIMER
-        if (!first_half_done) {
-            counter--;  // Going down from 3->0
-        } else {
-            counter--;  // Going down from 7->4
-        }
-#endif
 
         // compress the grid
         size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
@@ -430,22 +453,56 @@ private:
         ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
         matrix_msgs::msg::Vector7 vec = matrix_msgs::msg::Vector7();
         matrix_msgs::msg::Searchresp response = matrix_msgs::msg::Searchresp();
-
+        matrix_msgs::msg::Vector7 intermediate_vec; // Copy the current vector
+        bool intermediate_added = false;
         if ((receive != -1) && (receive != 0))
         {
+            // Check between current position and first waypoint
+            if (((joints.position[0] > 0 && pResp->path[0].joints[0] < 0) || 
+                 (joints.position[0] < 0 && pResp->path[0].joints[0] > 0)) &&
+                (joints.position[1] > 0)) {
+                    RCLCPP_INFO(this->get_logger(), "Adding intermediate waypoint between current and first waypoint");
+                for (int j = 0; j < 7; j++)
+                {
+                    intermediate_vec.q[j] = pResp->path[0].joints[j];
+                }
+                intermediate_vec.q[1] = -0.785; // Set joint 2 to -0.785
+                RCLCPP_INFO(this->get_logger(), "intermediate_vec: %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", intermediate_vec.q[0], intermediate_vec.q[1], intermediate_vec.q[2], intermediate_vec.q[3], intermediate_vec.q[4], intermediate_vec.q[5], intermediate_vec.q[6]);
+                response.path.push_back(intermediate_vec);
+            }
+
+            // Process all waypoints and check for elbow folding between consecutive waypoints
             for (int i = 0; i < pResp->n_path; i++)
             {
                 for (int j = 0; j < 7; j++)
                 {
                     vec.q[j] = pResp->path[i].joints[j];
                 }
-                RCLCPP_INFO(this->get_logger(), "response : %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f (%d)", vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6], pResp->path[i].elbow_shift);
                 response.path.push_back(vec);
+                
+                // Check if we need an intermediate waypoint between current and next waypoint
+                if (i < pResp->n_path - 1) {
+                    if (((pResp->path[i].joints[0] > 0 && pResp->path[i+1].joints[0] < 0) || 
+                         (pResp->path[i].joints[0] < 0 && pResp->path[i+1].joints[0] > 0)) &&
+                        (pResp->path[i].joints[1] > 0)) {
+                        RCLCPP_INFO(this->get_logger(), "Adding intermediate waypoint between waypoints %d and %d", i, i+1);
+                        for (int j = 0; j < 7; j++)
+                        {
+                            intermediate_vec.q[j] = pResp->path[i+1].joints[j];
+                        }
+                        intermediate_vec.q[1] = -0.5; // Set joint 2 to -0.785
+                        RCLCPP_INFO(this->get_logger(), "intermediate_vec: %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", intermediate_vec.q[0], intermediate_vec.q[1], intermediate_vec.q[2], intermediate_vec.q[3], intermediate_vec.q[4], intermediate_vec.q[5], intermediate_vec.q[6]);
+                        response.path.push_back(intermediate_vec);
+                    }
+                }
             }
+        }
+        for (const auto& vec : response.path) {
+            RCLCPP_INFO(this->get_logger(), "Response vector: %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", 
+                        vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
         }
         sent_req_flag = false;
 
-        // SEND PATH TO CONTROLLER
         publisher_->publish(response);
         FREE(pResp->path);
         FREE(pResp);
@@ -456,6 +513,21 @@ private:
 
         // duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);
         // RCLCPP_INFO(this->get_logger(), "Time taken: %lld microseconds", duration.count());
+
+#ifdef ENABLE_ELBOW_TIMER
+        // advance counter for next iteration
+        counter += direction;
+        // reverse direction on the ends to create 0→7→0 sweep
+        if (counter == ELBOW_POSITIONS - 1) {
+            direction = -1;
+        } else if (counter == 0) {
+            direction = 1;
+        }
+        // Skip elbow position 4
+        if (counter == ELBOW_POSITIONS/2) {
+            counter += direction;
+        }
+#endif
     }
     // function to convert quaternion to rotation matrix
     const Eigen::Matrix3d q2R(double x, double y, double z, double w)
@@ -495,10 +567,10 @@ private:
     std::shared_ptr<tf2_ros::StaticTransformBroadcaster> tf_stat_bcr_;
     int soc;
     rclcpp::TimerBase::SharedPtr tf2_timer_;
-#if ENABLE_ELBOW_TIMER
+#ifdef ENABLE_ELBOW_TIMER
     rclcpp::TimerBase::SharedPtr search_timer_;
-    int counter;
-    bool first_half_done;  // Replace first_four_done with first_half_done
+    int counter;           // current elbow configuration index
+    int direction;         // sweep direction: +1 (0→7), -1 (7→0)
 #endif
     quaternion_t q;
     vector_t ray_values[RAY_LEN];
@@ -513,6 +585,8 @@ private:
     vector_t ray_orientation;
     vector_t ray_origin;
 };
+
+
 
 int main(int argc, char *argv[])
 {

@@ -53,7 +53,7 @@ add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/src/grid.c)
 target_include_directories(HPCcommon PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/include
 )
 
-add_library(HPCkin ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/kinematics.c)
+add_library(HPCkin ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/analytic_ikin.c)
 target_include_directories(HPCkin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/include
 )
 target_link_libraries(HPCkin HPCcommon)

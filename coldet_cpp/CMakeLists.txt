@@ -8,6 +8,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 # set(CMAKE_PREFIX_PATH "/home/mithril/franka_ros2_ws/install" ${CMAKE_PREFIX_PATH})
 find_package(visualization_msgs REQUIRED)
@@ -27,7 +28,21 @@ find_package(builtin_interfaces REQUIRED)
 # ament_target_dependencies(detector rclcpp ros2_vicon_cpp tf2_ros visualization_msgs matrix_msgs)
 
 add_executable(detector src/collisiondetection.cpp)
-ament_target_dependencies(detector rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs matrix_msgs)
+target_include_directories(detector PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+target_compile_features(detector PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
+ament_target_dependencies(
+  detector
+  "rclcpp"
+  "std_msgs"
+  "geometry_msgs"
+  "tf2"
+  "tf2_ros"
+  "ros2_vicon_cpp"
+  "matrix_msgs"
+  "Eigen3"
+)
 
 
 # add_executable(kalmanfilter src/kalmanfilter.cpp)

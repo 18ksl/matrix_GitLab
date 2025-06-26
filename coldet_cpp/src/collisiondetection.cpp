@@ -8,6 +8,7 @@
 #include "tf2_ros/buffer.h"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
+#include "std_msgs/msg/bool.hpp"
 #include <Eigen/Eigen>
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "ros2_vicon_cpp/msg/objectros.hpp"
@@ -22,26 +23,33 @@ public:
     CollisionDetection()
         : Node("collision_detection")
     {
-
         tf_buffer_ =
             std::make_unique<tf2_ros::Buffer>(this->get_clock());
         tf_listener_ =
             std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
 
-        timer_ = this->create_wall_timer(
-            1ms, std::bind(&CollisionDetection::timer_callback, this));
+        // Subscribe to Pico status instead of using a timer
+        pico_sub = this->create_subscription<std_msgs::msg::Bool>(
+            "pico_status", 1, std::bind(&CollisionDetection::pico_callback, this, std::placeholders::_1));
 
         blaster_sub = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
             "ViconSystem", 1, std::bind(&CollisionDetection::blaster_callback, this, std::placeholders::_1));
 
         col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
-
     }
 
 private:
-    void timer_callback()
+    // New callback for Pico status messages
+    void pico_callback(const std_msgs::msg::Bool::SharedPtr msg)
     {
-        // std::string msg;
+        if (msg->data) {
+            check_collisions();
+        }
+    }
+
+    // Moved timer_callback logic to a separate function that can be called from pico_callback
+    void check_collisions()
+    {
         geometry_msgs::msg::TransformStamped t;
         matrix_msgs::msg::Searchreq request;
 
@@ -54,7 +62,6 @@ private:
             }
             catch (const tf2::TransformException &ex)
             {
-                // RCLCPP_INFO(this->get_logger(), "Could not transform: %s", ex.what());
                 return false;
             }
         };
@@ -85,7 +92,7 @@ private:
         // RCLCPP_INFO(this->get_logger(), "request position %f %f %f", request.start.position.x, request.start.position.y, request.start.position.z);
 
         // Get end effector location (panda_link8)
-        if (!lookup_transform("panda_link0", "panda_link7"))
+        if (!lookup_transform("panda_link0", "panda_link8"))
             return;
 
         set_request_positions();
@@ -360,13 +367,14 @@ private:
 
     std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
-    rclcpp::TimerBase::SharedPtr timer_;
     rclcpp::Publisher<matrix_msgs::msg::Searchreq>::SharedPtr col_pub;
 
     rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr blaster_sub;
     Eigen::Matrix4d T;
     Eigen::Vector3d blasterPos, blasterDir;
     Eigen::Vector4d Tq;
+
+    rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr pico_sub;
 };
 
 int main(int argc, char *argv[])

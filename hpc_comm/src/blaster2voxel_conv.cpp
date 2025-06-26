@@ -229,41 +229,42 @@ private:
             list.markers.push_back(marker);
             counter++;
         }
-        counter=0;
-        vector_t val;
-        for (int x = 28; x <= 32; x++)
-        {
-            for (int y = -5; y <= 5; y++)
-            {
-                for (int z = 45; z <= 55; z++)
-                {
-                    val = (vector_t){(double)x, (double)y, (double)z};
-                    marker.header.frame_id = "panda_link0";
-                    marker.id = counter;
-                    marker.header.stamp = this->get_clock()->now();
-                    marker.type = visualization_msgs::msg::Marker::CUBE;
+        // constant block
+        // counter=0;
+        // vector_t val;
+        // for (int x = 28; x <= 32; x++)
+        // {
+        //     for (int y = -5; y <= 5; y++)
+        //     {
+        //         for (int z = 45; z <= 55; z++)
+        //         {
+        //             val = (vector_t){(double)x, (double)y, (double)z};
+        //             marker.header.frame_id = "panda_link0";
+        //             marker.id = counter;
+        //             marker.header.stamp = this->get_clock()->now();
+        //             marker.type = visualization_msgs::msg::Marker::CUBE;
 
-                    marker.scale.x = 0.01;
-                    marker.scale.y = 0.01;
-                    marker.scale.z = 0.01;
-                    marker.color.r = 1.0f;
-                    marker.color.g = 0.0f;
-                    marker.color.b = 0.0f;
+        //             marker.scale.x = 0.01;
+        //             marker.scale.y = 0.01;
+        //             marker.scale.z = 0.01;
+        //             marker.color.r = 1.0f;
+        //             marker.color.g = 0.0f;
+        //             marker.color.b = 0.0f;
 
-                    marker.color.a = 1.0;
+        //             marker.color.a = 1.0;
 
-                    marker.pose.orientation.x = 0.0;
-                    marker.pose.orientation.y = 0.0;
-                    marker.pose.orientation.z = 0.0;
-                    marker.pose.orientation.w = 1.0;
-                    marker.pose.position.x = val.x / 100; // Convert to meters for markers
-                    marker.pose.position.y = val.y / 100;
-                    marker.pose.position.z = val.z / 100;
-                    counter++;
-                    list.markers.push_back(marker);
-                }
-            }
-        }
+        //             marker.pose.orientation.x = 0.0;
+        //             marker.pose.orientation.y = 0.0;
+        //             marker.pose.orientation.z = 0.0;
+        //             marker.pose.orientation.w = 1.0;
+        //             marker.pose.position.x = val.x / 100; // Convert to meters for markers
+        //             marker.pose.position.y = val.y / 100;
+        //             marker.pose.position.z = val.z / 100;
+        //             counter++;
+        //             list.markers.push_back(marker);
+        //         }
+        //     }
+        // }
         // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
         // RCLCPP_INFO(this->get_logger(), "50th els[49].y, ray_values[49].z);
         array_pub->publish(list);
@@ -273,22 +274,22 @@ private:
         // Print time to log
         // RCLCPP_INFO(get_logger(), "  Time: %f millisec\n", time);
     }
-    // // stores blaster information
-    // void blaster_callback()
-    // {
-    //     geometry_msgs::msg::TransformStamped t;
+    // stores blaster information
+    void blaster_callback()
+    {
+        geometry_msgs::msg::TransformStamped t;
 
-    //     try
-    //     {
-    //         t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
-    //     }
-    //     catch (const tf2::TransformException &ex)
-    //     {
-    //         RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
-    //                     ex.what());
-    //         return;
-    //     }
-    // }
+        try
+        {
+            t = tf_buffer_->lookupTransform("grid_start", "blaster", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+            return;
+        }
+    }
 
     const Eigen::Vector3i to3D(int idx)
     {
