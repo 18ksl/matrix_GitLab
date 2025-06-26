@@ -144,7 +144,7 @@ def generate_launch_description():
         #     executable='obj_pub',
             
         #     output='screen',
-        # ),
+        # ), #old receiver
         
         Node(
             package='vicontransformpub_cpp',
@@ -180,6 +180,11 @@ def generate_launch_description():
         Node(
             package='vicontransformpub_cpp',
             executable='gridtransform',
+            output='screen',
+        ),
+        Node(
+            package='pico_udp_comm',
+            executable='pico_udp_node',
             output='screen',
         ),
         

@@ -17,9 +17,11 @@
 #include <cassert>
 #include <cmath>
 #include <exception>
+#include <algorithm>
 
 // #include <Eigen/Eigen>
 #include <controller_interface/controller_interface.hpp>
+#include <ruckig/trajectory.hpp>
 
 using namespace ruckig;
 using namespace std::chrono;
@@ -66,30 +68,18 @@ namespace franka_registration_controllers
         if (current_buf.flag && (current_buf.counter < current_buf.path.size()))
         {
             const Vector7d &target_pos = current_buf.path.at(current_buf.counter);
+            // RCLCPP_INFO(get_node()->get_logger(), "Chosen waypoint %zu/%zu: [%.3f, %.3f, %.3f, %.3f, %.3f, %.3f, %.3f]", 
+            //            current_buf.counter + 1, current_buf.path.size(),
+            //            target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6));
 
             // Populate Ruckig input with the current robot state
             input.current_position = {q_(0), q_(1), q_(2), q_(3), q_(4), q_(5), q_(6)};
             input.current_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
             input.current_acceleration = {0, 0, 0, 0, 0, 0, 0};
 
-            // Target state for the new waypoint.
-            // For intermediate waypoints we keep the current velocity so the robot does **not**
-            // fully stop, leading to smoother, more continuous motion. For the final waypoint
-            // we still command a full stop.
-
+            // Target state for the new waypoint (stop at the waypoint)
             input.target_position = {target_pos(0), target_pos(1), target_pos(2), target_pos(3), target_pos(4), target_pos(5), target_pos(6)};
-
-            if (current_buf.counter + 1 >= current_buf.path.size())
-            {
-                // Final waypoint – come to rest.
-                input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
-            }
-            else
-            {
-                // Keep moving: match the current velocity to avoid stopping.
-                input.target_velocity = {dq_(0), dq_(1), dq_(2), dq_(3), dq_(4), dq_(5), dq_(6)};
-            }
-
+            input.target_velocity = {0, 0, 0, 0, 0, 0, 0};
             input.target_acceleration = {0, 0, 0, 0, 0, 0, 0};
 
             // Limits
@@ -98,6 +88,7 @@ namespace franka_registration_controllers
             input.max_jerk = jerk_limits;
 
             current_buf.flag = false; // Clear the flag so we don't re-initialise until next waypoint
+            start_time_ = this->get_node()->now(); // Reset the timer for this trajectory
         }
 
         // Call the OTG exactly once per controller cycle and handle the result.
@@ -118,23 +109,45 @@ namespace franka_registration_controllers
             }
         }
 
+        // Get the total duration of the current Ruckig trajectory
+        double traj_duration = output.trajectory.get_duration();
+        double elapsed = trajectory_time.seconds();
+
+        // Debug output for trajectory progress
+        if (traj_duration > 0.0) {
+            RCLCPP_DEBUG(get_node()->get_logger(), "Trajectory progress: %.3f/%.3f (%.1f%%)", 
+                        elapsed, traj_duration, (elapsed/traj_duration)*100.0);
+        }
+
+        // For all but the last waypoint, switch to the next when halfway through
+        if (result == Result::Working && current_buf.counter < current_buf.path.size() - 1)
+        {
+            if (traj_duration > 0.0 && elapsed > 0.5 * traj_duration) // switch later for smoother movement
+            {
+                // RCLCPP_INFO(get_node()->get_logger(), "Switching to next waypoint (halfway): %zu/%zu", current_buf.counter + 1, current_buf.path.size());
+                current_buf.counter++;
+                current_buf.flag = true;
+                start_time_ = this->get_node()->now();
+            }
+        }
+
+        // Always advance the online generator while it is working
         if (result == Result::Working)
         {
-            // Continue the current trajectory.
             output.pass_to_input(input);
         }
+        // For the last waypoint, only increment when finished
         else if (result == Result::Finished)
         {
-            RCLCPP_INFO(get_node()->get_logger(), "Reached waypoint %zu of %zu", current_buf.counter + 1, current_buf.path.size());
-
-            // Advance to the next waypoint, if any.
-            current_buf.counter++;
+            // RCLCPP_INFO(get_node()->get_logger(), "Reached final waypoint %zu of %zu", current_buf.counter + 1, current_buf.path.size());
+            // current_buf.counter++;
             if (current_buf.counter < current_buf.path.size())
             {
-                current_buf.flag = true; // Trigger loading of the next waypoint on the next cycle
+                current_buf.flag = true;
                 start_time_ = this->get_node()->now();
-            } else if (current_buf.counter >= current_buf.path.size()) {
-                RCLCPP_INFO(get_node()->get_logger(), "Reached end of path");
+            }
+            else if (current_buf.counter >= current_buf.path.size()) {
+                // RCLCPP_INFO(get_node()->get_logger(), "Reached end of path");
                 current_buf.flag = false;
                 current_buf.counter = current_buf.path.size();
                 start_time_ = this->get_node()->now();

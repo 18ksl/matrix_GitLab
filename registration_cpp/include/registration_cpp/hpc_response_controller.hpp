@@ -96,8 +96,8 @@ namespace franka_registration_controllers
         Vector7d d_gains_;
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
-        double speed_factor = 1.0;
-        double vel_factor = 0.80;
+        double speed_factor = 0.5; //formerly 1.0
+        double vel_factor = 0.40; //formerly 0.80
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
         std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
         void updateJointStates();
@@ -112,11 +112,20 @@ namespace franka_registration_controllers
         const std::array<double, 7> pos_position_limits = {2.7520, 1.6781, 2.7520, -0.0662, 2.7520, 3.5764, 2.7520};
         const std::array<double, 7> neg_position_limits = {-2.7520, -1.6781, -2.7520, -2.9083, -2.7520, -0.0166, -2.7520};
         const std::array<double, 7> vel_limits = {2.1750 * vel_factor, 2.1750 * vel_factor, 2.1750 * vel_factor, 2.1750 * vel_factor, 2.6100 * vel_factor, 2.6100 * vel_factor, 2.6100 * vel_factor};
-        const std::array<double, 7> accel_limits = {15 * speed_factor, 7.5 * speed_factor, 10 * speed_factor, 12.5 * speed_factor, 15 * speed_factor, 20 * speed_factor, 20 * speed_factor};
+        const std::array<double, 7> accel_limits = {5.0 * speed_factor, 7.5 * speed_factor, 10.0 * speed_factor, 12.5 * speed_factor, 15 * speed_factor, 20 * speed_factor, 20 * speed_factor};
         const std::array<double, 7> jerk_limits = {7500, 3750, 5000, 6250, 7500, 10000, 10000};
         const std::array<double, 7> torque_limits = {87, 87, 87, 87, 12, 12, 12};
+        // changed joint 1 from 15 to 5
         std::unique_ptr<ruckig::Ruckig<7>> otg;
         OutputParameter<7> output;
         InputParameter<7> input;
+
+        template <typename Derived>
+        static std::array<double,7> toStdArray(const Eigen::MatrixBase<Derived>& v)
+        {
+            std::array<double,7> a{};
+            Eigen::VectorXd::Map(a.data(),7) = v.template cast<double>();
+            return a;
+        }
     };
 }
