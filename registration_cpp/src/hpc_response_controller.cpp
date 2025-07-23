@@ -252,7 +252,7 @@ namespace franka_registration_controllers
 
         // RCLCPP_INFO(get_node()->get_logger(), "next size is %d", msg.path.size());
 
-        if (is_new_path(current_buf.path, previous_buf.path, msg.path.size(), previous_buf.path.size()))
+        // if (is_new_path(current_buf.path, previous_buf.path, msg.path.size(), previous_buf.path.size()))
         {
 
             current_buf.flag = false;

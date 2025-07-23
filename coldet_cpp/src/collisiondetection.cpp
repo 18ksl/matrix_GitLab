@@ -135,7 +135,7 @@ private:
             if (any_hits) // Publish only if there was at least one hit
             {
                 // RCLCPP_INFO(this->get_logger(), "g is %d", g);
-                // request.effector = ;
+                (is_effector) ? request.effector = 1 : request.effector = 0;
                 col_pub->publish(request);
             }
         };

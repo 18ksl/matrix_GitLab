@@ -55,31 +55,31 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
             free(u_vals); free(v_vals); free(v_vals0); free(v_vals1);
         }
 
-        ickin.ikin.J1 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        ickin.ikin.J2 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        ickin.ikin.J3 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        ickin.ikin.J4 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        ickin.ikin.J5 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        ickin.ikin.J6 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        ickin.ikin.J7 = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
+        ickin.ikin.J1 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J2 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J3 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J4 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J5 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J6 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J7 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
 
         /* CKIN arrays (joint positions for each variation) */
-        ickin.ckin.P2 = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        ickin.ckin.P3 = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        ickin.ckin.P4 = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        ickin.ckin.P5 = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
+        ickin.ckin.P2 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P3 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P4 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P5 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
 
         /* fs_nbt basis vectors */
-        fs_nbt.NT = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        fs_nbt.NS = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        fs_nbt.T  = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        fs_nbt.BS = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
-        fs_nbt.BT = (vector_t*)calloc(ELBOW_POSITIONS, sizeof(vector_t));
+        fs_nbt.NT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.NS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.T  = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.BS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.BT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
 
-        u_vals   = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        v_vals   = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        v_vals0  = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
-        v_vals1  = (double*)calloc(ELBOW_POSITIONS, sizeof(double));
+        u_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals0  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals1  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
 
         allocated_variations = ELBOW_POSITIONS;
     }
@@ -90,13 +90,17 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
     for (unsigned int v = 0; v < ELBOW_POSITIONS; ++v) {
         /* get_ikin returns FALSE when the solution is valid */
         if ( get_ikin(ee_pos_cm, ee_quat,
-                       ickin, fs_nbt,
+                       &ickin, &fs_nbt,
                        u_vals, v_vals, v_vals0, v_vals1,
-                       v, ELBOW_POSITIONS) )
+                       v, ELBOW_POSITIONS) ) {
+            printf("[closest_elbow] Variation %u: IK failed\n", v);
             continue;   // IK failed for this variation
+        }
 
-        if (std::isnan(ickin.ikin.J1[v]))
+        if (std::isnan(ickin.ikin.J1[v])) {
+            printf("[closest_elbow] Variation %u: IK result is NaN\n", v);
             continue;   // Marked invalid inside get_ikin
+        }
 
         double err = 0.0;
         err += std::fabs(q_now[0] - ickin.ikin.J1[v]);
@@ -107,11 +111,15 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         err += std::fabs(q_now[5] - ickin.ikin.J6[v]);
         err += std::fabs(q_now[6] - ickin.ikin.J7[v]);
 
+        // printf("[closest_elbow] Variation %u: error = %f\n", v, err);
+
         if (err < best_err) {
             best_err = err;
             best_idx = static_cast<int>(v);
+            // printf("[closest_elbow] Variation %u is new best (err = %f)\n", v, err);
         }
     }
 
+    printf("[closest_elbow] Selected best_idx = %d with error = %f\n", best_idx, best_err);
     return best_idx;   // 0 if every variation failed
 } 

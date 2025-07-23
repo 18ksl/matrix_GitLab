@@ -15,6 +15,7 @@
 #include "constants.hpp"
 #include "libcomm/util/linalg.h"
 #include "libcomm/defs/coordinates.h"
+#include "libcomm/util/linalg.h"
 
 using namespace std;
 
@@ -116,14 +117,36 @@ private:
         vout = vin + 2 * b;
         return vout;
     }
-    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, unsigned int size)
-    {
-        for (int i = 0; i < RAY_LEN; i++)
-        {
-            // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
-            ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
 
-            // ray_vals[i] = round_nearest_half(ray_vals[i]);
+            //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
+        // using the equation of a cylinder <r cost, r sint, h>
+        // but we apply it along the quaternion y axis
+    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, quaternion_t ray_quat)
+    {
+        vector_t spherical = to_spherical(ray_ort);
+        const int RADIUS=5;
+        matrix_t basis_quat=get_rotation_matrix(ray_quat);
+        vector_t q_x=basis_quat.x_prime;
+        vector_t q_y=basis_quat.y_prime;
+        vector_t q_z=basis_quat.z_prime;
+  
+        const int pi_segments=10;
+        //make cylinder
+        
+        for (int h = 0; h < 300; h++)
+        {
+            for(int r=0;r<RADIUS;r++){
+                for(int i=0;i<10;i++){
+                    double t=2*M_PI*i/10;
+                    int idx=h*(RADIUS*pi_segments)+(r*pi_segments+i);
+
+                    ray_vals[idx].x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
+                    ray_vals[idx].y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
+                    ray_vals[idx].z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                    
+                    
+                }
+            }
         }
 
         return;
@@ -173,7 +196,7 @@ private:
         // start = std::chrono::high_resolution_clock::now();
         // run conversion function
 
-        ray_points(ray_orientation, ray_origin, &ray_values[0], SIZE_X);
+        ray_points(ray_orientation, ray_origin, &ray_values[0],(quaternion_t){t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w});
 
         // get finish time
         // stop = std::chrono::high_resolution_clock::now();
@@ -229,50 +252,10 @@ private:
             list.markers.push_back(marker);
             counter++;
         }
-        // constant block
-        // counter=0;
-        // vector_t val;
-        // for (int x = 28; x <= 32; x++)
-        // {
-        //     for (int y = -5; y <= 5; y++)
-        //     {
-        //         for (int z = 45; z <= 55; z++)
-        //         {
-        //             val = (vector_t){(double)x, (double)y, (double)z};
-        //             marker.header.frame_id = "panda_link0";
-        //             marker.id = counter;
-        //             marker.header.stamp = this->get_clock()->now();
-        //             marker.type = visualization_msgs::msg::Marker::CUBE;
 
-        //             marker.scale.x = 0.01;
-        //             marker.scale.y = 0.01;
-        //             marker.scale.z = 0.01;
-        //             marker.color.r = 1.0f;
-        //             marker.color.g = 0.0f;
-        //             marker.color.b = 0.0f;
-
-        //             marker.color.a = 1.0;
-
-        //             marker.pose.orientation.x = 0.0;
-        //             marker.pose.orientation.y = 0.0;
-        //             marker.pose.orientation.z = 0.0;
-        //             marker.pose.orientation.w = 1.0;
-        //             marker.pose.position.x = val.x / 100; // Convert to meters for markers
-        //             marker.pose.position.y = val.y / 100;
-        //             marker.pose.position.z = val.z / 100;
-        //             counter++;
-        //             list.markers.push_back(marker);
-        //         }
-        //     }
-        // }
-        // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
-        // RCLCPP_INFO(this->get_logger(), "50th els[49].y, ray_values[49].z);
         array_pub->publish(list);
 
-        // elapsed time = stop - start time to get duration of run
-        // double time = std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count() / 1000.0;
-        // Print time to log
-        // RCLCPP_INFO(get_logger(), "  Time: %f millisec\n", time);
+
     }
     // stores blaster information
     void blaster_callback()
@@ -310,13 +293,11 @@ private:
     rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr array_pub;
     vector_t ray_orientation;
     vector_t ray_origin;
-    vector_t ray_values[RAY_LEN]; // 5 metres //= (vector_t *)malloc(sizeof(vector_t) * 138);
+    vector_t ray_values[RAY_LEN]; 
     Eigen::Vector3f blasterPos, blasterDir;
     // maximum voxel dimensions
     // each voxel is 1 cm
-    size_t num_x_voxels = SIZE_X;
-    size_t num_y_voxels = SIZE_Y;
-    size_t num_z_voxels = SIZE_Z;
+
 };
 
 int main(int argc, char *argv[])

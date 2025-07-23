@@ -11,7 +11,7 @@ class PicoUDPNode(Node):
         
         # Constants
         self.UDP_PORT = 8888
-        self.PICO_IP = "172.20.42.26"
+        self.PICO_IP = "172.20.42.23"
         self.HANDSHAKE_MSG = b"hello"
         self.CONFIRM_MSG = b'\x01'
         

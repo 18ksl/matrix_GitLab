@@ -64,7 +64,7 @@ extern "C"
 #define ELBOW_POSITIONS 8U
 #endif
 
-// #define ENABLE_ELBOW_TIMER  // Set to enable automatic elbow position testing timer
+// #define ENABLE_ELBOW_TIMER 1 // Set to enable automatic elbow position testing timer
 
 using namespace std::chrono_literals;
 using namespace Eigen;
@@ -79,6 +79,12 @@ public:
     SearchNode()
         : Node("search_node")
     {
+        // double q_now[7] = {0.0, -0.785, 0.0, -1.571, 0.0, 1.571, 0.785};
+        // vector_t ee_pos_cm = {30, 0, 59};
+        // quaternion_t ee_quat = {0.92396, -0.3825, 0, 0};
+        // int elbow = find_closest_elbow(q_now, ee_pos_cm, ee_quat); 
+        // RCLCPP_INFO(this->get_logger(), "elbow: %d", elbow);
+
         // Run initialization of network and save socket
         init();
 
@@ -111,7 +117,7 @@ public:
         
 #ifdef ENABLE_ELBOW_TIMER
         counter = 0;            // Start at the first elbow configuration
-        direction = 1;          // 1 -> ascending, -1 -> descending
+        dir = 1;          // 1 -> ascending, -1 -> descending
         search_timer_ = this->create_wall_timer(
             10s, std::bind(&SearchNode::search_request, this));
 #endif
@@ -173,30 +179,78 @@ private:
     {
         return (vector_t){round(point.x), round(point.y), round(point.z)};
     }
-    // function that uses the acceleration, velocity and position of a vector to determine where it is projected to travel
-    // values are recorded in ray_vals
-    void ray_points(vector_t acc, vector_t vel, vector_t pos, vector_t *ray_vals)
+    // function that creates a cylinder of points around the ray_ort vector
+    // function that creates a cylinder of points around the ray_ort vector
+    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, quaternion_t ray_quat)
     {
-        double dt = 1 / 7;
-        for (int i = 0; i < RAY_LEN; i++)
-        {
-            ray_vals[i] = vec_add(vec_mult(i, vel), pos);
+        //prepare writing to file
+        FILE *f = fopen("/home/mithril/franka_ros2_ws/src/hpc_comm/src/blaster_voxels.txt", "w");
+        if (!f) {
+            perror("Failed to open file");
+            return;
         }
+        
+        vector_t spherical = to_spherical(ray_ort);
+        matrix_t basis_quat=get_rotation_matrix(ray_quat);
+        vector_t q_x=basis_quat.x_prime;
+        vector_t q_y=basis_quat.y_prime;
+        vector_t q_z=basis_quat.z_prime;
+
+
+        const int pi_segments=10;
+        //make cylinder
+        //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
+        // using the equation of a cylinder <r cost, r sint, h>
+        // but we apply it along the quaternion y axis
+        for (int h = 0; h < 300; h++)
+        {
+            for(int r=0;r<BLASTER_RADIUS;r++){
+                for(int i=0;i<10;i++){
+                    double t=2*M_PI*i/10;
+                    int idx=h*(BLASTER_RADIUS*pi_segments)+(r*pi_segments+i);
+
+                    ray_vals[idx].x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
+                    ray_vals[idx].y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
+                    ray_vals[idx].z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                    fprintf(f, "%0.1f %0.1f %0.1f\n", ray_vals[idx].x, ray_vals[idx].y, ray_vals[idx].z);
+                    
+                }
+            }
+        }
+        fclose(f);
         return;
     }
-    // function that uses the direction and position of a vector to determine where it is projected to travel
-    // values are recorded in ray_vals
-    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals)
+    void ray_points_shell(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, quaternion_t ray_quat)
     {
-        for (int i = 0; i < RAY_LEN; i++)
-        {
-            // ray_vals[i] = vec_add(to_nearest_voxel((vec_mult(i, ray_ort), ray_og)), (vector_t){0.5, 0.5, 0.5});
-            ray_vals[i] = vec_add(vec_mult(i, ray_ort), ray_og);
+    //     vector_t spherical = to_spherical(ray_ort);
+    //     matrix_t basis_quat=get_rotation_matrix(ray_quat);
+    //     vector_t q_x=basis_quat.x_prime;
+    //     vector_t q_y=basis_quat.y_prime;
+    //     vector_t q_z=basis_quat.z_prime;
 
-            // ray_vals[i] = round_nearest_half(ray_vals[i]);
-        }
+    //     const int r=10;//cm
+    //     const int pi_segments=10;
+    //     //make cylinder
+    //     //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
+    //     // using the equation of a cylinder <r cost, r sint, h>
+    //     // but we apply it along the quaternion y axis
+    //     for (int h = 0; h < 35; h++) //heigh set to 35 cm
+    //     {
 
-        return;
+    //         for(int i=0;i<10;i++){
+    //             double t=2*M_PI*i/10;
+    //             int idx=i+(pi_segments*h);
+
+    //             ray_vals[idx].x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
+    //             ray_vals[idx].y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
+    //             ray_vals[idx].z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                
+                
+    //         }
+            
+    //     }
+
+    //     return;
     }
     // initialization for connecting to supercomputer
     void init()
@@ -309,29 +363,30 @@ private:
         blasterDir = qv(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w, (Eigen::Vector3d){0, 1, 0}); // Orientation
         blasterDir = blasterDir.normalized();
         ray_orientation = (vector_t){(blasterDir(0)), (blasterDir(1)), (blasterDir(2))};
+        ray_quat = (quaternion_t){t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
     }
     // function that shifts the end effector target location when it is in collision
-    vector_t shiftEE(vector_t &EE, vector_t &dir, bool backwards)
-    {
-        Eigen::Vector3d EE_temp(EE.x, EE.y, EE.z);
-        EE_temp.normalize();
-        Eigen::Vector3d dir_temp(dir.x, dir.y, dir.z);
-        dir_temp.normalize();
+    // vector_t shiftEE(vector_t &EE, vector_t &dir, bool backwards)
+    // {
+    //     Eigen::Vector3d EE_temp(EE.x, EE.y, EE.z);
+    //     EE_temp.normalize();
+    //     Eigen::Vector3d dir_temp(dir.x, dir.y, dir.z);
+    //     dir_temp.normalize();
 
-        Vector3d minShift = EE_temp.cross(dir_temp);
+    //     Vector3d minShift = EE_temp.cross(dir_temp);
 
-        minShift.normalize();
-        const int shift = 10;
+    //     minShift.normalize();
+    //     const int shift = 10;
 
-        if (backwards)
-        {
-            return vec_sub(EE, (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)});
-        }
-        else
-        {
-            return vec_add(EE, (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)});
-        }
-    }
+    //     if (backwards)
+    //     {
+    //         return vec_sub(EE, (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)});
+    //     }
+    //     else
+    //     {
+    //         return vec_add(EE, (vector_t){shift * minShift(0), shift * minShift(1), shift * minShift(2)});
+    //     }
+    // }
 
     void search_request()
     {
@@ -349,11 +404,14 @@ private:
         /****************** END GRID INIT *********************/
 
         /****************** BEGIN GET BLASTER INFO *********************/
-        vector_t ray_values[RAY_LEN]; // 6 metres
-        // RCLCPP_INFO(this->get_logger(), "blaster before");
+        vector_t ray_values[RAY_LEN]; // 3 metres
+        //add in constant points for base of robot
+        //assume base has radius of 10cm, and height of 35cm
+        //assume a shell is enough
+        ray_points_shell((vector_t){0,0,1},(vector_t){0,0,0},&ray_values[0],(quaternion_t){0,0,0,1});
 
-        ray_points(ray_orientation, ray_origin, &ray_values[0]);
-        int counter = 0;
+        ray_points(ray_orientation, ray_origin, &ray_values[0], ray_quat);
+
         for (int i = 0; i < RAY_LEN; i++)
         {
             vector_t val = to_nearest_voxel(ray_values[i]);
@@ -366,7 +424,7 @@ private:
                 pGrid->array[grid_robot_position_to_index(val,pGrid->max)] = 0;
                 // RCLCPP_INFO(this->get_logger(), "array elem %d %0.1f %0.1f %0.1f", to1D(ray_values[i]), to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
 
-                counter++;
+                
             }
         }
         // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
@@ -396,12 +454,31 @@ private:
         saved_request.start.position.z = t.transform.translation.z * 100; // to convert to cm
 #endif
 
-        requestMsg.start = (vector_t){round(saved_request.start.position.x), round(saved_request.start.position.y), round(saved_request.start.position.z)};
-        RCLCPP_INFO(this->get_logger(), "start: %0.5f %0.5f %0.5f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+
 #ifdef ENABLE_ELBOW_TIMER
         requestMsg.target = (vector_t){30,0,60};  // Fixed target position
+        requestMsg.start = (vector_t){30,0,60};  // Fixed start position
+        // requestMsg.target = (vector_t){-6.1273,-45.045,40.107};  // Fixed target position
+        // requestMsg.start = (vector_t){-6.1273,-45.045,40.107};  // Fixed start position
 #else
+        geometry_msgs::msg::TransformStamped t;
+                try
+        {
+            t = tf_buffer_->lookupTransform("panda_link0", "panda_link8", tf2::TimePoint(), 0ms);
+        }
+        catch (const tf2::TransformException &ex)
+        {
+            RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
+                        ex.what());
+        }
+        saved_request.start.position.x = t.transform.translation.x * 100; // to convert to cm
+        saved_request.start.position.y = t.transform.translation.y * 100; // to convert to cm
+        saved_request.start.position.z = t.transform.translation.z * 100; // to convert to cm
+        requestMsg.start = (vector_t){round(saved_request.start.position.x), round(saved_request.start.position.y), round(saved_request.start.position.z)};
         requestMsg.target = (vector_t){round(saved_request.target.position.x), round(saved_request.target.position.y), round(saved_request.target.position.z)};
+        RCLCPP_INFO(this->get_logger(), "start: %0.5f %0.5f %0.5f", requestMsg.start.x, requestMsg.start.y, requestMsg.start.z);
+        RCLCPP_INFO(this->get_logger(), "quat: %0.5f %0.5f %0.5f %0.5f", saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w);
+        RCLCPP_INFO(this->get_logger(), "target: %0.5f %0.5f %0.5f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 #endif
         
         double q_now[7];
@@ -410,10 +487,11 @@ private:
         /* EE pose comes from TF you already look up */
         vector_t      ee_pos_cm = { saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z };   // analytic_ikin expects cm
         quaternion_t  ee_quat   = { saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w };
-
+        // quaternion_t  ee_quat   = { -0.48456,0.81054,0.30369,-0.12647 };
+#ifndef ENABLE_ELBOW_TIMER
         int elbow = find_closest_elbow(q_now, ee_pos_cm, ee_quat);   
         RCLCPP_INFO(this->get_logger(), "Closest elbow variation = %d", elbow);
-
+#endif
         memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
         requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
 
@@ -422,8 +500,14 @@ private:
 #else
         requestMsg.elbow_shift = elbow;  // Default to position 7 when timer is disabled
 #endif
-        requestMsg.orientation = (quaternion_t){0.92,0.38,0.0,0.0};
-
+        
+        #ifdef ENABLE_ELBOW_TIMER
+        requestMsg.orientation = (quaternion_t){0.92,0.38,0.0,0.0};//(quaternion_t){0.92,0.38,0.0,0.0};
+        requestMsg.hitting_end_effector = 0;
+        #else
+        requestMsg.hitting_end_effector = saved_request.effector;
+        requestMsg.orientation = (quaternion_t){t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
+        #endif
         // compress the grid
         size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
@@ -447,7 +531,7 @@ private:
 
         // Receive main message
         recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
-
+        RCLCPP_INFO(this->get_logger(), "Response received");
         // Allocate and receive the path
         pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
         ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
@@ -479,6 +563,7 @@ private:
                     vec.q[j] = pResp->path[i].joints[j];
                 }
                 response.path.push_back(vec);
+                RCLCPP_INFO(this->get_logger(), "Path %d %0.5f %0.5f %0.5f",i,pResp->path[i].position.x,pResp->path[i].position.y,pResp->path[i].position.z);
                 
                 // Check if we need an intermediate waypoint between current and next waypoint
                 if (i < pResp->n_path - 1) {
@@ -501,6 +586,7 @@ private:
             RCLCPP_INFO(this->get_logger(), "Response vector: %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", 
                         vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
         }
+        RCLCPP_INFO(this->get_logger(),"--------------------------------");
         sent_req_flag = false;
 
         publisher_->publish(response);
@@ -516,17 +602,17 @@ private:
 
 #ifdef ENABLE_ELBOW_TIMER
         // advance counter for next iteration
-        counter += direction;
+        counter += dir;
         // reverse direction on the ends to create 0→7→0 sweep
         if (counter == ELBOW_POSITIONS - 1) {
-            direction = -1;
+            dir = -1;
         } else if (counter == 0) {
-            direction = 1;
+            dir = 1;
         }
-        // Skip elbow position 4
-        if (counter == ELBOW_POSITIONS/2) {
-            counter += direction;
-        }
+        // // Skip elbow position 4
+        // if (counter == ELBOW_POSITIONS/2) {
+        //     counter += dir;
+        // }
 #endif
     }
     // function to convert quaternion to rotation matrix
@@ -570,7 +656,7 @@ private:
 #ifdef ENABLE_ELBOW_TIMER
     rclcpp::TimerBase::SharedPtr search_timer_;
     int counter;           // current elbow configuration index
-    int direction;         // sweep direction: +1 (0→7), -1 (7→0)
+    int dir;         // sweep direction: +1 (0→7), -1 (7→0)
 #endif
     quaternion_t q;
     vector_t ray_values[RAY_LEN];
@@ -584,6 +670,7 @@ private:
     sensor_msgs::msg::JointState joints;
     vector_t ray_orientation;
     vector_t ray_origin;
+    quaternion_t ray_quat;
 };
 
 
