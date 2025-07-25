@@ -13,6 +13,7 @@
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "ros2_vicon_cpp/msg/objectros.hpp"
 #include "matrix_msgs/msg/searchreq.hpp"
+#include "hpc_comm/constants.hpp"
 
 using namespace std::chrono_literals;
 
@@ -46,12 +47,66 @@ private:
             check_collisions();
         }
     }
+        bool check_cylinder(const std::string &source_frame, double radius, double height, const double z, bool is_effector = false)
+        {
+            geometry_msgs::msg::TransformStamped t;
+            auto lookup_transform = [&](const std::string &target_frame, const std::string &source_frame) -> bool
+        {
+            try
+            {
+                t = tf_buffer_->lookupTransform(target_frame, source_frame, tf2::TimePoint(), 0ms);
+                return true;
+            }
+            catch (const tf2::TransformException &ex)
+            {
+                return false;
+            }
+        };
+            if (!lookup_transform("world", source_frame))
+                return false;
 
+            Eigen::Vector3d link(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
+            Eigen::Vector4d linkq(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
+            Eigen::Matrix3d rot;
+            rot = q2R(linkq(0), linkq(1), linkq(2), linkq(3));
+            Eigen::Vector3d cyl_axis = rot * Eigen::Vector3d(0, 0, 1); // why is this transposed
+            Eigen::Vector3d shift = rot * Eigen::Vector3d(0, 0, z);    // why is this transposed
+
+            link += shift;
+            // link += shift;
+            bool any_hits = false; // Track if any dart hits the effector
+
+            if (check_capsule(link, cyl_axis, radius, height, blasterPos, blasterDir))
+
+            // if (check_capsule(link, cyl_axis, radius, height,
+            //                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
+            //                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z)))
+            {
+                request.effector = is_effector; // Mark dart as hitting the effector
+                if (is_effector)
+                {
+                    RCLCPP_INFO(this->get_logger(), "End Effector Hit");
+                }
+                else
+                {
+                    RCLCPP_INFO(this->get_logger(), "%s Hit", source_frame.c_str());
+                }
+
+                any_hits = true; // Record that there's at least one hit
+            }
+
+            if (any_hits) // Publish only if there was at least one hit
+            {
+                // RCLCPP_INFO(this->get_logger(), "g is %d", g);
+                (is_effector) ? request.effector = 1 : request.effector = 0;
+                return true;
+            }
+        }
     // Moved timer_callback logic to a separate function that can be called from pico_callback
     void check_collisions()
     {
         geometry_msgs::msg::TransformStamped t;
-        matrix_msgs::msg::Searchreq request;
+
 
         auto lookup_transform = [&](const std::string &target_frame, const std::string &source_frame) -> bool
         {
@@ -97,53 +152,20 @@ private:
 
         set_request_positions();
 
-        auto check_cylinder = [&](const std::string &source_frame, double radius, double height, const double z, bool is_effector = false)
-        {
-            if (!lookup_transform("world", source_frame))
-                return;
 
-            Eigen::Vector3d link(t.transform.translation.x, t.transform.translation.y, t.transform.translation.z);
-            Eigen::Vector4d linkq(t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w);
-            Eigen::Matrix3d rot;
-            rot = q2R(linkq(0), linkq(1), linkq(2), linkq(3));
-            Eigen::Vector3d cyl_axis = rot * Eigen::Vector3d(0, 0, 1); // why is this transposed
-            Eigen::Vector3d shift = rot * Eigen::Vector3d(0, 0, z);    // why is this transposed
-
-            link += shift;
-            // link += shift;
-            bool any_hits = false; // Track if any dart hits the effector
-
-            if (check_capsule(link, cyl_axis, radius, height, blasterPos, blasterDir))
-
-            // if (check_capsule(link, cyl_axis, radius, height,
-            //                   Eigen::Vector3d(dartlist.dart[g].pos.x, dartlist.dart[g].pos.y, dartlist.dart[g].pos.z),
-            //                   Eigen::Vector3d(dartlist.dart[g].vel.x, dartlist.dart[g].vel.y, dartlist.dart[g].vel.z)))
-            {
-                request.effector = is_effector; // Mark dart as hitting the effector
-                if (is_effector)
-                {
-                    // RCLCPP_INFO(this->get_logger(), "End Effector Hit");
-                }
-                else
-                {
-                    // RCLCPP_INFO(this->get_logger(), "%s Hit", source_frame.c_str());
-                }
-
-                any_hits = true; // Record that there's at least one hit
-            }
-
-            if (any_hits) // Publish only if there was at least one hit
-            {
-                // RCLCPP_INFO(this->get_logger(), "g is %d", g);
-                (is_effector) ? request.effector = 1 : request.effector = 0;
-                col_pub->publish(request);
-            }
-        };
         // Check cylinders
-        check_cylinder("panda_link7", 0.1, 0.2, -0.1, true);  // End Effector Cylinder
-        check_cylinder("panda_link5", 0.1, 0.35, -0.35);   // Third Cylinder
-        check_cylinder("panda_link4", 0.05, 0.25, -0.15);      // Elbow Cylinder
-        check_cylinder("panda_link3", 0.125, 0.3, -0.3);   // Second Cylinder
+        if (check_cylinder("panda_link7", 0.1+SAFETY_BUFFER, 0.2, -0.1, true)){
+            col_pub->publish(request);  // End Effector Cylinder
+        } 
+        else if (check_cylinder("panda_link5", 0.1+SAFETY_BUFFER, 0.35, -0.35)){
+            col_pub->publish(request);   // Third Cylinder
+        }
+        else if (check_cylinder("panda_link4", 0.05+SAFETY_BUFFER, 0.25, -0.15)){
+            col_pub->publish(request);      // Elbow Cylinder
+        }
+        else if (check_cylinder("panda_link3", 0.125+SAFETY_BUFFER, 0.3, -0.3)){
+            col_pub->publish(request);   // Second Cylinder
+        }
         // check_cylinder("panda_link1", 0.125, 0.25, -0.15); // Base Cylinder
     }
     bool check_cyl(const Eigen::Vector3d &start, const Eigen::Vector3d &dir, const Eigen::Vector3d &Cpos, const Eigen::Vector4d &Cori, const double r, const double z)
@@ -373,7 +395,7 @@ private:
     Eigen::Matrix4d T;
     Eigen::Vector3d blasterPos, blasterDir;
     Eigen::Vector4d Tq;
-
+    matrix_msgs::msg::Searchreq request;
     rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr pico_sub;
 };
 

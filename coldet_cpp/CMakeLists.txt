@@ -19,7 +19,7 @@ find_package(ros2_vicon_cpp REQUIRED)
 find_package(matrix_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(builtin_interfaces REQUIRED)
-
+find_package(hpc_comm REQUIRED)
 
 # uncomment the following section in order to fill in
 # further dependencies manually.
@@ -42,6 +42,7 @@ ament_target_dependencies(
   "ros2_vicon_cpp"
   "matrix_msgs"
   "Eigen3"
+  "hpc_comm"
 )
 
 

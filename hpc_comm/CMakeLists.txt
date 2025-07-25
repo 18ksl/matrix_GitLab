@@ -52,6 +52,11 @@ ament_target_dependencies(search_node rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros g
 add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/src/grid.c)
 target_include_directories(HPCcommon PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/include
 )
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(HPCcommon PRIVATE -w)
+elseif(MSVC)
+  target_compile_options(HPCcommon PRIVATE /w)
+endif()
 
 add_library(HPCkin ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/analytic_ikin.c)
 target_include_directories(HPCkin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/include

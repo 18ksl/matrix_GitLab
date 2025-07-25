@@ -181,11 +181,16 @@ private:
     }
     // function that creates a cylinder of points around the ray_ort vector
     // function that creates a cylinder of points around the ray_ort vector
-    void ray_points(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, quaternion_t ray_quat)
+    void ray_points(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t *pGrid)
     {
-
+        //prepare writing to file
+        FILE *f = fopen("/home/mithril/franka_ros2_ws/src/hpc_comm/src/blaster_voxels.txt", "w");
+        if (!f) {
+            perror("Failed to open file");
+            return;
+        }
         
-        vector_t spherical = to_spherical(ray_ort);
+        // vector_t spherical = to_spherical(ray_ort);
         matrix_t basis_quat=get_rotation_matrix(ray_quat);
         vector_t q_x=basis_quat.x_prime;
         vector_t q_y=basis_quat.y_prime;
@@ -197,26 +202,32 @@ private:
         //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
         // using the equation of a cylinder <r cost, r sint, h>
         // but we apply it along the quaternion y axis
-        for (int h = 0; h < 300; h++)
+        double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
+        for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
         {
             for(int r=0;r<BLASTER_RADIUS;r++){
-                for(int i=0;i<10;i++){
-                    double t=(2*M_PI*i/10)+(((r%2)*M_PI)/2);
+                for(int i=0;i<BLASTER_PI_SEGMENTS;i++){
+                    double t=(2*M_PI*i/BLASTER_PI_SEGMENTS)+(((r%2)*M_PI)/2);
                     
-                    int idx=h*(BLASTER_RADIUS*pi_segments)+(r*pi_segments+i);
-
-                    ray_vals[idx].x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
-                    ray_vals[idx].y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
-                    ray_vals[idx].z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                    // int idx=h*(BLASTER_RADIUS*pi_segments)+(r*pi_segments+i);
+                    vector_t val;
+                    val.x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
+                    val.y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
+                    val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                    if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1) continue;
+                    vector_t val_rounded = to_nearest_voxel(val);
+                    fprintf(f, "%0.1f %0.1f %0.1f\n", val.x, val.y, val.z);
+                    pGrid->array[grid_robot_position_to_index(val_rounded,pGrid->max)] = 0;
                     
                 }
             }
         }
+        fclose(f);
         return;
     }
-    void ray_points_shell(vector_t ray_ort, vector_t ray_og, vector_t *ray_vals, quaternion_t ray_quat)
+    void ray_points_shell(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t *pGrid)
     {
-        vector_t spherical = to_spherical(ray_ort);
+        // vector_t spherical = to_spherical(ray_ort);
         matrix_t basis_quat=get_rotation_matrix(ray_quat);
         vector_t q_x=basis_quat.x_prime;
         vector_t q_y=basis_quat.y_prime;
@@ -231,13 +242,17 @@ private:
         for (int h = 0; h < 35; h++) //heigh set to 35 cm
         {
 
-            for(int i=0;i<10;i++){
-                double t=2*M_PI*i/10;
-                int idx=i+(pi_segments*h);
+            for(int i=0;i<BLASTER_PI_SEGMENTS;i++){
+                double t=2*M_PI*i/BLASTER_PI_SEGMENTS;
+                // int idx=i+(pi_segments*h);
+                vector_t val;
+                val.x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
+                val.y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
+                val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                                    if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1) continue;
 
-                ray_vals[idx].x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
-                ray_vals[idx].y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
-                ray_vals[idx].z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                vector_t val_rounded = to_nearest_voxel(val);
+                pGrid->array[grid_robot_position_to_index(val_rounded,pGrid->max)] = 0;
                 
                 
             }
@@ -409,28 +424,27 @@ private:
         //add in constant points for base of robot
         //assume base has radius of 10cm, and height of 35cm
         //assume a shell is enough
-        ray_points_shell((vector_t){0,0,1},(vector_t){0,0,0},&ray_values[0],(quaternion_t){0,0,0,1});
+        ray_points_shell((vector_t){0,0,1},(vector_t){0,0,0},(quaternion_t){0,0,0,1}, pGrid);
 
-        ray_points(ray_orientation, ray_origin, &ray_values[0], ray_quat);
+        ray_points(ray_orientation, ray_origin, ray_quat, pGrid);
 
-        for (int i = 0; i < RAY_LEN; i++)
-        {
-            vector_t val = to_nearest_voxel(ray_values[i]);
-            if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1)
-                continue;
-            {
-                // RCLCPP_INFO(this->get_logger(), "elem %d before shift: %0.1f %0.1f %0.1f after shift: %0.1f %0.1f %0.1f | %0.1f %0.1f %0.1f", counter, val.x, val.y, val.z, temp.x,temp.y,temp.z,to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
-                // RCLCPP_INFO(this->get_logger(), "vector %0.1f %0.1f %0.1f ",val.x,val.y,val.z);
-                    fprintf(f, "%0.1f %0.1f %0.1f\n", val.x, val.y, val.z);
+        // for (int i = 0; i < RAY_LEN; i++)
+        // {
+        //     vector_t val = to_nearest_voxel(ray_values[i]);
+        //     if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1)
+        //         continue;
+        //     {
+        //         // RCLCPP_INFO(this->get_logger(), "elem %d before shift: %0.1f %0.1f %0.1f after shift: %0.1f %0.1f %0.1f | %0.1f %0.1f %0.1f", counter, val.x, val.y, val.z, temp.x,temp.y,temp.z,to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
+        //         // RCLCPP_INFO(this->get_logger(), "vector %0.1f %0.1f %0.1f ",val.x,val.y,val.z);
+        //             fprintf(f, "%0.1f %0.1f %0.1f\n", val.x, val.y, val.z);
 
-                pGrid->array[grid_robot_position_to_index(val,pGrid->max)] = 0;
-                // RCLCPP_INFO(this->get_logger(), "array elem %d %0.1f %0.1f %0.1f", to1D(ray_values[i]), to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
+        //         pGrid->array[grid_robot_position_to_index(val,pGrid->max)] = 0;
+        //         // RCLCPP_INFO(this->get_logger(), "array elem %d %0.1f %0.1f %0.1f", to1D(ray_values[i]), to3D(to1D(val)).x, to3D(to1D(val)).y, to3D(to1D(val)).z);
 
                 
-            }
-        }
+        //     }
+        // }
         // RCLCPP_INFO(this->get_logger(), "counter: %d", counter);
-        fclose(f);
 
         // RCLCPP_INFO(this->get_logger(), "blaster after");
 

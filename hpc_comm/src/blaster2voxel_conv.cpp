@@ -224,7 +224,10 @@ private:
         int counter = 0;
         for (int i = 0; i < RAY_LEN; i++)
         {
-
+            if(i%10!=0) continue;
+            vector_t val = to_nearest_voxel(ray_values[i]);
+            if (val.x < -SIZE_X / 2 || val.x > SIZE_X / 2 || val.y < -SIZE_Y / 2 || val.y > SIZE_Y / 2 || val.z < 0 || val.z > SIZE_Z)
+                continue;
             marker.header.frame_id = "panda_link0";
             marker.id = i + 1;
             marker.header.stamp = this->get_clock()->now();
@@ -243,9 +246,8 @@ private:
             marker.pose.orientation.y = 0.0;
             marker.pose.orientation.z = 0.0;
             marker.pose.orientation.w = 1.0;
-            vector_t val = to_nearest_voxel(ray_values[i]);
-            if (val.x < -SIZE_X / 2 || val.x > SIZE_X / 2 || val.y < -SIZE_Y / 2 || val.y > SIZE_Y / 2 || val.z < 0 || val.z > SIZE_Z)
-                continue;
+
+
             marker.pose.position.x = val.x / 100; // Convert to meters for markers
             marker.pose.position.y = val.y / 100;
             marker.pose.position.z = val.z / 100;
