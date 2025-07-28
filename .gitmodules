@@ -1,6 +1,8 @@
 [submodule "matrix-ros-2-vicon-bridge"]
 	path = matrix-ros-2-vicon-bridge
 	url = https://code.engineering.queensu.ca/mithril/robot-panda/matrix-ros-2-vicon-bridge.git
-[submodule "RTPGHPC"]
-	path = RTPGHPC
-	url = git@github.com:18ksl/RTPGHPC.git
+
+[submodule "hpc_comm/RTPGHPC"]
+	path = hpc_comm/RTPGHPC
+	url = https://github.com/18ksl/RTPGHPC.git
+	branch = astar
