@@ -216,7 +216,7 @@ private:
                     val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
                     if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1) continue;
                     vector_t val_rounded = to_nearest_voxel(val);
-                    fprintf(f, "%0.1f %0.1f %0.1f\n", val.x, val.y, val.z);
+                    fprintf(f, "%0.1f %0.1f %0.1f\n", val_rounded.x, val_rounded.y, val_rounded.z);
                     pGrid->array[grid_robot_position_to_index(val_rounded,pGrid->max)] = 0;
                     
                 }

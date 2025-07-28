@@ -6,6 +6,7 @@
   <description>TODO: Package description</description>
   <maintainer email="18ksl@queensu.ca">mithril</maintainer>
   <license>Apache-2.0</license>
+ <depend>hpc_comm</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rclcpp</depend>

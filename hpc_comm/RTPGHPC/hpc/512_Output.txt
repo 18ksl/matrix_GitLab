@@ -1,0 +1,1656 @@
+proc 0 pid 2675843 ppid 2675833
+Starting Graph Generation for 4 poses
+Generating Graph (100 100 100)
+Finished Graph Generation
+
+Testing path with obstacles...
+Setting obstacles...
+Finished Graph Solve
+
+========== Timing Results ==========
+Average time across 512 processes: 0.464307 seconds
+Total time across all processes: 237.725429 seconds
+Time range: min=0.463721 seconds, max=0.465518 seconds
+
+Individual process times:
+Process  0: 0.464210 seconds
+Process  1: 0.465512 seconds
+Process  2: 0.464331 seconds
+Process  3: 0.464217 seconds
+Process  4: 0.464176 seconds
+Process  5: 0.464182 seconds
+Process  6: 0.464200 seconds
+Process  7: 0.464229 seconds
+Process  8: 0.464062 seconds
+Process  9: 0.464035 seconds
+Process 10: 0.464141 seconds
+Process 11: 0.464038 seconds
+Process 12: 0.464234 seconds
+Process 13: 0.464059 seconds
+Process 14: 0.463945 seconds
+Process 15: 0.464835 seconds
+Process 16: 0.464004 seconds
+Process 17: 0.463840 seconds
+Process 18: 0.463984 seconds
+Process 19: 0.464687 seconds
+Process 20: 0.465316 seconds
+Process 21: 0.464704 seconds
+Process 22: 0.463928 seconds
+Process 23: 0.464721 seconds
+Process 24: 0.464122 seconds
+Process 25: 0.464632 seconds
+Process 26: 0.464574 seconds
+Process 27: 0.464061 seconds
+Process 28: 0.464826 seconds
+Process 29: 0.464019 seconds
+Process 30: 0.463971 seconds
+Process 31: 0.464026 seconds
+Process 32: 0.464100 seconds
+Process 33: 0.464066 seconds
+Process 34: 0.464747 seconds
+Process 35: 0.464766 seconds
+Process 36: 0.464148 seconds
+Process 37: 0.464715 seconds
+Process 38: 0.464061 seconds
+Process 39: 0.464053 seconds
+Process 40: 0.464089 seconds
+Process 41: 0.464070 seconds
+Process 42: 0.464369 seconds
+Process 43: 0.464084 seconds
+Process 44: 0.463991 seconds
+Process 45: 0.464007 seconds
+Process 46: 0.464756 seconds
+Process 47: 0.464584 seconds
+Process 48: 0.464725 seconds
+Process 49: 0.463991 seconds
+Process 50: 0.463948 seconds
+Process 51: 0.464888 seconds
+Process 52: 0.463896 seconds
+Process 53: 0.464013 seconds
+Process 54: 0.464039 seconds
+Process 55: 0.463945 seconds
+Process 56: 0.463978 seconds
+Process 57: 0.464168 seconds
+Process 58: 0.464013 seconds
+Process 59: 0.464065 seconds
+Process 60: 0.463935 seconds
+Process 61: 0.464059 seconds
+Process 62: 0.463943 seconds
+Process 63: 0.464873 seconds
+Process 64: 0.464535 seconds
+Process 65: 0.464689 seconds
+Process 66: 0.464570 seconds
+Process 67: 0.464543 seconds
+Process 68: 0.464149 seconds
+Process 69: 0.464071 seconds
+Process 70: 0.464123 seconds
+Process 71: 0.464071 seconds
+Process 72: 0.464052 seconds
+Process 73: 0.464025 seconds
+Process 74: 0.464463 seconds
+Process 75: 0.464030 seconds
+Process 76: 0.464568 seconds
+Process 77: 0.465297 seconds
+Process 78: 0.464072 seconds
+Process 79: 0.464686 seconds
+Process 80: 0.464629 seconds
+Process 81: 0.464078 seconds
+Process 82: 0.464057 seconds
+Process 83: 0.464001 seconds
+Process 84: 0.464718 seconds
+Process 85: 0.463976 seconds
+Process 86: 0.464073 seconds
+Process 87: 0.463943 seconds
+Process 88: 0.464088 seconds
+Process 89: 0.464075 seconds
+Process 90: 0.464165 seconds
+Process 91: 0.464495 seconds
+Process 92: 0.464041 seconds
+Process 93: 0.465267 seconds
+Process 94: 0.464086 seconds
+Process 95: 0.464056 seconds
+Process 96: 0.464033 seconds
+Process 97: 0.464175 seconds
+Process 98: 0.464499 seconds
+Process 99: 0.464683 seconds
+Process 100: 0.464091 seconds
+Process 101: 0.465164 seconds
+Process 102: 0.464040 seconds
+Process 103: 0.464163 seconds
+Process 104: 0.464200 seconds
+Process 105: 0.464233 seconds
+Process 106: 0.464090 seconds
+Process 107: 0.464790 seconds
+Process 108: 0.464255 seconds
+Process 109: 0.464147 seconds
+Process 110: 0.464223 seconds
+Process 111: 0.464194 seconds
+Process 112: 0.464447 seconds
+Process 113: 0.463970 seconds
+Process 114: 0.464446 seconds
+Process 115: 0.464432 seconds
+Process 116: 0.463951 seconds
+Process 117: 0.464387 seconds
+Process 118: 0.463900 seconds
+Process 119: 0.464071 seconds
+Process 120: 0.464074 seconds
+Process 121: 0.464113 seconds
+Process 122: 0.463989 seconds
+Process 123: 0.464013 seconds
+Process 124: 0.464036 seconds
+Process 125: 0.464700 seconds
+Process 126: 0.463977 seconds
+Process 127: 0.464168 seconds
+Process 128: 0.464684 seconds
+Process 129: 0.464359 seconds
+Process 130: 0.464275 seconds
+Process 131: 0.464767 seconds
+Process 132: 0.464437 seconds
+Process 133: 0.464223 seconds
+Process 134: 0.465129 seconds
+Process 135: 0.465075 seconds
+Process 136: 0.464612 seconds
+Process 137: 0.463931 seconds
+Process 138: 0.464391 seconds
+Process 139: 0.464428 seconds
+Process 140: 0.464480 seconds
+Process 141: 0.464373 seconds
+Process 142: 0.464038 seconds
+Process 143: 0.464332 seconds
+Process 144: 0.464636 seconds
+Process 145: 0.463862 seconds
+Process 146: 0.463980 seconds
+Process 147: 0.463933 seconds
+Process 148: 0.464034 seconds
+Process 149: 0.463984 seconds
+Process 150: 0.464617 seconds
+Process 151: 0.464521 seconds
+Process 152: 0.464038 seconds
+Process 153: 0.464500 seconds
+Process 154: 0.463999 seconds
+Process 155: 0.464589 seconds
+Process 156: 0.464536 seconds
+Process 157: 0.463972 seconds
+Process 158: 0.464095 seconds
+Process 159: 0.464093 seconds
+Process 160: 0.463952 seconds
+Process 161: 0.463937 seconds
+Process 162: 0.464528 seconds
+Process 163: 0.464557 seconds
+Process 164: 0.463940 seconds
+Process 165: 0.464573 seconds
+Process 166: 0.464512 seconds
+Process 167: 0.463980 seconds
+Process 168: 0.464010 seconds
+Process 169: 0.464029 seconds
+Process 170: 0.464560 seconds
+Process 171: 0.464063 seconds
+Process 172: 0.464078 seconds
+Process 173: 0.464021 seconds
+Process 174: 0.464106 seconds
+Process 175: 0.464170 seconds
+Process 176: 0.464129 seconds
+Process 177: 0.465016 seconds
+Process 178: 0.464093 seconds
+Process 179: 0.464986 seconds
+Process 180: 0.464490 seconds
+Process 181: 0.464101 seconds
+Process 182: 0.464485 seconds
+Process 183: 0.464036 seconds
+Process 184: 0.463902 seconds
+Process 185: 0.464047 seconds
+Process 186: 0.464457 seconds
+Process 187: 0.463990 seconds
+Process 188: 0.464265 seconds
+Process 189: 0.464241 seconds
+Process 190: 0.464767 seconds
+Process 191: 0.464044 seconds
+Process 192: 0.464422 seconds
+Process 193: 0.464776 seconds
+Process 194: 0.464905 seconds
+Process 195: 0.464333 seconds
+Process 196: 0.465431 seconds
+Process 197: 0.464311 seconds
+Process 198: 0.464325 seconds
+Process 199: 0.464238 seconds
+Process 200: 0.464747 seconds
+Process 201: 0.464079 seconds
+Process 202: 0.464096 seconds
+Process 203: 0.464096 seconds
+Process 204: 0.464703 seconds
+Process 205: 0.465182 seconds
+Process 206: 0.464092 seconds
+Process 207: 0.464185 seconds
+Process 208: 0.464633 seconds
+Process 209: 0.464730 seconds
+Process 210: 0.464152 seconds
+Process 211: 0.464647 seconds
+Process 212: 0.464246 seconds
+Process 213: 0.464232 seconds
+Process 214: 0.465219 seconds
+Process 215: 0.464636 seconds
+Process 216: 0.465462 seconds
+Process 217: 0.464700 seconds
+Process 218: 0.464893 seconds
+Process 219: 0.464865 seconds
+Process 220: 0.464449 seconds
+Process 221: 0.464269 seconds
+Process 222: 0.464435 seconds
+Process 223: 0.464287 seconds
+Process 224: 0.464382 seconds
+Process 225: 0.464204 seconds
+Process 226: 0.464189 seconds
+Process 227: 0.464244 seconds
+Process 228: 0.464187 seconds
+Process 229: 0.464821 seconds
+Process 230: 0.464187 seconds
+Process 231: 0.464240 seconds
+Process 232: 0.464029 seconds
+Process 233: 0.464647 seconds
+Process 234: 0.464106 seconds
+Process 235: 0.464107 seconds
+Process 236: 0.464201 seconds
+Process 237: 0.464713 seconds
+Process 238: 0.464102 seconds
+Process 239: 0.464239 seconds
+Process 240: 0.464185 seconds
+Process 241: 0.464798 seconds
+Process 242: 0.464219 seconds
+Process 243: 0.464900 seconds
+Process 244: 0.464637 seconds
+Process 245: 0.464131 seconds
+Process 246: 0.464116 seconds
+Process 247: 0.464183 seconds
+Process 248: 0.464229 seconds
+Process 249: 0.464825 seconds
+Process 250: 0.464103 seconds
+Process 251: 0.464248 seconds
+Process 252: 0.464099 seconds
+Process 253: 0.464681 seconds
+Process 254: 0.464074 seconds
+Process 255: 0.464740 seconds
+Process 256: 0.465023 seconds
+Process 257: 0.464970 seconds
+Process 258: 0.464311 seconds
+Process 259: 0.464262 seconds
+Process 260: 0.464335 seconds
+Process 261: 0.464321 seconds
+Process 262: 0.464288 seconds
+Process 263: 0.464277 seconds
+Process 264: 0.464122 seconds
+Process 265: 0.464597 seconds
+Process 266: 0.464185 seconds
+Process 267: 0.464205 seconds
+Process 268: 0.464636 seconds
+Process 269: 0.463916 seconds
+Process 270: 0.464117 seconds
+Process 271: 0.464734 seconds
+Process 272: 0.464211 seconds
+Process 273: 0.464152 seconds
+Process 274: 0.464298 seconds
+Process 275: 0.464202 seconds
+Process 276: 0.464729 seconds
+Process 277: 0.464306 seconds
+Process 278: 0.464233 seconds
+Process 279: 0.464721 seconds
+Process 280: 0.464438 seconds
+Process 281: 0.464931 seconds
+Process 282: 0.464329 seconds
+Process 283: 0.464115 seconds
+Process 284: 0.465457 seconds
+Process 285: 0.464256 seconds
+Process 286: 0.464827 seconds
+Process 287: 0.464788 seconds
+Process 288: 0.464801 seconds
+Process 289: 0.464180 seconds
+Process 290: 0.464198 seconds
+Process 291: 0.464794 seconds
+Process 292: 0.464289 seconds
+Process 293: 0.464142 seconds
+Process 294: 0.464231 seconds
+Process 295: 0.464243 seconds
+Process 296: 0.464175 seconds
+Process 297: 0.464782 seconds
+Process 298: 0.464600 seconds
+Process 299: 0.464198 seconds
+Process 300: 0.464826 seconds
+Process 301: 0.464811 seconds
+Process 302: 0.464220 seconds
+Process 303: 0.464244 seconds
+Process 304: 0.464917 seconds
+Process 305: 0.464176 seconds
+Process 306: 0.464148 seconds
+Process 307: 0.464883 seconds
+Process 308: 0.464244 seconds
+Process 309: 0.464151 seconds
+Process 310: 0.463923 seconds
+Process 311: 0.464237 seconds
+Process 312: 0.464268 seconds
+Process 313: 0.464243 seconds
+Process 314: 0.464142 seconds
+Process 315: 0.464232 seconds
+Process 316: 0.464131 seconds
+Process 317: 0.464214 seconds
+Process 318: 0.464216 seconds
+Process 319: 0.464229 seconds
+Process 320: 0.465438 seconds
+Process 321: 0.464004 seconds
+Process 322: 0.465518 seconds
+Process 323: 0.463999 seconds
+Process 324: 0.464176 seconds
+Process 325: 0.464119 seconds
+Process 326: 0.464147 seconds
+Process 327: 0.464173 seconds
+Process 328: 0.464087 seconds
+Process 329: 0.465474 seconds
+Process 330: 0.463978 seconds
+Process 331: 0.463962 seconds
+Process 332: 0.464106 seconds
+Process 333: 0.463912 seconds
+Process 334: 0.464062 seconds
+Process 335: 0.464114 seconds
+Process 336: 0.464038 seconds
+Process 337: 0.463871 seconds
+Process 338: 0.463949 seconds
+Process 339: 0.464563 seconds
+Process 340: 0.465004 seconds
+Process 341: 0.464002 seconds
+Process 342: 0.464582 seconds
+Process 343: 0.463976 seconds
+Process 344: 0.464443 seconds
+Process 345: 0.463926 seconds
+Process 346: 0.463869 seconds
+Process 347: 0.463869 seconds
+Process 348: 0.464543 seconds
+Process 349: 0.463898 seconds
+Process 350: 0.464891 seconds
+Process 351: 0.464033 seconds
+Process 352: 0.464169 seconds
+Process 353: 0.463953 seconds
+Process 354: 0.464613 seconds
+Process 355: 0.464100 seconds
+Process 356: 0.464193 seconds
+Process 357: 0.464047 seconds
+Process 358: 0.464050 seconds
+Process 359: 0.464025 seconds
+Process 360: 0.464070 seconds
+Process 361: 0.464850 seconds
+Process 362: 0.464103 seconds
+Process 363: 0.464141 seconds
+Process 364: 0.464028 seconds
+Process 365: 0.464055 seconds
+Process 366: 0.464051 seconds
+Process 367: 0.464070 seconds
+Process 368: 0.464543 seconds
+Process 369: 0.464589 seconds
+Process 370: 0.463997 seconds
+Process 371: 0.464127 seconds
+Process 372: 0.464913 seconds
+Process 373: 0.464100 seconds
+Process 374: 0.463981 seconds
+Process 375: 0.464127 seconds
+Process 376: 0.464054 seconds
+Process 377: 0.464035 seconds
+Process 378: 0.464037 seconds
+Process 379: 0.464013 seconds
+Process 380: 0.463935 seconds
+Process 381: 0.464588 seconds
+Process 382: 0.463985 seconds
+Process 383: 0.464086 seconds
+Process 384: 0.464787 seconds
+Process 385: 0.465457 seconds
+Process 386: 0.464693 seconds
+Process 387: 0.463908 seconds
+Process 388: 0.464059 seconds
+Process 389: 0.463953 seconds
+Process 390: 0.464001 seconds
+Process 391: 0.464721 seconds
+Process 392: 0.464825 seconds
+Process 393: 0.464486 seconds
+Process 394: 0.463866 seconds
+Process 395: 0.463815 seconds
+Process 396: 0.463931 seconds
+Process 397: 0.463956 seconds
+Process 398: 0.464772 seconds
+Process 399: 0.463842 seconds
+Process 400: 0.463895 seconds
+Process 401: 0.463899 seconds
+Process 402: 0.464574 seconds
+Process 403: 0.463951 seconds
+Process 404: 0.464634 seconds
+Process 405: 0.463993 seconds
+Process 406: 0.464045 seconds
+Process 407: 0.464875 seconds
+Process 408: 0.464431 seconds
+Process 409: 0.464581 seconds
+Process 410: 0.464478 seconds
+Process 411: 0.464591 seconds
+Process 412: 0.463917 seconds
+Process 413: 0.463887 seconds
+Process 414: 0.464747 seconds
+Process 415: 0.464473 seconds
+Process 416: 0.463929 seconds
+Process 417: 0.463947 seconds
+Process 418: 0.464735 seconds
+Process 419: 0.464055 seconds
+Process 420: 0.463942 seconds
+Process 421: 0.463941 seconds
+Process 422: 0.463964 seconds
+Process 423: 0.464073 seconds
+Process 424: 0.464644 seconds
+Process 425: 0.463872 seconds
+Process 426: 0.463778 seconds
+Process 427: 0.463846 seconds
+Process 428: 0.464505 seconds
+Process 429: 0.464057 seconds
+Process 430: 0.464650 seconds
+Process 431: 0.463721 seconds
+Process 432: 0.463880 seconds
+Process 433: 0.464676 seconds
+Process 434: 0.464741 seconds
+Process 435: 0.463901 seconds
+Process 436: 0.463864 seconds
+Process 437: 0.464770 seconds
+Process 438: 0.464748 seconds
+Process 439: 0.463981 seconds
+Process 440: 0.463833 seconds
+Process 441: 0.463919 seconds
+Process 442: 0.464606 seconds
+Process 443: 0.464047 seconds
+Process 444: 0.464064 seconds
+Process 445: 0.463959 seconds
+Process 446: 0.463780 seconds
+Process 447: 0.464654 seconds
+Process 448: 0.464803 seconds
+Process 449: 0.464071 seconds
+Process 450: 0.464645 seconds
+Process 451: 0.465189 seconds
+Process 452: 0.464328 seconds
+Process 453: 0.464097 seconds
+Process 454: 0.464252 seconds
+Process 455: 0.464586 seconds
+Process 456: 0.464109 seconds
+Process 457: 0.464787 seconds
+Process 458: 0.464192 seconds
+Process 459: 0.464182 seconds
+Process 460: 0.464160 seconds
+Process 461: 0.464669 seconds
+Process 462: 0.464240 seconds
+Process 463: 0.464166 seconds
+Process 464: 0.464764 seconds
+Process 465: 0.464369 seconds
+Process 466: 0.464092 seconds
+Process 467: 0.463943 seconds
+Process 468: 0.464558 seconds
+Process 469: 0.464038 seconds
+Process 470: 0.464047 seconds
+Process 471: 0.463964 seconds
+Process 472: 0.464346 seconds
+Process 473: 0.464188 seconds
+Process 474: 0.464237 seconds
+Process 475: 0.464493 seconds
+Process 476: 0.464575 seconds
+Process 477: 0.464520 seconds
+Process 478: 0.464196 seconds
+Process 479: 0.464602 seconds
+Process 480: 0.464080 seconds
+Process 481: 0.464131 seconds
+Process 482: 0.464598 seconds
+Process 483: 0.464083 seconds
+Process 484: 0.464057 seconds
+Process 485: 0.464540 seconds
+Process 486: 0.464085 seconds
+Process 487: 0.464913 seconds
+Process 488: 0.464253 seconds
+Process 489: 0.464163 seconds
+Process 490: 0.464521 seconds
+Process 491: 0.464241 seconds
+Process 492: 0.464802 seconds
+Process 493: 0.464260 seconds
+Process 494: 0.464118 seconds
+Process 495: 0.464087 seconds
+Process 496: 0.464831 seconds
+Process 497: 0.464560 seconds
+Process 498: 0.464193 seconds
+Process 499: 0.464625 seconds
+Process 500: 0.464032 seconds
+Process 501: 0.464011 seconds
+Process 502: 0.464623 seconds
+Process 503: 0.464204 seconds
+Process 504: 0.464156 seconds
+Process 505: 0.464184 seconds
+Process 506: 0.464059 seconds
+Process 507: 0.464711 seconds
+Process 508: 0.463836 seconds
+Process 509: 0.464187 seconds
+Process 510: 0.464036 seconds
+Process 511: 0.464193 seconds
+====================================
+  Step 0: (-40.0, -40.0, 0.0) elbow: 2
+  Step 1: (-39.0, -39.0, 1.0) elbow: 2
+  Step 2: (-38.0, -38.0, 2.0) elbow: 2
+  Step 3: (-37.0, -37.0, 3.0) elbow: 2
+  Step 4: (-36.0, -36.0, 4.0) elbow: 2
+  Step 5: (-35.0, -35.0, 5.0) elbow: 2
+  Step 6: (-34.0, -34.0, 6.0) elbow: 2
+  Step 7: (-33.0, -33.0, 7.0) elbow: 2
+  Step 8: (-32.0, -32.0, 8.0) elbow: 2
+  Step 9: (-31.0, -31.0, 9.0) elbow: 2
+  Step 10: (-30.0, -30.0, 10.0) elbow: 2
+  Step 11: (-29.0, -29.0, 11.0) elbow: 2
+  Step 12: (-28.0, -28.0, 12.0) elbow: 2
+  Step 13: (-27.0, -27.0, 13.0) elbow: 2
+  Step 14: (-26.0, -26.0, 14.0) elbow: 2
+  Step 15: (-25.0, -25.0, 15.0) elbow: 2
+proc 59 pid 2675902 ppid 2675833
+Generating Graph (100 100 100)
+proc 29 pid 2675872 ppid 2675833
+Generating Graph (100 100 100)
+proc 36 pid 2675879 ppid 2675833
+Generating Graph (100 100 100)
+proc 20 pid 2675863 ppid 2675833
+Generating Graph (100 100 100)
+  Step 16: (-24.0, -24.0, 16.0) elbow: 2
+  Step 17: (-23.0, -23.0, 17.0) elbow: 2
+  Step 18: (-22.0, -22.0, 18.0) elbow: 2
+  Step 19: (-21.0, -21.0, 19.0) elbow: 2
+  Step 20: (-20.0, -20.0, 20.0) elbow: 2
+  Step 21: (-19.0, -19.0, 21.0) elbow: 2
+  Step 22: (-18.0, -18.0, 22.0) elbow: 2
+  Step 23: (-17.0, -17.0, 23.0) elbow: 2
+  Step 24: (-16.0, -16.0, 24.0) elbow: 2
+  Step 25: (-15.0, -15.0, 25.0) elbow: 2
+  Step 26: (-14.0, -14.0, 26.0) elbow: 2
+  Step 27: (-13.0, -13.0, 27.0) elbow: 2
+  Step 28: (-12.0, -12.0, 28.0) elbow: 2
+  Step 29: (-11.0, -11.0, 29.0) elbow: 2
+  Step 30: (-10.0, -10.0, 30.0) elbow: 2
+  Step 31: (-9.0, -9.0, 31.0) elbow: 2
+  Step 32: (-8.0, -8.0, 32.0) elbow: 2
+  Step 33: (-7.0, -7.0, 33.0) elbow: 2
+  Step 34: (-6.0, -6.0, 34.0) elbow: 2
+  Step 35: (-5.0, -5.0, 35.0) elbow: 2
+  Step 36: (-4.0, -4.0, 36.0) elbow: 2
+  Step 37: (-3.0, -3.0, 37.0) elbow: 2
+  Step 38: (-2.0, -2.0, 38.0) elbow: 2
+  Step 39: (-1.0, -1.0, 39.0) elbow: 2
+  Step 40: (0.0, 0.0, 40.0) elbow: 2
+  Step 41: (1.0, 1.0, 41.0) elbow: 2
+  Step 42: (2.0, 2.0, 42.0) elbow: 2
+  Step 43: (3.0, 3.0, 43.0) elbow: 2
+  Step 44: (4.0, 4.0, 44.0) elbow: 2
+  Step 45: (5.0, 5.0, 45.0) elbow: 2
+  Step 46: (6.0, 6.0, 46.0) elbow: 2
+  Step 47: (7.0, 7.0, 47.0) elbow: 2
+  Step 48: (8.0, 8.0, 48.0) elbow: 2
+  Step 49: (9.0, 9.0, 49.0) elbow: 2
+  Step 50: (10.0, 10.0, 50.0) elbow: 2
+  Step 51: (11.0, 11.0, 51.0) elbow: 2
+  Step 52: (12.0, 12.0, 52.0) elbow: 2
+  Step 53: (13.0, 13.0, 53.0) elbow: 2
+  Step 54: (14.0, 14.0, 54.0) elbow: 2
+  Step 55: (15.0, 15.0, 55.0) elbow: 2
+  Step 56: (16.0, 16.0, 56.0) elbow: 2
+  Step 57: (17.0, 17.0, 57.0) elbow: 2
+  Step 58: (18.0, 18.0, 58.0) elbow: 2
+  Step 59: (19.0, 19.0, 59.0) elbow: 2
+  Step 60: (20.0, 20.0, 60.0) elbow: 2
+  Step 61: (21.0, 21.0, 61.0) elbow: 2
+  Step 62: (22.0, 22.0, 62.0) elbow: 2
+  Step 63: (23.0, 23.0, 63.0) elbow: 2
+  Step 64: (24.0, 24.0, 64.0) elbow: 2
+  Step 65: (25.0, 25.0, 65.0) elbow: 2
+  Step 66: (26.0, 26.0, 66.0) elbow: 2
+  Step 67: (27.0, 27.0, 67.0) elbow: 2
+  Step 68: (28.0, 28.0, 68.0) elbow: 2
+  Step 69: (29.0, 29.0, 69.0) elbow: 2
+  Step 70: (30.0, 30.0, 70.0) elbow: 2
+  Step 71: (31.0, 31.0, 71.0) elbow: 2
+  Step 72: (32.0, 32.0, 72.0) elbow: 2
+  Step 73: (33.0, 33.0, 73.0) elbow: 2
+  Step 74: (34.0, 34.0, 74.0) elbow: 2
+  Step 75: (35.0, 35.0, 75.0) elbow: 2
+  Step 76: (36.0, 36.0, 76.0) elbow: 2
+  Step 77: (37.0, 37.0, 77.0) elbow: 2
+  Step 78: (38.0, 38.0, 78.0) elbow: 2
+  Step 79: (39.0, 39.0, 79.0) elbow: 2
+  Step 80: (40.0, 40.0, 80.0) elbow: 2
+  Step 81: (41.0, 41.0, 81.0) elbow: 2
+  Step 82: (41.0, 41.0, 82.0) elbow: 2
+  Step 83: (41.0, 41.0, 83.0) elbow: 2
+  Step 84: (41.0, 41.0, 84.0) elbow: 2
+  Step 85: (40.0, 40.0, 85.0) elbow: 2
+  Step 86: (40.0, 40.0, 86.0) elbow: 2
+  Step 87: (40.0, 40.0, 87.0) elbow: 2
+  Step 88: (40.0, 40.0, 88.0) elbow: 2
+  Step 89: (40.0, 40.0, 89.0) elbow: 2
+  Step 90: (40.0, 40.0, 90.0) elbow: 2
+proc 37 pid 2675880 ppid 2675833
+Generating Graph (100 100 100)
+proc 15 pid 2675858 ppid 2675833
+Generating Graph (100 100 100)
+proc 66 pid 2649439 ppid 2649428
+Generating Graph (100 100 100)
+proc 127 pid 2649500 ppid 2649428
+Generating Graph (100 100 100)
+proc 61 pid 2675904 ppid 2675833
+Generating Graph (100 100 100)
+proc 18 pid 2675861 ppid 2675833
+Generating Graph (100 100 100)
+proc 443 pid 3372082 ppid 3372013
+Generating Graph (100 100 100)
+proc 64 pid 2649437 ppid 2649428
+Generating Graph (100 100 100)
+proc 56 pid 2675899 ppid 2675833
+Generating Graph (100 100 100)
+proc 57 pid 2675900 ppid 2675833
+Generating Graph (100 100 100)
+proc 390 pid 3372029 ppid 3372013
+Generating Graph (100 100 100)
+proc 403 pid 3372042 ppid 3372013
+Generating Graph (100 100 100)
+proc 80 pid 2649453 ppid 2649428
+Generating Graph (100 100 100)
+proc 9 pid 2675852 ppid 2675833
+Generating Graph (100 100 100)
+proc 41 pid 2675884 ppid 2675833
+Generating Graph (100 100 100)
+proc 121 pid 2649494 ppid 2649428
+Generating Graph (100 100 100)
+proc 63 pid 2675906 ppid 2675833
+Generating Graph (100 100 100)
+proc 68 pid 2649441 ppid 2649428
+Generating Graph (100 100 100)
+proc 2 pid 2675845 ppid 2675833
+Generating Graph (100 100 100)
+proc 125 pid 2649498 ppid 2649428
+Generating Graph (100 100 100)
+proc 6 pid 2675849 ppid 2675833
+Generating Graph (100 100 100)
+proc 419 pid 3372058 ppid 3372013
+Generating Graph (100 100 100)
+proc 67 pid 2649440 ppid 2649428
+Generating Graph (100 100 100)
+proc 388 pid 3372027 ppid 3372013
+Generating Graph (100 100 100)
+proc 393 pid 3372032 ppid 3372013
+Generating Graph (100 100 100)
+proc 84 pid 2649457 ppid 2649428
+Generating Graph (100 100 100)
+proc 384 pid 3372023 ppid 3372013
+Generating Graph (100 100 100)
+proc 75 pid 2649448 ppid 2649428
+Generating Graph (100 100 100)
+proc 81 pid 2649454 ppid 2649428
+Generating Graph (100 100 100)
+proc 77 pid 2649450 ppid 2649428
+Generating Graph (100 100 100)
+proc 386 pid 3372025 ppid 3372013
+Generating Graph (100 100 100)
+proc 69 pid 2649442 ppid 2649428
+Generating Graph (100 100 100)
+proc 407 pid 3372046 ppid 3372013
+Generating Graph (100 100 100)
+proc 65 pid 2649438 ppid 2649428
+Generating Graph (100 100 100)
+proc 97 pid 2649470 ppid 2649428
+Generating Graph (100 100 100)
+proc 79 pid 2649452 ppid 2649428
+Generating Graph (100 100 100)
+proc 124 pid 2649497 ppid 2649428
+Generating Graph (100 100 100)
+proc 16 pid 2675859 ppid 2675833
+Generating Graph (100 100 100)
+proc 114 pid 2649487 ppid 2649428
+Generating Graph (100 100 100)
+proc 51 pid 2675894 ppid 2675833
+Generating Graph (100 100 100)
+proc 416 pid 3372055 ppid 3372013
+Generating Graph (100 100 100)
+proc 38 pid 2675881 ppid 2675833
+Generating Graph (100 100 100)
+proc 53 pid 2675896 ppid 2675833
+Generating Graph (100 100 100)
+proc 46 pid 2675889 ppid 2675833
+Generating Graph (100 100 100)
+proc 26 pid 2675869 ppid 2675833
+Generating Graph (100 100 100)
+proc 4 pid 2675847 ppid 2675833
+Generating Graph (100 100 100)
+proc 14 pid 2675857 ppid 2675833
+Generating Graph (100 100 100)
+proc 433 pid 3372072 ppid 3372013
+Generating Graph (100 100 100)
+proc 396 pid 3372035 ppid 3372013
+Generating Graph (100 100 100)
+proc 60 pid 2675903 ppid 2675833
+Generating Graph (100 100 100)
+proc 25 pid 2675868 ppid 2675833
+Generating Graph (100 100 100)
+proc 31 pid 2675874 ppid 2675833
+Generating Graph (100 100 100)
+proc 21 pid 2675864 ppid 2675833
+Generating Graph (100 100 100)
+proc 22 pid 2675865 ppid 2675833
+Generating Graph (100 100 100)
+proc 28 pid 2675871 ppid 2675833
+Generating Graph (100 100 100)
+proc 5 pid 2675848 ppid 2675833
+Generating Graph (100 100 100)
+proc 32 pid 2675875 ppid 2675833
+Generating Graph (100 100 100)
+proc 385 pid 3372024 ppid 3372013
+Generating Graph (100 100 100)
+proc 52 pid 2675895 ppid 2675833
+Generating Graph (100 100 100)
+proc 103 pid 2649476 ppid 2649428
+Generating Graph (100 100 100)
+proc 391 pid 3372030 ppid 3372013
+Generating Graph (100 100 100)
+proc 439 pid 3372078 ppid 3372013
+Generating Graph (100 100 100)
+proc 442 pid 3372081 ppid 3372013
+Generating Graph (100 100 100)
+proc 85 pid 2649458 ppid 2649428
+Generating Graph (100 100 100)
+proc 118 pid 2649491 ppid 2649428
+Generating Graph (100 100 100)
+proc 392 pid 3372031 ppid 3372013
+Generating Graph (100 100 100)
+proc 58 pid 2675901 ppid 2675833
+Generating Graph (100 100 100)
+proc 447 pid 3372086 ppid 3372013
+Generating Graph (100 100 100)
+proc 441 pid 3372080 ppid 3372013
+Generating Graph (100 100 100)
+proc 389 pid 3372028 ppid 3372013
+Generating Graph (100 100 100)
+proc 394 pid 3372033 ppid 3372013
+Generating Graph (100 100 100)
+proc 126 pid 2649499 ppid 2649428
+Generating Graph (100 100 100)
+proc 48 pid 2675891 ppid 2675833
+Generating Graph (100 100 100)
+proc 74 pid 2649447 ppid 2649428
+Generating Graph (100 100 100)
+proc 410 pid 3372049 ppid 3372013
+Generating Graph (100 100 100)
+proc 94 pid 2649467 ppid 2649428
+Generating Graph (100 100 100)
+proc 101 pid 2649474 ppid 2649428
+Generating Graph (100 100 100)
+proc 112 pid 2649485 ppid 2649428
+Generating Graph (100 100 100)
+proc 86 pid 2649459 ppid 2649428
+Generating Graph (100 100 100)
+proc 99 pid 2649472 ppid 2649428
+Generating Graph (100 100 100)
+proc 44 pid 2675887 ppid 2675833
+Generating Graph (100 100 100)
+proc 421 pid 3372060 ppid 3372013
+Generating Graph (100 100 100)
+proc 40 pid 2675883 ppid 2675833
+Generating Graph (100 100 100)
+proc 402 pid 3372041 ppid 3372013
+Generating Graph (100 100 100)
+proc 34 pid 2675877 ppid 2675833
+Generating Graph (100 100 100)
+proc 418 pid 3372057 ppid 3372013
+Generating Graph (100 100 100)
+proc 406 pid 3372045 ppid 3372013
+Generating Graph (100 100 100)
+proc 432 pid 3372071 ppid 3372013
+Generating Graph (100 100 100)
+proc 23 pid 2675866 ppid 2675833
+Generating Graph (100 100 100)
+proc 426 pid 3372065 ppid 3372013
+Generating Graph (100 100 100)
+proc 42 pid 2675885 ppid 2675833
+Generating Graph (100 100 100)
+proc 427 pid 3372066 ppid 3372013
+Generating Graph (100 100 100)
+proc 7 pid 2675850 ppid 2675833
+Generating Graph (100 100 100)
+proc 425 pid 3372064 ppid 3372013
+Generating Graph (100 100 100)
+proc 440 pid 3372079 ppid 3372013
+Generating Graph (100 100 100)
+proc 49 pid 2675892 ppid 2675833
+Generating Graph (100 100 100)
+proc 113 pid 2649486 ppid 2649428
+Generating Graph (100 100 100)
+proc 62 pid 2675905 ppid 2675833
+Generating Graph (100 100 100)
+proc 8 pid 2675851 ppid 2675833
+Generating Graph (100 100 100)
+proc 30 pid 2675873 ppid 2675833
+Generating Graph (100 100 100)
+proc 45 pid 2675888 ppid 2675833
+Generating Graph (100 100 100)
+proc 313 pid 2676205 ppid 2676138
+Generating Graph (100 100 100)
+proc 12 pid 2675855 ppid 2675833
+Generating Graph (100 100 100)
+proc 33 pid 2675876 ppid 2675833
+Generating Graph (100 100 100)
+proc 55 pid 2675898 ppid 2675833
+Generating Graph (100 100 100)
+proc 13 pid 2675856 ppid 2675833
+Generating Graph (100 100 100)
+proc 95 pid 2649468 ppid 2649428
+Generating Graph (100 100 100)
+proc 10 pid 2675853 ppid 2675833
+Generating Graph (100 100 100)
+proc 319 pid 2676211 ppid 2676138
+Generating Graph (100 100 100)
+proc 381 pid 2512153 ppid 2512082
+Generating Graph (100 100 100)
+proc 35 pid 2675878 ppid 2675833
+Generating Graph (100 100 100)
+proc 92 pid 2649465 ppid 2649428
+Generating Graph (100 100 100)
+proc 43 pid 2675886 ppid 2675833
+Generating Graph (100 100 100)
+proc 256 pid 2676148 ppid 2676138
+Generating Graph (100 100 100)
+proc 50 pid 2675893 ppid 2675833
+Generating Graph (100 100 100)
+proc 54 pid 2675897 ppid 2675833
+Generating Graph (100 100 100)
+proc 47 pid 2675890 ppid 2675833
+Generating Graph (100 100 100)
+proc 3 pid 2675846 ppid 2675833
+Generating Graph (100 100 100)
+proc 24 pid 2675867 ppid 2675833
+Generating Graph (100 100 100)
+proc 19 pid 2675862 ppid 2675833
+Generating Graph (100 100 100)
+proc 11 pid 2675854 ppid 2675833
+Generating Graph (100 100 100)
+proc 1 pid 2675844 ppid 2675833
+Generating Graph (100 100 100)
+proc 17 pid 2675860 ppid 2675833
+Generating Graph (100 100 100)
+proc 27 pid 2675870 ppid 2675833
+Generating Graph (100 100 100)
+proc 116 pid 2649489 ppid 2649428
+Generating Graph (100 100 100)
+proc 76 pid 2649449 ppid 2649428
+Generating Graph (100 100 100)
+proc 89 pid 2649462 ppid 2649428
+Generating Graph (100 100 100)
+proc 120 pid 2649493 ppid 2649428
+Generating Graph (100 100 100)
+proc 87 pid 2649460 ppid 2649428
+Generating Graph (100 100 100)
+proc 73 pid 2649446 ppid 2649428
+Generating Graph (100 100 100)
+proc 104 pid 2649477 ppid 2649428
+Generating Graph (100 100 100)
+proc 276 pid 2676168 ppid 2676138
+Generating Graph (100 100 100)
+proc 105 pid 2649478 ppid 2649428
+Generating Graph (100 100 100)
+proc 377 pid 2512149 ppid 2512082
+Generating Graph (100 100 100)
+proc 78 pid 2649451 ppid 2649428
+Generating Graph (100 100 100)
+proc 88 pid 2649461 ppid 2649428
+Generating Graph (100 100 100)
+proc 108 pid 2649481 ppid 2649428
+Generating Graph (100 100 100)
+proc 383 pid 2512155 ppid 2512082
+Generating Graph (100 100 100)
+proc 83 pid 2649456 ppid 2649428
+Generating Graph (100 100 100)
+proc 93 pid 2649466 ppid 2649428
+Generating Graph (100 100 100)
+proc 262 pid 2676154 ppid 2676138
+Generating Graph (100 100 100)
+proc 98 pid 2649471 ppid 2649428
+Generating Graph (100 100 100)
+proc 72 pid 2649445 ppid 2649428
+Generating Graph (100 100 100)
+proc 279 pid 2676171 ppid 2676138
+Generating Graph (100 100 100)
+proc 268 pid 2676160 ppid 2676138
+Generating Graph (100 100 100)
+proc 300 pid 2676192 ppid 2676138
+Generating Graph (100 100 100)
+proc 39 pid 2675882 ppid 2675833
+Generating Graph (100 100 100)
+proc 71 pid 2649444 ppid 2649428
+Generating Graph (100 100 100)
+proc 445 pid 3372084 ppid 3372013
+Generating Graph (100 100 100)
+proc 96 pid 2649469 ppid 2649428
+Generating Graph (100 100 100)
+proc 322 pid 2512094 ppid 2512082
+Generating Graph (100 100 100)
+proc 376 pid 2512148 ppid 2512082
+Generating Graph (100 100 100)
+proc 420 pid 3372059 ppid 3372013
+Generating Graph (100 100 100)
+proc 372 pid 2512144 ppid 2512082
+Generating Graph (100 100 100)
+proc 379 pid 2512151 ppid 2512082
+Generating Graph (100 100 100)
+proc 106 pid 2649479 ppid 2649428
+Generating Graph (100 100 100)
+proc 109 pid 2649482 ppid 2649428
+Generating Graph (100 100 100)
+proc 110 pid 2649483 ppid 2649428
+Generating Graph (100 100 100)
+proc 70 pid 2649443 ppid 2649428
+Generating Graph (100 100 100)
+proc 263 pid 2676155 ppid 2676138
+Generating Graph (100 100 100)
+proc 368 pid 2512140 ppid 2512082
+Generating Graph (100 100 100)
+proc 320 pid 2512092 ppid 2512082
+Generating Graph (100 100 100)
+proc 438 pid 3372077 ppid 3372013
+Generating Graph (100 100 100)
+proc 309 pid 2676201 ppid 2676138
+Generating Graph (100 100 100)
+proc 278 pid 2676170 ppid 2676138
+Generating Graph (100 100 100)
+proc 115 pid 2649488 ppid 2649428
+Generating Graph (100 100 100)
+proc 117 pid 2649490 ppid 2649428
+Generating Graph (100 100 100)
+proc 123 pid 2649496 ppid 2649428
+Generating Graph (100 100 100)
+proc 100 pid 2649473 ppid 2649428
+Generating Graph (100 100 100)
+proc 90 pid 2649463 ppid 2649428
+Generating Graph (100 100 100)
+proc 119 pid 2649492 ppid 2649428
+Generating Graph (100 100 100)
+proc 326 pid 2512098 ppid 2512082
+Generating Graph (100 100 100)
+proc 315 pid 2676207 ppid 2676138
+Generating Graph (100 100 100)
+proc 301 pid 2676193 ppid 2676138
+Generating Graph (100 100 100)
+proc 288 pid 2676180 ppid 2676138
+Generating Graph (100 100 100)
+proc 317 pid 2676209 ppid 2676138
+Generating Graph (100 100 100)
+proc 435 pid 3372074 ppid 3372013
+Generating Graph (100 100 100)
+proc 348 pid 2512120 ppid 2512082
+Generating Graph (100 100 100)
+proc 412 pid 3372051 ppid 3372013
+Generating Graph (100 100 100)
+proc 397 pid 3372036 ppid 3372013
+Generating Graph (100 100 100)
+proc 304 pid 2676196 ppid 2676138
+Generating Graph (100 100 100)
+proc 417 pid 3372056 ppid 3372013
+Generating Graph (100 100 100)
+proc 277 pid 2676169 ppid 2676138
+Generating Graph (100 100 100)
+proc 107 pid 2649480 ppid 2649428
+Generating Graph (100 100 100)
+proc 91 pid 2649464 ppid 2649428
+Generating Graph (100 100 100)
+proc 369 pid 2512141 ppid 2512082
+Generating Graph (100 100 100)
+proc 413 pid 3372052 ppid 3372013
+Generating Graph (100 100 100)
+proc 400 pid 3372039 ppid 3372013
+Generating Graph (100 100 100)
+proc 324 pid 2512096 ppid 2512082
+Generating Graph (100 100 100)
+proc 367 pid 2512139 ppid 2512082
+Generating Graph (100 100 100)
+proc 351 pid 2512123 ppid 2512082
+Generating Graph (100 100 100)
+proc 444 pid 3372083 ppid 3372013
+Generating Graph (100 100 100)
+proc 408 pid 3372047 ppid 3372013
+Generating Graph (100 100 100)
+proc 316 pid 2676208 ppid 2676138
+Generating Graph (100 100 100)
+proc 122 pid 2649495 ppid 2649428
+Generating Graph (100 100 100)
+proc 274 pid 2676166 ppid 2676138
+Generating Graph (100 100 100)
+proc 290 pid 2676182 ppid 2676138
+Generating Graph (100 100 100)
+proc 275 pid 2676167 ppid 2676138
+Generating Graph (100 100 100)
+proc 283 pid 2676175 ppid 2676138
+Generating Graph (100 100 100)
+proc 82 pid 2649455 ppid 2649428
+Generating Graph (100 100 100)
+proc 370 pid 2512142 ppid 2512082
+Generating Graph (100 100 100)
+proc 415 pid 3372054 ppid 3372013
+Generating Graph (100 100 100)
+proc 395 pid 3372034 ppid 3372013
+Generating Graph (100 100 100)
+proc 398 pid 3372037 ppid 3372013
+Generating Graph (100 100 100)
+proc 346 pid 2512118 ppid 2512082
+Generating Graph (100 100 100)
+proc 352 pid 2512124 ppid 2512082
+Generating Graph (100 100 100)
+proc 422 pid 3372061 ppid 3372013
+Generating Graph (100 100 100)
+proc 358 pid 2512130 ppid 2512082
+Generating Graph (100 100 100)
+proc 409 pid 3372048 ppid 3372013
+Generating Graph (100 100 100)
+proc 424 pid 3372063 ppid 3372013
+Generating Graph (100 100 100)
+proc 340 pid 2512112 ppid 2512082
+Generating Graph (100 100 100)
+proc 341 pid 2512113 ppid 2512082
+Generating Graph (100 100 100)
+proc 325 pid 2512097 ppid 2512082
+Generating Graph (100 100 100)
+proc 289 pid 2676181 ppid 2676138
+Generating Graph (100 100 100)
+proc 350 pid 2512122 ppid 2512082
+Generating Graph (100 100 100)
+proc 371 pid 2512143 ppid 2512082
+Generating Graph (100 100 100)
+proc 430 pid 3372069 ppid 3372013
+Generating Graph (100 100 100)
+proc 382 pid 2512154 ppid 2512082
+Generating Graph (100 100 100)
+proc 335 pid 2512107 ppid 2512082
+Generating Graph (100 100 100)
+proc 446 pid 3372085 ppid 3372013
+Generating Graph (100 100 100)
+proc 332 pid 2512104 ppid 2512082
+Generating Graph (100 100 100)
+proc 373 pid 2512145 ppid 2512082
+Generating Graph (100 100 100)
+proc 353 pid 2512125 ppid 2512082
+Generating Graph (100 100 100)
+proc 333 pid 2512105 ppid 2512082
+Generating Graph (100 100 100)
+proc 328 pid 2512100 ppid 2512082
+Generating Graph (100 100 100)
+proc 337 pid 2512109 ppid 2512082
+Generating Graph (100 100 100)
+proc 102 pid 2649475 ppid 2649428
+Generating Graph (100 100 100)
+proc 318 pid 2676210 ppid 2676138
+Generating Graph (100 100 100)
+proc 375 pid 2512147 ppid 2512082
+Generating Graph (100 100 100)
+proc 365 pid 2512137 ppid 2512082
+Generating Graph (100 100 100)
+proc 436 pid 3372075 ppid 3372013
+Generating Graph (100 100 100)
+proc 334 pid 2512106 ppid 2512082
+Generating Graph (100 100 100)
+proc 361 pid 2512133 ppid 2512082
+Generating Graph (100 100 100)
+proc 355 pid 2512127 ppid 2512082
+Generating Graph (100 100 100)
+proc 360 pid 2512132 ppid 2512082
+Generating Graph (100 100 100)
+proc 378 pid 2512150 ppid 2512082
+Generating Graph (100 100 100)
+proc 339 pid 2512111 ppid 2512082
+Generating Graph (100 100 100)
+proc 342 pid 2512114 ppid 2512082
+Generating Graph (100 100 100)
+proc 344 pid 2512116 ppid 2512082
+Generating Graph (100 100 100)
+proc 356 pid 2512128 ppid 2512082
+Generating Graph (100 100 100)
+proc 357 pid 2512129 ppid 2512082
+Generating Graph (100 100 100)
+proc 343 pid 2512115 ppid 2512082
+Generating Graph (100 100 100)
+proc 363 pid 2512135 ppid 2512082
+Generating Graph (100 100 100)
+proc 380 pid 2512152 ppid 2512082
+Generating Graph (100 100 100)
+proc 374 pid 2512146 ppid 2512082
+Generating Graph (100 100 100)
+proc 349 pid 2512121 ppid 2512082
+Generating Graph (100 100 100)
+proc 347 pid 2512119 ppid 2512082
+Generating Graph (100 100 100)
+proc 321 pid 2512093 ppid 2512082
+Generating Graph (100 100 100)
+proc 338 pid 2512110 ppid 2512082
+Generating Graph (100 100 100)
+proc 411 pid 3372050 ppid 3372013
+Generating Graph (100 100 100)
+proc 329 pid 2512101 ppid 2512082
+Generating Graph (100 100 100)
+proc 431 pid 3372070 ppid 3372013
+Generating Graph (100 100 100)
+proc 387 pid 3372026 ppid 3372013
+Generating Graph (100 100 100)
+proc 437 pid 3372076 ppid 3372013
+Generating Graph (100 100 100)
+proc 405 pid 3372044 ppid 3372013
+Generating Graph (100 100 100)
+proc 404 pid 3372043 ppid 3372013
+Generating Graph (100 100 100)
+proc 330 pid 2512102 ppid 2512082
+Generating Graph (100 100 100)
+proc 366 pid 2512138 ppid 2512082
+Generating Graph (100 100 100)
+proc 362 pid 2512134 ppid 2512082
+Generating Graph (100 100 100)
+proc 336 pid 2512108 ppid 2512082
+Generating Graph (100 100 100)
+proc 354 pid 2512126 ppid 2512082
+Generating Graph (100 100 100)
+proc 434 pid 3372073 ppid 3372013
+Generating Graph (100 100 100)
+proc 345 pid 2512117 ppid 2512082
+Generating Graph (100 100 100)
+proc 401 pid 3372040 ppid 3372013
+Generating Graph (100 100 100)
+proc 429 pid 3372068 ppid 3372013
+Generating Graph (100 100 100)
+proc 414 pid 3372053 ppid 3372013
+Generating Graph (100 100 100)
+proc 428 pid 3372067 ppid 3372013
+Generating Graph (100 100 100)
+proc 323 pid 2512095 ppid 2512082
+Generating Graph (100 100 100)
+proc 327 pid 2512099 ppid 2512082
+Generating Graph (100 100 100)
+proc 331 pid 2512103 ppid 2512082
+Generating Graph (100 100 100)
+proc 364 pid 2512136 ppid 2512082
+Generating Graph (100 100 100)
+proc 399 pid 3372038 ppid 3372013
+Generating Graph (100 100 100)
+proc 187 pid 2449917 ppid 2449848
+Generating Graph (100 100 100)
+proc 128 pid 2449858 ppid 2449848
+Generating Graph (100 100 100)
+proc 185 pid 2449915 ppid 2449848
+Generating Graph (100 100 100)
+proc 111 pid 2649484 ppid 2649428
+Generating Graph (100 100 100)
+proc 158 pid 2449888 ppid 2449848
+Generating Graph (100 100 100)
+proc 179 pid 2449909 ppid 2449848
+Generating Graph (100 100 100)
+proc 142 pid 2449872 ppid 2449848
+Generating Graph (100 100 100)
+proc 265 pid 2676157 ppid 2676138
+Generating Graph (100 100 100)
+proc 191 pid 2449921 ppid 2449848
+Generating Graph (100 100 100)
+proc 129 pid 2449859 ppid 2449848
+Generating Graph (100 100 100)
+proc 292 pid 2676184 ppid 2676138
+Generating Graph (100 100 100)
+proc 144 pid 2449874 ppid 2449848
+Generating Graph (100 100 100)
+proc 164 pid 2449894 ppid 2449848
+Generating Graph (100 100 100)
+proc 147 pid 2449877 ppid 2449848
+Generating Graph (100 100 100)
+proc 166 pid 2449896 ppid 2449848
+Generating Graph (100 100 100)
+proc 189 pid 2449919 ppid 2449848
+Generating Graph (100 100 100)
+proc 186 pid 2449916 ppid 2449848
+Generating Graph (100 100 100)
+proc 157 pid 2449887 ppid 2449848
+Generating Graph (100 100 100)
+proc 130 pid 2449860 ppid 2449848
+Generating Graph (100 100 100)
+proc 133 pid 2449863 ppid 2449848
+Generating Graph (100 100 100)
+proc 140 pid 2449870 ppid 2449848
+Generating Graph (100 100 100)
+proc 136 pid 2449866 ppid 2449848
+Generating Graph (100 100 100)
+proc 132 pid 2449862 ppid 2449848
+Generating Graph (100 100 100)
+proc 155 pid 2449885 ppid 2449848
+Generating Graph (100 100 100)
+proc 173 pid 2449903 ppid 2449848
+Generating Graph (100 100 100)
+proc 134 pid 2449864 ppid 2449848
+Generating Graph (100 100 100)
+proc 154 pid 2449884 ppid 2449848
+Generating Graph (100 100 100)
+proc 183 pid 2449913 ppid 2449848
+Generating Graph (100 100 100)
+proc 181 pid 2449911 ppid 2449848
+Generating Graph (100 100 100)
+proc 165 pid 2449895 ppid 2449848
+Generating Graph (100 100 100)
+proc 150 pid 2449880 ppid 2449848
+Generating Graph (100 100 100)
+proc 156 pid 2449886 ppid 2449848
+Generating Graph (100 100 100)
+proc 138 pid 2449868 ppid 2449848
+Generating Graph (100 100 100)
+Path complete with 91 steps
+Finished Graph Solve
+Target Vertex   =  3636362 (2)
+Target Distance 90.00 
+Starting Vertex = 4042 (2)
+proc 159 pid 2449889 ppid 2449848
+Generating Graph (100 100 100)
+proc 137 pid 2449867 ppid 2449848
+Generating Graph (100 100 100)
+proc 149 pid 2449879 ppid 2449848
+Generating Graph (100 100 100)
+proc 359 pid 2512131 ppid 2512082
+Generating Graph (100 100 100)
+proc 153 pid 2449883 ppid 2449848
+Generating Graph (100 100 100)
+proc 146 pid 2449876 ppid 2449848
+Generating Graph (100 100 100)
+proc 177 pid 2449907 ppid 2449848
+Generating Graph (100 100 100)
+proc 145 pid 2449875 ppid 2449848
+Generating Graph (100 100 100)
+proc 180 pid 2449910 ppid 2449848
+Generating Graph (100 100 100)
+proc 151 pid 2449881 ppid 2449848
+Generating Graph (100 100 100)
+proc 168 pid 2449898 ppid 2449848
+Generating Graph (100 100 100)
+proc 169 pid 2449899 ppid 2449848
+Generating Graph (100 100 100)
+proc 161 pid 2449891 ppid 2449848
+Generating Graph (100 100 100)
+proc 188 pid 2449918 ppid 2449848
+Generating Graph (100 100 100)
+proc 152 pid 2449882 ppid 2449848
+Generating Graph (100 100 100)
+proc 148 pid 2449878 ppid 2449848
+Generating Graph (100 100 100)
+proc 182 pid 2449912 ppid 2449848
+Generating Graph (100 100 100)
+proc 163 pid 2449893 ppid 2449848
+Generating Graph (100 100 100)
+proc 160 pid 2449890 ppid 2449848
+Generating Graph (100 100 100)
+proc 184 pid 2449914 ppid 2449848
+Generating Graph (100 100 100)
+proc 174 pid 2449904 ppid 2449848
+Generating Graph (100 100 100)
+proc 190 pid 2449920 ppid 2449848
+Generating Graph (100 100 100)
+proc 162 pid 2449892 ppid 2449848
+Generating Graph (100 100 100)
+proc 176 pid 2449906 ppid 2449848
+Generating Graph (100 100 100)
+proc 141 pid 2449871 ppid 2449848
+Generating Graph (100 100 100)
+proc 178 pid 2449908 ppid 2449848
+Generating Graph (100 100 100)
+proc 171 pid 2449901 ppid 2449848
+Generating Graph (100 100 100)
+proc 135 pid 2449865 ppid 2449848
+Generating Graph (100 100 100)
+proc 131 pid 2449861 ppid 2449848
+Generating Graph (100 100 100)
+proc 139 pid 2449869 ppid 2449848
+Generating Graph (100 100 100)
+proc 175 pid 2449905 ppid 2449848
+Generating Graph (100 100 100)
+proc 172 pid 2449902 ppid 2449848
+Generating Graph (100 100 100)
+proc 170 pid 2449900 ppid 2449848
+Generating Graph (100 100 100)
+proc 253 pid 997194 ppid 997123
+Generating Graph (100 100 100)
+proc 245 pid 997186 ppid 997123
+Generating Graph (100 100 100)
+proc 194 pid 997135 ppid 997123
+Generating Graph (100 100 100)
+proc 198 pid 997139 ppid 997123
+Generating Graph (100 100 100)
+proc 255 pid 997196 ppid 997123
+Generating Graph (100 100 100)
+proc 251 pid 997192 ppid 997123
+Generating Graph (100 100 100)
+proc 202 pid 997143 ppid 997123
+Generating Graph (100 100 100)
+proc 167 pid 2449897 ppid 2449848
+Generating Graph (100 100 100)
+proc 192 pid 997133 ppid 997123
+Generating Graph (100 100 100)
+proc 196 pid 997137 ppid 997123
+Generating Graph (100 100 100)
+proc 200 pid 997141 ppid 997123
+Generating Graph (100 100 100)
+proc 214 pid 997155 ppid 997123
+Generating Graph (100 100 100)
+proc 249 pid 997190 ppid 997123
+Generating Graph (100 100 100)
+proc 243 pid 997184 ppid 997123
+Generating Graph (100 100 100)
+proc 227 pid 997168 ppid 997123
+Generating Graph (100 100 100)
+proc 250 pid 997191 ppid 997123
+Generating Graph (100 100 100)
+proc 254 pid 997195 ppid 997123
+Generating Graph (100 100 100)
+proc 234 pid 997175 ppid 997123
+Generating Graph (100 100 100)
+proc 218 pid 997159 ppid 997123
+Generating Graph (100 100 100)
+proc 204 pid 997145 ppid 997123
+Generating Graph (100 100 100)
+proc 235 pid 997176 ppid 997123
+Generating Graph (100 100 100)
+proc 208 pid 997149 ppid 997123
+Generating Graph (100 100 100)
+proc 233 pid 997174 ppid 997123
+Generating Graph (100 100 100)
+proc 423 pid 3372062 ppid 3372013
+Generating Graph (100 100 100)
+proc 236 pid 997177 ppid 997123
+Generating Graph (100 100 100)
+proc 241 pid 997182 ppid 997123
+Generating Graph (100 100 100)
+proc 240 pid 997181 ppid 997123
+Generating Graph (100 100 100)
+proc 220 pid 997161 ppid 997123
+Generating Graph (100 100 100)
+proc 225 pid 997166 ppid 997123
+Generating Graph (100 100 100)
+proc 252 pid 997193 ppid 997123
+Generating Graph (100 100 100)
+proc 212 pid 997153 ppid 997123
+Generating Graph (100 100 100)
+proc 247 pid 997188 ppid 997123
+Generating Graph (100 100 100)
+proc 222 pid 997163 ppid 997123
+Generating Graph (100 100 100)
+proc 207 pid 997148 ppid 997123
+Generating Graph (100 100 100)
+proc 239 pid 997180 ppid 997123
+Generating Graph (100 100 100)
+proc 237 pid 997178 ppid 997123
+Generating Graph (100 100 100)
+proc 229 pid 997170 ppid 997123
+Generating Graph (100 100 100)
+proc 230 pid 997171 ppid 997123
+Generating Graph (100 100 100)
+proc 221 pid 997162 ppid 997123
+Generating Graph (100 100 100)
+proc 285 pid 2676177 ppid 2676138
+Generating Graph (100 100 100)
+proc 199 pid 997140 ppid 997123
+Generating Graph (100 100 100)
+proc 201 pid 997142 ppid 997123
+Generating Graph (100 100 100)
+proc 206 pid 997147 ppid 997123
+Generating Graph (100 100 100)
+proc 213 pid 997154 ppid 997123
+Generating Graph (100 100 100)
+proc 226 pid 997167 ppid 997123
+Generating Graph (100 100 100)
+proc 242 pid 997183 ppid 997123
+Generating Graph (100 100 100)
+proc 209 pid 997150 ppid 997123
+Generating Graph (100 100 100)
+proc 219 pid 997160 ppid 997123
+Generating Graph (100 100 100)
+proc 197 pid 997138 ppid 997123
+Generating Graph (100 100 100)
+proc 193 pid 997134 ppid 997123
+Generating Graph (100 100 100)
+proc 216 pid 997157 ppid 997123
+Generating Graph (100 100 100)
+proc 238 pid 997179 ppid 997123
+Generating Graph (100 100 100)
+proc 215 pid 997156 ppid 997123
+Generating Graph (100 100 100)
+proc 223 pid 997164 ppid 997123
+Generating Graph (100 100 100)
+proc 224 pid 997165 ppid 997123
+Generating Graph (100 100 100)
+proc 244 pid 997185 ppid 997123
+Generating Graph (100 100 100)
+proc 217 pid 997158 ppid 997123
+Generating Graph (100 100 100)
+proc 291 pid 2676183 ppid 2676138
+Generating Graph (100 100 100)
+proc 195 pid 997136 ppid 997123
+Generating Graph (100 100 100)
+proc 293 pid 2676185 ppid 2676138
+Generating Graph (100 100 100)
+proc 246 pid 997187 ppid 997123
+Generating Graph (100 100 100)
+proc 203 pid 997144 ppid 997123
+Generating Graph (100 100 100)
+proc 205 pid 997146 ppid 997123
+Generating Graph (100 100 100)
+proc 248 pid 997189 ppid 997123
+Generating Graph (100 100 100)
+proc 211 pid 997152 ppid 997123
+Generating Graph (100 100 100)
+proc 210 pid 997151 ppid 997123
+Generating Graph (100 100 100)
+proc 295 pid 2676187 ppid 2676138
+Generating Graph (100 100 100)
+proc 232 pid 997173 ppid 997123
+Generating Graph (100 100 100)
+proc 228 pid 997169 ppid 997123
+Generating Graph (100 100 100)
+proc 311 pid 2676203 ppid 2676138
+Generating Graph (100 100 100)
+proc 287 pid 2676179 ppid 2676138
+Generating Graph (100 100 100)
+proc 272 pid 2676164 ppid 2676138
+Generating Graph (100 100 100)
+proc 269 pid 2676161 ppid 2676138
+Generating Graph (100 100 100)
+proc 505 pid 2616778 ppid 2616712
+Generating Graph (100 100 100)
+proc 507 pid 2616780 ppid 2616712
+Generating Graph (100 100 100)
+proc 454 pid 2616727 ppid 2616712
+Generating Graph (100 100 100)
+proc 143 pid 2449873 ppid 2449848
+Generating Graph (100 100 100)
+proc 449 pid 2616722 ppid 2616712
+Generating Graph (100 100 100)
+proc 509 pid 2616782 ppid 2616712
+Generating Graph (100 100 100)
+proc 448 pid 2616721 ppid 2616712
+Generating Graph (100 100 100)
+proc 511 pid 2616784 ppid 2616712
+Generating Graph (100 100 100)
+proc 510 pid 2616783 ppid 2616712
+Generating Graph (100 100 100)
+proc 231 pid 997172 ppid 997123
+Generating Graph (100 100 100)
+proc 450 pid 2616723 ppid 2616712
+Generating Graph (100 100 100)
+proc 452 pid 2616725 ppid 2616712
+Generating Graph (100 100 100)
+proc 456 pid 2616729 ppid 2616712
+Generating Graph (100 100 100)
+proc 465 pid 2616738 ppid 2616712
+Generating Graph (100 100 100)
+proc 501 pid 2616774 ppid 2616712
+Generating Graph (100 100 100)
+proc 498 pid 2616771 ppid 2616712
+Generating Graph (100 100 100)
+proc 462 pid 2616735 ppid 2616712
+Generating Graph (100 100 100)
+proc 470 pid 2616743 ppid 2616712
+Generating Graph (100 100 100)
+proc 264 pid 2676156 ppid 2676138
+Generating Graph (100 100 100)
+proc 459 pid 2616732 ppid 2616712
+Generating Graph (100 100 100)
+proc 503 pid 2616776 ppid 2616712
+Generating Graph (100 100 100)
+proc 485 pid 2616758 ppid 2616712
+Generating Graph (100 100 100)
+proc 460 pid 2616733 ppid 2616712
+Generating Graph (100 100 100)
+proc 499 pid 2616772 ppid 2616712
+Generating Graph (100 100 100)
+proc 496 pid 2616769 ppid 2616712
+Generating Graph (100 100 100)
+proc 489 pid 2616762 ppid 2616712
+Generating Graph (100 100 100)
+proc 500 pid 2616773 ppid 2616712
+Generating Graph (100 100 100)
+proc 476 pid 2616749 ppid 2616712
+Generating Graph (100 100 100)
+proc 497 pid 2616770 ppid 2616712
+Generating Graph (100 100 100)
+proc 508 pid 2616781 ppid 2616712
+Generating Graph (100 100 100)
+proc 451 pid 2616724 ppid 2616712
+Generating Graph (100 100 100)
+proc 461 pid 2616734 ppid 2616712
+Generating Graph (100 100 100)
+proc 486 pid 2616759 ppid 2616712
+Generating Graph (100 100 100)
+proc 492 pid 2616765 ppid 2616712
+Generating Graph (100 100 100)
+proc 261 pid 2676153 ppid 2676138
+Generating Graph (100 100 100)
+proc 466 pid 2616739 ppid 2616712
+Generating Graph (100 100 100)
+proc 493 pid 2616766 ppid 2616712
+Generating Graph (100 100 100)
+proc 506 pid 2616779 ppid 2616712
+Generating Graph (100 100 100)
+proc 502 pid 2616775 ppid 2616712
+Generating Graph (100 100 100)
+proc 478 pid 2616751 ppid 2616712
+Generating Graph (100 100 100)
+proc 468 pid 2616741 ppid 2616712
+Generating Graph (100 100 100)
+proc 469 pid 2616742 ppid 2616712
+Generating Graph (100 100 100)
+proc 477 pid 2616750 ppid 2616712
+Generating Graph (100 100 100)
+proc 464 pid 2616737 ppid 2616712
+Generating Graph (100 100 100)
+proc 458 pid 2616731 ppid 2616712
+Generating Graph (100 100 100)
+Starting Graph Search:
+starting Vertex owned by process 458
+Graph Search using 4 (2) variations
+Starting Vertex = 4042 (2)
+Target Vertex   =  3636362 (2)
+Target Position (90 90 90)
+Target Position relative to robot base (40.0 40.0 90.0)
+Starting Position (10 10 0)
+Travel Distance = 144.57
+
+proc 453 pid 2616726 ppid 2616712
+Generating Graph (100 100 100)
+proc 480 pid 2616753 ppid 2616712
+Generating Graph (100 100 100)
+proc 455 pid 2616728 ppid 2616712
+Generating Graph (100 100 100)
+proc 314 pid 2676206 ppid 2676138
+Generating Graph (100 100 100)
+proc 457 pid 2616730 ppid 2616712
+Generating Graph (100 100 100)
+proc 482 pid 2616755 ppid 2616712
+Generating Graph (100 100 100)
+proc 491 pid 2616764 ppid 2616712
+Generating Graph (100 100 100)
+proc 471 pid 2616744 ppid 2616712
+Generating Graph (100 100 100)
+proc 479 pid 2616752 ppid 2616712
+Generating Graph (100 100 100)
+proc 490 pid 2616763 ppid 2616712
+Generating Graph (100 100 100)
+proc 472 pid 2616745 ppid 2616712
+Generating Graph (100 100 100)
+proc 488 pid 2616761 ppid 2616712
+Generating Graph (100 100 100)
+proc 483 pid 2616756 ppid 2616712
+Generating Graph (100 100 100)
+proc 494 pid 2616767 ppid 2616712
+Generating Graph (100 100 100)
+proc 484 pid 2616757 ppid 2616712
+Generating Graph (100 100 100)
+proc 475 pid 2616748 ppid 2616712
+Generating Graph (100 100 100)
+proc 294 pid 2676186 ppid 2676138
+Generating Graph (100 100 100)
+proc 297 pid 2676189 ppid 2676138
+Generating Graph (100 100 100)
+proc 467 pid 2616740 ppid 2616712
+Generating Graph (100 100 100)
+proc 474 pid 2616747 ppid 2616712
+Generating Graph (100 100 100)
+proc 504 pid 2616777 ppid 2616712
+Generating Graph (100 100 100)
+proc 481 pid 2616754 ppid 2616712
+Generating Graph (100 100 100)
+proc 473 pid 2616746 ppid 2616712
+Generating Graph (100 100 100)
+proc 463 pid 2616736 ppid 2616712
+Generating Graph (100 100 100)
+proc 310 pid 2676202 ppid 2676138
+Generating Graph (100 100 100)
+proc 307 pid 2676199 ppid 2676138
+Generating Graph (100 100 100)
+proc 299 pid 2676191 ppid 2676138
+Generating Graph (100 100 100)
+proc 487 pid 2616760 ppid 2616712
+Generating Graph (100 100 100)
+proc 267 pid 2676159 ppid 2676138
+Generating Graph (100 100 100)
+proc 305 pid 2676197 ppid 2676138
+Generating Graph (100 100 100)
+proc 257 pid 2676149 ppid 2676138
+Generating Graph (100 100 100)
+proc 282 pid 2676174 ppid 2676138
+Generating Graph (100 100 100)
+proc 273 pid 2676165 ppid 2676138
+Generating Graph (100 100 100)
+proc 280 pid 2676172 ppid 2676138
+Generating Graph (100 100 100)
+proc 259 pid 2676151 ppid 2676138
+Generating Graph (100 100 100)
+proc 286 pid 2676178 ppid 2676138
+Generating Graph (100 100 100)
+proc 266 pid 2676158 ppid 2676138
+Generating Graph (100 100 100)
+proc 298 pid 2676190 ppid 2676138
+Generating Graph (100 100 100)
+proc 306 pid 2676198 ppid 2676138
+Generating Graph (100 100 100)
+proc 281 pid 2676173 ppid 2676138
+Generating Graph (100 100 100)
+proc 258 pid 2676150 ppid 2676138
+Generating Graph (100 100 100)
+proc 260 pid 2676152 ppid 2676138
+Generating Graph (100 100 100)
+proc 312 pid 2676204 ppid 2676138
+Generating Graph (100 100 100)
+proc 303 pid 2676195 ppid 2676138
+Generating Graph (100 100 100)
+proc 302 pid 2676194 ppid 2676138
+Generating Graph (100 100 100)
+proc 284 pid 2676176 ppid 2676138
+Generating Graph (100 100 100)
+proc 308 pid 2676200 ppid 2676138
+Generating Graph (100 100 100)
+proc 270 pid 2676162 ppid 2676138
+Generating Graph (100 100 100)
+proc 271 pid 2676163 ppid 2676138
+Generating Graph (100 100 100)
+proc 296 pid 2676188 ppid 2676138
+Generating Graph (100 100 100)
+proc 495 pid 2616768 ppid 2616712
+Generating Graph (100 100 100)

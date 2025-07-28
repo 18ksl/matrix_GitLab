@@ -26,6 +26,7 @@ find_package(ruckig REQUIRED)
 
 add_executable(gridtransform src/gridtransform_bcr.cpp)
 ament_target_dependencies(gridtransform rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros hpc_comm)
+target_link_libraries(gridtransform hpc_comm::HPCcommon hpc_comm::HPCcollision hpc_comm::RTPGHPC)
 
 add_executable(transform_pub src/transform_pub.cpp)
 ament_target_dependencies(transform_pub rclcpp geometry_msgs)
@@ -88,15 +89,7 @@ target_include_directories(
         include/vicontransformpub_cpp
         ${EIGEN3_INCLUDE_DIRS}
 	${tf2_ros_INCLUDE_DIRS}
-)
-
-target_include_directories(
-	gridtransform
-        PUBLIC
-        include
-        include/vicontransformpub_cpp
-        ${EIGEN3_INCLUDE_DIRS}
-	${tf2_ros_INCLUDE_DIRS}
+	${hpc_comm_INCLUDE_DIRS}
 )
 
 install(TARGETS

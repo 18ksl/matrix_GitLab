@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "main.h": "c",
+        "pathgen.h": "c"
+    },
+    "cmake.sourceDirectory": "/home/klach/Documents/RTPGHPC/hpc"
+}

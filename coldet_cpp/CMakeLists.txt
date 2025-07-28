@@ -21,6 +21,15 @@ find_package(rosidl_default_generators REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(hpc_comm REQUIRED)
 
+# link_directories(
+# 	/usr/local/lib/
+# 	)
+#   include_directories(
+#     /usr/local/include/
+#     ${CMAKE_INSTALL_PREFIX}/lib
+#     ${CMAKE_CURRENT_SOURCE_DIR}../RTPGHPC/libcomm/include
+#     )
+
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -42,9 +51,20 @@ ament_target_dependencies(
   "ros2_vicon_cpp"
   "matrix_msgs"
   "Eigen3"
-  "hpc_comm"
+  hpc_comm
 )
 
+add_executable(hpc_collision_detection src/hpc_collisiondetection.cpp)
+ament_target_dependencies(hpc_collision_detection 
+"rclcpp" 
+"Eigen3" 
+"ros2_vicon_cpp"
+"tf2_ros"
+"geometry_msgs"
+"visualization_msgs"
+"matrix_msgs"
+hpc_comm
+)
 
 # add_executable(kalmanfilter src/kalmanfilter.cpp)
 # ament_target_dependencies(kalmanfilter rclcpp Eigen3 ros2_vicon_cpp visualization_msgs)
@@ -54,6 +74,25 @@ ament_target_dependencies(dart_detector rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros
 
 add_executable(dart_pub src/dart_pub.cpp)
 ament_target_dependencies(dart_pub rclcpp Eigen3 ros2_vicon_cpp geometry_msgs visualization_msgs matrix_msgs)
+
+# Add HPCkin library first
+# add_library(HPCkin ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/analytic_ikin.c)
+# target_include_directories(HPCkin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/include)
+
+# add_library(HPCcommon ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/src/grid.c)
+# target_include_directories(HPCcommon PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/include)
+
+# add_library(HPCcollision ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/src/pathgen/collision.c)
+# target_include_directories(HPCcollision PUBLIC 
+#     ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/hpc/include
+#     ${CMAKE_CURRENT_SOURCE_DIR}/../RTPGHPC/libcomm/include
+# )
+# target_compile_definitions(HPCcollision PUBLIC NO_MPI)
+
+# Link the libraries in the correct order
+# target_link_libraries(HPCkin HPCcommon)
+# target_link_libraries(HPCcollision HPCcommon HPCkin)
+target_link_libraries(hpc_collision_detection hpc_comm::HPCcommon hpc_comm::HPCcollision hpc_comm::RTPGHPC)
 
 # rosidl_target_interfaces(kalmanfilter
 #   ${PROJECT_NAME} "rosidl_typesupport_cpp")
@@ -79,6 +118,7 @@ target_include_directories(
         include
         ${EIGEN3_INCLUDE_DIRS}
         ${tf2_ros_INCLUDE_DIRS} 
+        ${hpc_comm_INCLUDE_DIRS}
 )
 target_include_directories(
 	dart_detector
@@ -86,6 +126,18 @@ target_include_directories(
         include
         ${EIGEN3_INCLUDE_DIRS}
         ${tf2_ros_INCLUDE_DIRS} 
+        ${hpc_comm_INCLUDE_DIRS}
+)
+
+
+
+target_include_directories(
+  hpc_collision_detection
+  PUBLIC
+  include
+  ${EIGEN3_INCLUDE_DIRS}
+  ${tf2_ros_INCLUDE_DIRS}
+  ${hpc_comm_INCLUDE_DIRS}
 )
 
 target_include_directories(
@@ -94,6 +146,7 @@ target_include_directories(
         include
         ${EIGEN3_INCLUDE_DIRS}
         ${tf2_ros_INCLUDE_DIRS} 
+        ${hpc_comm_INCLUDE_DIRS}
 )
 
 # target_include_directories(
@@ -103,8 +156,10 @@ target_include_directories(
 #         ${EIGEN3_INCLUDE_DIRS}
 #         ${tf2_ros_INCLUDE_DIRS} 
 # )
+ament_export_include_directories(include)
+
 install(TARGETS
-  dart_detector dart_pub detector #kalmanfilter 
+  dart_detector dart_pub detector hpc_collision_detection #kalmanfilter 
   DESTINATION lib/${PROJECT_NAME}
   )
 
