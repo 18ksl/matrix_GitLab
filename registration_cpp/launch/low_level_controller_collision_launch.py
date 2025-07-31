@@ -157,11 +157,16 @@ def generate_launch_description():
             executable='mocaptransform_bcr',
             output='screen',
         ),
-        Node(
-            package='coldet_cpp',
-            executable='detector',
-            output='screen',
-        ),
+        # Node(
+        #     package='coldet_cpp',
+        #     executable='hpc_collision_detection',
+        #     output='screen',
+        # ),
+        # Node(
+        #     package='coldet_cpp',
+        #     executable='detector',
+        #     output='screen',
+        # ),
         # Node(
         #     package='coldet_cpp',
         #     executable='dart_pub',

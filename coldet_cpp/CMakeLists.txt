@@ -92,7 +92,7 @@ ament_target_dependencies(dart_pub rclcpp Eigen3 ros2_vicon_cpp geometry_msgs vi
 # Link the libraries in the correct order
 # target_link_libraries(HPCkin HPCcommon)
 # target_link_libraries(HPCcollision HPCcommon HPCkin)
-target_link_libraries(hpc_collision_detection hpc_comm::HPCcommon hpc_comm::HPCcollision hpc_comm::RTPGHPC)
+target_link_libraries(hpc_collision_detection hpc_comm::hpc_comm)
 
 # rosidl_target_interfaces(kalmanfilter
 #   ${PROJECT_NAME} "rosidl_typesupport_cpp")

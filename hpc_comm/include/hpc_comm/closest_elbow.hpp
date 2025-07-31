@@ -18,11 +18,10 @@
 #include <cstdlib>
 #include <cstring>
 
-extern "C" {
-#include "libcomm/defs/coordinates.h"
-}
+// extern "C" {
+#include "libcomm/util/analytic_ikin.h"   // provides get_ikin & kinematic types
+// }
 
-#include "analytic_ikin.h"   // provides get_ikin & kinematic types
 
 #ifndef ELBOW_POSITIONS
 #define ELBOW_POSITIONS 8U

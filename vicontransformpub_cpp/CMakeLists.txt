@@ -26,7 +26,7 @@ find_package(ruckig REQUIRED)
 
 add_executable(gridtransform src/gridtransform_bcr.cpp)
 ament_target_dependencies(gridtransform rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros hpc_comm)
-target_link_libraries(gridtransform hpc_comm::HPCcommon hpc_comm::HPCcollision hpc_comm::RTPGHPC)
+target_link_libraries(gridtransform hpc_comm::hpc_comm)
 
 add_executable(transform_pub src/transform_pub.cpp)
 ament_target_dependencies(transform_pub rclcpp geometry_msgs)

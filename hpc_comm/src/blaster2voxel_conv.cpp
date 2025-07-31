@@ -14,8 +14,6 @@
 #include "visualization_msgs/msg/marker_array.hpp"
 #include "constants.hpp"
 #include "libcomm/util/linalg.h"
-#include "libcomm/defs/coordinates.h"
-#include "libcomm/util/linalg.h"
 
 using namespace std;
 
