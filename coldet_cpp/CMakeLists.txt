@@ -66,6 +66,25 @@ ament_target_dependencies(hpc_collision_detection
 hpc_comm
 )
 
+add_executable(test_p5_broadcaster src/test_P5_bcr.cpp)
+ament_target_dependencies(test_p5_broadcaster 
+"rclcpp"
+"tf2"
+"tf2_ros"
+"geometry_msgs"
+hpc_comm
+)
+
+add_executable(spline_visualizer src/test_ckin_posns.cpp)
+ament_target_dependencies(spline_visualizer 
+"rclcpp"
+"tf2"
+"tf2_ros"
+"visualization_msgs"
+"geometry_msgs"
+hpc_comm
+)
+
 # add_executable(kalmanfilter src/kalmanfilter.cpp)
 # ament_target_dependencies(kalmanfilter rclcpp Eigen3 ros2_vicon_cpp visualization_msgs)
 
@@ -137,7 +156,21 @@ target_include_directories(
   include
   ${EIGEN3_INCLUDE_DIRS}
   ${tf2_ros_INCLUDE_DIRS}
-  ${hpc_comm_INCLUDE_DIRS}
+  ${hpc_comm_INCLUDE_DIRS}  # Add this line
+)
+
+target_include_directories(
+  test_p5_broadcaster
+  PUBLIC
+  include
+  ${tf2_ros_INCLUDE_DIRS}
+)
+
+target_include_directories(
+  spline_visualizer
+  PUBLIC
+  include
+  ${tf2_ros_INCLUDE_DIRS}
 )
 
 target_include_directories(
@@ -159,7 +192,7 @@ target_include_directories(
 ament_export_include_directories(include)
 
 install(TARGETS
-  dart_detector dart_pub detector hpc_collision_detection #kalmanfilter 
+  dart_detector dart_pub detector hpc_collision_detection test_p5_broadcaster spline_visualizer #kalmanfilter 
   DESTINATION lib/${PROJECT_NAME}
   )
 

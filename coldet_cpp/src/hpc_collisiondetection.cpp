@@ -17,6 +17,8 @@
 #include "hpc_comm/constants.hpp"
 extern "C"
 {
+#include "hpc_comm/hpc/pathgen.h"
+#include "libcomm/util/linalg.h"
     // #include "libcomm/util/linalg.h"
 
 // #include "libcomm/structs/grid.h"
@@ -24,7 +26,7 @@ extern "C"
 // #include "libcomm/defs/definitions.h"
 // unsigned int inArm(struct pose *pPose);
 }
-#include "libcomm/util/collision.h"
+#include "hpc_comm/hpc/collision.h"
 using namespace std::chrono_literals;
 
 typedef Eigen::Matrix<double, 2, 1> Vector2f;
@@ -53,409 +55,15 @@ public:
     }
 
 private:
-// inline void map_to_origin(struct pose *pPose)
-// {
-//     /*
-//     * _Summary_:
-//     *   We take the vector represented by each joint to be a vector pointing from the previous joint to 
-//     *   the current joint. So here we take that vector and map it to the origin by subtracting the
-//     *   coordinates of the previous joint from the current joint. Giving us teh spline vectors bound to
-//     *   the origin.
-//     * 
-//     * _Args_:
-//     *   joints:         vector_t pointer to the array of joint vector_ts.
-//     *   num_joints:     unsigned int representing the number of joints in the robot arm
-//     * 
-//     * _Returns_:
-//     *   axis_joints:    vector_t pointer to the array of joint vector_ts mapped to the origin.
-//     */
 
-//     if (pPose == NULL){
-//         fprintf(stderr, "Map to origin pose null\n");
-//         #if !defined NO_MPI
-//         MPI_Abort(MPI_COMM_WORLD, MPI_ERR_NO_MEM);
-//         #endif
-//     }
-
-//     pPose->axis_splines[0] = (vector_t){0, 0, 0};
-
-//     for (unsigned int i = 1; i < N_GIMBALS; i++){
-//         pPose->axis_splines[i-1] = (vector_t){
-//             pPose->splines[i].x - pPose->splines[i - 1].x, 
-//             pPose->splines[i].y - pPose->splines[i - 1].y, 
-//             pPose->splines[i].z - pPose->splines[i - 1].z
-//         };
-//     }
-//     for (int i = 0; i < N_GIMBALS-1; i++){
-//         RCLCPP_INFO(this->get_logger(), "Arm spline in map_to_origin %d: %f %f %f", i, pPose->axis_splines[i].x, pPose->axis_splines[i].y, pPose->axis_splines[i].z);
-//     }
-//     RCLCPP_INFO(this->get_logger(), "--------------------------------");
-
-// }
-
-// inline void get_major_bounds(vector_t *splines, size_t n_splines, struct limits *lims)
-// {
-//     /*
-//     * _Summary_:
-//     *   This function calculates the bounds of the robot arm. The bounds are the minimum and maximum values
-//     *   of x, y, and z for the arm. The bounds are calculated by taking the minimum and maximum values of
-//     *   x, y, and z for the arm and subtracting the radius of the arm to the minimum value and adding the
-//     *   radius from the maximum value.
-//     * 
-//     * _Args_:
-//     *   splines:    vector_t pointer to the array of joint vector_ts mapped to the origin.
-//     *   radius:     unsigned int representing the radius of the robot arm.
-//     *   num_joints: unsigned int representing the number of joints in the robot arm
-//     * 
-//     * _Returns_:
-//     *   bounds:     double pointer to the array of bounds of length 6.
-//     */
-
-//     lims->max.x = splines[0].x;   // max_x
-//     lims->min.x = splines[0].x;   // min_x
-//     lims->max.y = splines[0].y;   // max_y
-//     lims->min.y = splines[0].y;   // min_y
-//     lims->max.z = splines[0].z;   // max_z
-//     lims->min.z = splines[0].z;   // min_z
-
-//     for (unsigned int i = 0; i < n_splines; i++)
-//     {
-//         // Find the minimum and maximum values of x, y, and z for the arm
-//         if (splines[i].x < lims->min.x) // min_x
-//             lims->min.x = splines[i].x;
-//         if (splines[i].x > lims->max.x) // max_x
-//             lims->max.x = splines[i].x;
-
-//         if (splines[i].y < lims->min.y) // min_y
-//             lims->min.y = splines[i].y;
-//         if (splines[i].y > lims->max.y) // max_y
-//             lims->max.y = splines[i].y;
-
-//         if (splines[i].z < lims->min.z) // min_z
-//             lims->min.z = splines[i].z;
-//         if (splines[i].z > lims->max.z) // max_z
-//             lims->max.z = splines[i].z;
-//     }
-
-//     // OjO: We might want more padding for the bounds than just the radius
-//     lims->min.x -= RADIUS;
-//     lims->max.x += RADIUS;
-//     lims->min.y -= RADIUS;
-//     lims->max.y += RADIUS;
-//     lims->min.z -= RADIUS;
-//     lims->max.z += RADIUS;
-// }
-
-// inline void get_minor_bounds(struct pose *pPose)
-// {
-//     /*
-//     * _Summary_:
-//     *   This function calculates the bounds for the splines of the arm. The bounds are the minimum and maximum 
-//     *   values of x, y, and z for the splines. The bounds are calculated by taking the minimum and maximum values 
-//     *   of x, y, and z for the arm and subtracting the radius of the arm to the minimum value and adding the
-//     *   radius from the maximum value.
-//     * 
-//     * _Args_:
-//     *   splines:    vector_t pointer to the array of joint vector_ts mapped to the origin.
-//     *   radius:     unsigned int representing the radius of the robot arm.
-//     *   num_joints: unsigned int representing the number of joints in the robot arm
-//     * 
-//     * _Returns_:
-//     *   bounds:     2D double array pointer of shape (number_of_joints - 1)x6.
-//     */
-
-//     // Define the 2D array to hold the bounds of the robot arm
-//     // Rows are the splines and Columns are the bounds of the joints
-//     struct limits *spline_bounds = pPose->minor_limits;
-//     if(!spline_bounds){
-//         fprintf(stderr, "Error allocating memory | Spline Bounds");
-//         #if !defined NO_MPI
-//         MPI_Abort(MPI_COMM_WORLD, MPI_ERR_NO_MEM);
-//         #endif
-//     }
-
-//     for (unsigned int i = 1; i < N_GIMBALS; i++) {   
-//         // Setup splines to check
-//         vector_t current_splines[2];
-//         current_splines[0] = pPose->axis_splines[i - 1];
-//         current_splines[1] = pPose->axis_splines[i];
-//         // Get bounds of splines
-//         get_major_bounds(current_splines, 2, &spline_bounds[i-1]);
-//     }
-
-//     // for (int i = 1; i < N_GIMBALS; i++){
-//     //     pPose->minor_limits[i-1].min = (vector_t){
-//     //         fmin(pPose->splines[i].x, pPose->splines[i - 1].x) - RADIUS, 
-//     //         fmin(pPose->splines[i].y, pPose->splines[i - 1].y) - RADIUS, 
-//     //         fmin(pPose->splines[i].z, pPose->splines[i - 1].z) - RADIUS
-//     //     };
-//     //     pPose->minor_limits[i-1].max = (vector_t){
-//     //         fmax(pPose->splines[i].x, pPose->splines[i - 1].x) + RADIUS, 
-//     //         fmax(pPose->splines[i].y, pPose->splines[i - 1].y) + RADIUS, 
-//     //         fmax(pPose->splines[i].z, pPose->splines[i - 1].z) + RADIUS
-//     //     };
-//     // }
-// }
-
-// void generate_operators(struct pose *pPose)
-// {
-//     /*
-//     * _Summary_:
-//     *   This function generates the operators for the robot arm. The operators are the matrices that
-//     *   rotate the robot arm splines about the axis of the spline.
-//     * 
-//     * _Args_:
-//     *   axis_splines:   vector_t pointer to the array of axis splines.
-//     *   num_joints:     unsigned int representing the number of joints in the robot arm.
-//     * 
-//     * _Returns_:
-//     *   operators:  3D vector_t array pointer of shape (number_of_joints)x3x3.
-//     */
-
-//     matrix_t *operators = pPose->operators;
-//     vector_t * axis_splines = pPose->axis_splines;
-
-//     for (unsigned int i = 1; i < N_GIMBALS; i++){
-
-//         vector_t axis_vec;
-//         vector_t axis_spline_norm;
-//         vector_t u1, u2;
-
-//         // Check if the spline is colinear with the x-axis
-//         if (vec_colinear(axis_splines[i]))
-//         {
-//             axis_vec = (vector_t){0, 1, 0};
-//         }
-//         // else
-//         // {
-//         //     axis_vec = (vector_t){1, 0, 0};
-//         // }
-
-//         // Calculate the cross product of the axis spline and the axis vector
-//         axis_spline_norm = vec_normalize(axis_splines[i]);
-
-//         // u1 = vec_cross(axis_spline_norm, axis_vec);
-//         u1 = (vector_t){axis_spline_norm.y, -axis_spline_norm.x, 0};
-//         u1 = vec_normalize(u1);
-
-//         u2 = vec_cross(axis_spline_norm, u1);
-//         u2 = vec_normalize(u2); // DO I NEED THIS?
-
-//         operators[i-1].x_prime = u1;
-//         operators[i-1].y_prime = u2;
-//         operators[i-1].z_prime = axis_spline_norm;
-
-//     }
-//     // Print the operators
-//     // for (int i = 0; i < N_GIMBALS; i++) {
-//     //     RCLCPP_INFO(this->get_logger(), "Operator %d:", i);
-//     //     RCLCPP_INFO(this->get_logger(), "%f %f %f", operators[i].x_prime.x, operators[i].x_prime.y, operators[i].x_prime.z);
-//     //     RCLCPP_INFO(this->get_logger(), "%f %f %f", operators[i].y_prime.x, operators[i].y_prime.y, operators[i].y_prime.z);
-//     //     RCLCPP_INFO(this->get_logger(), "%f %f %f", operators[i].z_prime.x, operators[i].z_prime.y, operators[i].z_prime.z);
-//     // }
-//     // RCLCPP_INFO(this->get_logger(), "--------------------------------");
-// }
-
-// unsigned int inCylinder(vector_t spline, matrix_t operator_, vector_t point)
-// {
-//     /*
-//     * _Summary_:
-//     *   This function checks if a point is within a cylinder.
-//     * 
-//     * _Args_:
-//     *   spline:     vector_t structure representing the spline of the robot arm.
-//     *   operator_:   vector_t pointer to the columns of the operators for the current spline of the robot arm.
-//     *   point:      vector_t structure representing the point to check if it is within the cylinder.
-//     *   radius:     unsigned int representing the radius of the robot arm.
-//     * 
-//     * _Returns_:
-//     *   int: unsigned int representing if the point is within the cylinder.
-//     */
-
-//     vector_t new_basis_point = mat_dot(operator_, point);
-    
-//     double spline_length = vec_norm(spline);
-//     double cyl = (new_basis_point.x * new_basis_point.x) + (new_basis_point.y * new_basis_point.y);
-//     if( (cyl <= (double)(RADIUS*RADIUS))     &&
-//         (new_basis_point.z <= spline_length) &&
-//         (new_basis_point.z >= 0))            {
-//             RCLCPP_INFO(this->get_logger(), "Point %f %f %f is within the cylinder", point.x, point.y, point.z);
-//             return 1;
-//         }
-//     return 0;
-// }
-
-// // Returns 1 if the point is within the major limits of the arm
-// inline unsigned int checkMajors(struct limits *major_limits, vector_t point){
-//     if(((point.x < major_limits->min.x) || (point.x > major_limits->max.x)) ||
-//         ((point.y < major_limits->min.y) || (point.y > major_limits->max.y)) ||
-//         ((point.z < major_limits->min.z) || (point.z > major_limits->max.z)))
-//         return 0;
-//     return 1;
-// }
-
-// unsigned int inSpline(struct pose *pPose, vector_t point){
-//     /*
-//     * _Summary_:
-//     *   This function checks if a point is within the spline of the robot arm.
-//     * 
-//     * _Args_:
-//     *   splines:        vector_t pointer to the array of joint vector_ts.
-//     *   axis_splines:   vector_t pointer to the array of axis splines; which are the joint vector_ts mapped to the origin.
-//     *   point:          vector_t structure representing the point to check if it is within the spline.
-//     *   operators:      2D vector_t array pointer of shape (number_of_joints)x3x3 representing the operators for the robot arm.
-//     *   major_limits:   double pointer to the array of bounds of length 6 representing the major bounds of the robot arm.
-//     *   spline_limits:  2D double array pointer of shape (number_of_joints - 1)x6 representing the minor bounds of the robot arm.
-//     *   radius:         unsigned int representing the radius of the robot arm.
-//     *   num_joints:     unsigned int representing the number of joints in the robot arm.
-//     * 
-//     * _Returns_:
-//     *   int: unsigned int representing if the point is within the spline.
-//     */
-//     for (unsigned int i = 1; i < N_GIMBALS; i++){
-//         // Shift the point so that the current joint becomes the origin for the
-//         // subsequent checks. This puts the point in the same reference frame
-//         // as the minor limits and the cylinder operator that were all
-//         // constructed in the axis-spline (local) frame.
-//         vector_t shifted_point = vec_sub(point, pPose->splines[i - 1]);
-
-//         if (inCylinder(pPose->axis_splines[i-1], pPose->operators[i-1], shifted_point)){
-//             RCLCPP_INFO(this->get_logger(), "Point %f %f %f is within the cylinder", point.x, point.y, point.z);
-//             return 1;
-//         }
-
-
-//         // First, do a cheap AABB check against the minor limits for this spline
-//         if ((shifted_point.x < pPose->minor_limits[i - 1].min.x || shifted_point.x > pPose->minor_limits[i - 1].max.x)
-//             || (shifted_point.y < pPose->minor_limits[i - 1].min.y || shifted_point.y > pPose->minor_limits[i - 1].max.y)
-//             || (shifted_point.z < pPose->minor_limits[i - 1].min.z || shifted_point.z > pPose->minor_limits[i - 1].max.z)) {
-//             continue;
-//         }
-
-//         // The point is inside the bounding box, now perform the expensive
-//         // cylinder test.
-//         if (inCylinder(pPose->axis_splines[i-1], pPose->operators[i-1], shifted_point))
-//             return 1;
-//     }
-//     return 0;
-// }
-
-// unsigned int inArm(struct pose *pPose){
-//     /*
-//     * _Summary_:
-//     *   This function checks if a point is within the spline of the robot arm.
-//     * 
-//     * _Args_:
-//     *   splines:            vector_t pointer to the array of joint vector_ts.
-//     *   random_points:      vector_t pointer to the array of random points to check if they are within the spline.
-//     *   radius:             unsigned int representing the radius of the robot arm.
-//     *   num_joints:         unsigned int representing the number of joints in the robot arm.
-//     *   num_rand_points:    unsigned int representing the number of random points to check if they are within the spline.
-//     *   num_valid_points:   unsigned int pointer to the number of valid points within the spline.
-//     * 
-//     * _Returns_:
-//     *   points_inSpline:    vector_t pointer to the array of points that are within the spline.
-//     */
-	
-//     if(!pPose) {
-//         // #ifdef DEBUG
-//         RCLCPP_INFO(this->get_logger(), "inArm: pPose is NULL\n");
-//         // #endif
-//         return 0;
-//     }
-//     if(!pPose->invalid_points || pPose->n_invalid_points == 0) {
-//         // #ifdef DEBUG
-//         RCLCPP_INFO(this->get_logger(), "inArm: no invalid_points or n_invalid_points=0\n");
-//         // #endif
-//         return 0;
-//     }
-
-//     #ifdef DEBUG
-//     if(proc_id == 0) printf("inArm: checking %zu invalid points against robot arm\n", pPose->n_invalid_points);
-//     if(proc_id == 0) printf("inArm: robot splines:\n");
-//     if(proc_id == 0) printf("  spline[0]: %f %f %f\n", pPose->splines[0].x, pPose->splines[0].y, pPose->splines[0].z);
-//     if(proc_id == 0) printf("  spline[1]: %f %f %f\n", pPose->splines[1].x, pPose->splines[1].y, pPose->splines[1].z);
-//     if(proc_id == 0) printf("  spline[2]: %f %f %f\n", pPose->splines[2].x, pPose->splines[2].y, pPose->splines[2].z);
-//     if(proc_id == 0) printf("  spline[3]: %f %f %f\n", pPose->splines[3].x, pPose->splines[3].y, pPose->splines[3].z);
-//     if(proc_id == 0) printf("  spline[4]: %f %f %f\n", pPose->splines[4].x, pPose->splines[4].y, pPose->splines[4].z);
-
-
-
-//     #endif
-//     unsigned int num_valid_points_idx = 0;
-//     // for (int i = 0; i < N_GIMBALS; i++){
-//     //     RCLCPP_INFO(this->get_logger(), "Arm spline %d: %f %f %f", i, pPose->splines[i].x, pPose->splines[i].y, pPose->splines[i].z);
-//     // }
-//     // RCLCPP_INFO(this->get_logger(), "--------------------------------");
-//     map_to_origin(pPose);
-//     // for (int i = 0; i < N_GIMBALS; i++){
-//     //     RCLCPP_INFO(this->get_logger(), "Arm axis_spline %d: %f %f %f", i, pPose->axis_splines[i].x, pPose->axis_splines[i].y, pPose->axis_splines[i].z);
-//     // }
-//     // RCLCPP_INFO(this->get_logger(), "--------------------------------");
-//     generate_operators(pPose);
-//     get_major_bounds(pPose->axis_splines, N_GIMBALS, &pPose->major_limits);
-//     for (int i = 0; i < N_GIMBALS; i++){
-//         RCLCPP_INFO(this->get_logger(), "Major bounds %d: %f %f %f %f %f %f", i, pPose->major_limits.min.x, pPose->major_limits.max.x, pPose->major_limits.min.y, pPose->major_limits.max.y, pPose->major_limits.min.z, pPose->major_limits.max.z);
-//     }
-//     RCLCPP_INFO(this->get_logger(), "--------------------------------");
-//     get_minor_bounds(pPose);
-//     for (int i = 0; i < N_GIMBALS-1; i++){
-//         RCLCPP_INFO(this->get_logger(), "Minor bounds %d: %f %f %f %f %f %f", i, pPose->minor_limits[i].min.x, pPose->minor_limits[i].max.x, pPose->minor_limits[i].min.y, pPose->minor_limits[i].max.y, pPose->minor_limits[i].min.z, pPose->minor_limits[i].max.z);
-//     }
-//     RCLCPP_INFO(this->get_logger(), "--------------------------------");
-
-//     #ifdef DEBUG
-//     if(proc_id == 0) printf("inArm: major bounds: x[%f,%f] y[%f,%f] z[%f,%f]\n", 
-//                            pPose->major_limits.min.x, pPose->major_limits.max.x,
-//                            pPose->major_limits.min.y, pPose->major_limits.max.y,
-//                            pPose->major_limits.min.z, pPose->major_limits.max.z);
-//     #endif
-//     int points_checked = 0;
-//     int points_in_bounds = 0;
-//     int points_in_spline = 0;
-//     int check_majors = 0;
-
-//     for (unsigned int i = 0; i < pPose->n_invalid_points; i++)
-//     {
-//         points_checked++;
-//         // Check that the point is within major bounds
-//         if(!checkMajors(&pPose->major_limits, vec_sub(pPose->invalid_points[i], pPose->splines[0]))) {
-//             check_majors++;
-//             continue;
-//         }
-//         points_in_bounds++;
-        
-//         // Check if the point is within a spline
-//         if (inSpline(pPose, pPose->invalid_points[i])) {
-//             points_in_spline++;
-//             #ifdef DEBUG
-//             if(proc_id == 0) printf("inArm: COLLISION DETECTED with point %f %f %f\n", 
-//                                    pPose->invalid_points[i].x, pPose->invalid_points[i].y, pPose->invalid_points[i].z);
-//             #endif
-//             return 1;
-//         }
-//     }
-    
-    
-//     RCLCPP_INFO(this->get_logger(), "inArm: checked %d points, %d in bounds, %d in spline, %d in majors, returning 0\n", 
-//                            points_checked, points_in_bounds, points_in_spline, check_majors);
-    
-//     return 0;
-// }
-
-
-// size_t check_invalids(grid_t *pGrid, vector_t **invalids){
-//     *invalids = (vector_t*)malloc(pGrid->len*sizeof(vector_t));
-//     size_t n_invalids = 0;
-//     for(int g_gbl = 0; g_gbl < pGrid->len; g_gbl++){
-//         if(pGrid->array[g_gbl] <= 0)
-//             (*invalids)[n_invalids++] = grid_index_to_robot_position(g_gbl, pGrid->max);
-//     }
-//     return n_invalids;
-// }
     void ray_points(vector_t ray_og, quaternion_t ray_quat, pose_t *pPose)
     {
-        
+        //prepare writing to file
+        FILE *f = fopen("/home/mithril/franka_ros2_ws/src/coldet_cpp/src/hpc_coldet_blaster_voxels.txt", "w");
+        if (!f) {
+            perror("Failed to open file");
+            return;
+        }
         // vector_t spherical = to_spherical(ray_ort);
         matrix_t basis_quat=get_rotation_matrix(ray_quat);
         vector_t q_x=basis_quat.x_prime;
@@ -472,8 +80,8 @@ private:
         double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
         for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
         {
-            for(int r=0;r<1;r++){
-                for(int i=0;i<4;i++){
+            for(int r=0;r<BLASTER_RADIUS;r++){
+                for(int i=0;i<BLASTER_PI_SEGMENTS;i++){
                     double t=(2*M_PI*i/BLASTER_PI_SEGMENTS)+(((r%2)*M_PI)/2);
                     
                     // int idx=h*(BLASTER_RADIUS*pi_segments)+(r*pi_segments+i);
@@ -481,19 +89,21 @@ private:
                     val.x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
                     val.y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
                     val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
-                    if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1) continue;
+                    if ((val.x < -SIZE_X / 2 )|| (val.x > (SIZE_X / 2)-1) || (val.y < -SIZE_Y / 2 )|| (val.y > (SIZE_Y / 2)-1 )|| (val.z < 0) || (val.z > SIZE_Z-1)) continue;
                     val_rounded = (vector_t){round(val.x), round(val.y), round(val.z)};
                     pPose->invalid_points[pPose->n_invalid_points++] = val_rounded;
                     if(val_rounded.x == val_prev.x && val_rounded.y == val_prev.y && val_rounded.z == val_prev.z){
                         continue;
                     }
-                    RCLCPP_INFO(this->get_logger(), "Point %f %f %f", val_rounded.x, val_rounded.y, val_rounded.z);
+                    // RCLCPP_INFO(this->get_logger(), "Point %f %f %f", val_rounded.x, val_rounded.y, val_rounded.z);
+                    fprintf(f, "%0.1f, %0.1f, %0.1f\n", val_rounded.x, val_rounded.y, val_rounded.z);
                     val_prev = val_rounded;
                     
                 }
             }
             
         }
+        fclose(f);
         return;
     }
     // New callback for Pico status messages
@@ -562,32 +172,64 @@ private:
         pPose->invalid_points = (vector_t *)malloc(RAY_LEN*sizeof(vector_t));
         pPose->n_invalid_points = 0;
         // Base link is fixed
-        pPose->splines[0] = (vector_t){0, 0, 33.3};
+        // pPose->splines[0] = (vector_t){0, 0, 33.3};
 
         // Links we want to get transforms for
-        const char* links[] = {"panda_link3", "panda_link4", "panda_link5", "panda_link7", "panda_link8"};
+        const char* links[] = {"panda_link1", "panda_link3", "panda_link5_shifted", "panda_link5", "panda_link7", "panda_link8"};
         
         // Get transforms for each link
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             if (!lookup_transform("panda_link0", links[i]))
                 return;
-            pPose->splines[i + 1] = (vector_t){
+            pPose->gimbals[i] = (vector_t){
                 t.transform.translation.x * 100,
                 t.transform.translation.y * 100,
                 t.transform.translation.z * 100
             };
             // RCLCPP_INFO(this->get_logger(), "Link %d position %f %f %f", i + 1, pPose->splines[i + 1].x, pPose->splines[i + 1].y, pPose->splines[i + 1].z);
         }
+
+        //print splines
+        // for (int i = 0; i < 6; i++) {
+            // RCLCPP_INFO(this->get_logger(), "Gimbal %d: %f %f %f", i, pPose->gimbals[i].x, pPose->gimbals[i].y, pPose->gimbals[i].z);
+        // }
         //assign voxels to pose struct
         ray_points(blasterPos, blasterQuat, pPose);
-        RCLCPP_INFO(this->get_logger(), "Number of invalid points: %d", pPose->n_invalid_points);
+        // RCLCPP_INFO(this->get_logger(), "Number of invalid points: %d", pPose->n_invalid_points);
 
         // map_to_origin(pPose);
         
 
         int n_cols = inArm(pPose);
+
+    // map_to_origin(pPose);
+    // set_major_bounds(pPose);
+    // set_minor_bounds(pPose);
+    // set_transforms(pPose);
+
+    // vector_t point;
+    // for (int i = 0; i < pPose->n_invalid_points; i++)
+    // {
+    //     point = pPose->invalid_points[i];
+
+    //     // Check if the point is within the major bounds
+    //     if ((point.x < pPose->major_lims.min.x) || (point.y < pPose->major_lims.min.y) || (point.z < pPose->major_lims.min.z) ||
+    //         (point.x > pPose->major_lims.max.x) || (point.y > pPose->major_lims.max.y) || (point.z > pPose->major_lims.max.z))
+    //     {
+    //         continue;  // Point is not within the major bounds
+    //     }
+
+    //     if (inSpline(pPose, point))
+    //     {
+    //         // return 1; // point is in the arm
+    //         // RCLCPP_INFO(this->get_logger(), "Collision detected");
+    //     }
+    // }
+
         if(n_cols!=0){
             RCLCPP_INFO(this->get_logger(), "Collision detected");
+            request.effector= (pPose->collision_location==4);
+            col_pub->publish(request);
         }
         RCLCPP_INFO(this->get_logger(), "--------------------------------");
         //clear grid
