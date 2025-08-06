@@ -120,16 +120,19 @@ namespace franka_registration_controllers
         }
 
         // For all but the last waypoint, switch to the next when halfway through
-        if (result == Result::Working && current_buf.counter < current_buf.path.size() - 1)
+        if (result == Result::Working && current_buf.counter < current_buf.path.size())
         {
             if (traj_duration > 0.0 && elapsed > 0.5 * traj_duration) // switch later for smoother movement
             {
-                // RCLCPP_INFO(get_node()->get_logger(), "Switching to next waypoint (halfway): %zu/%zu", current_buf.counter + 1, current_buf.path.size());
+                RCLCPP_INFO(get_node()->get_logger(), "Switching to next waypoint (halfway): %zu/%zu", current_buf.counter + 1, current_buf.path.size());
+                RCLCPP_INFO(get_node()->get_logger(), "Waypoint %zu: %f %f %f %f %f %f %f", current_buf.counter, current_buf.path[current_buf.counter](0), current_buf.path[current_buf.counter](1), current_buf.path[current_buf.counter](2), current_buf.path[current_buf.counter](3), current_buf.path[current_buf.counter](4), current_buf.path[current_buf.counter](5), current_buf.path[current_buf.counter](6));
                 current_buf.counter++;
                 current_buf.flag = true;
                 start_time_ = this->get_node()->now();
             }
         }
+
+        //counter will now be equal to path.size()
 
         // Always advance the online generator while it is working
         if (result == Result::Working)
@@ -139,18 +142,35 @@ namespace franka_registration_controllers
         // For the last waypoint, only increment when finished
         else if (result == Result::Finished)
         {
-            // RCLCPP_INFO(get_node()->get_logger(), "Reached final waypoint %zu of %zu", current_buf.counter + 1, current_buf.path.size());
-            // current_buf.counter++;
-            if (current_buf.counter < current_buf.path.size())
-            {
-                current_buf.flag = true;
-                start_time_ = this->get_node()->now();
+            // Once the OTG reports that the current segment has finished we move to the
+            // next waypoint.  If that was the last waypoint we announce the end.   
+
+            if(print_waypoint){
+            RCLCPP_INFO(get_node()->get_logger(), "RUCKIG FINISHED %zu: %f %f %f %f %f %f %f", 
+                current_buf.counter, 
+                current_buf.path[current_buf.counter-1](0), 
+                current_buf.path[current_buf.counter-1](1), 
+                current_buf.path[current_buf.counter-1](2), 
+                current_buf.path[current_buf.counter-1](3), 
+                current_buf.path[current_buf.counter-1](4), 
+                current_buf.path[current_buf.counter-1](5), 
+                current_buf.path[current_buf.counter-1](6));
+                print_waypoint=false;
             }
-            else if (current_buf.counter >= current_buf.path.size()) {
+            if (current_buf.counter < current_buf.path.size()) {
+                // More way-points left – load the next one on the next cycle.
+                // current_buf.counter++;
+                // current_buf.flag = true;
+                // start_time_ = this->get_node()->now();
+                // RCLCPP_INFO(get_node()->get_logger(), "Reached waypoint %zu of %zu", current_buf.counter, current_buf.path.size());
+                // RCLCPP_INFO(get_node()->get_logger(), "Waypoint %zu: %f %f %f %f %f %f %f", current_buf.counter, current_buf.path[current_buf.counter](0), current_buf.path[current_buf.counter](1), current_buf.path[current_buf.counter](2), current_buf.path[current_buf.counter](3), current_buf.path[current_buf.counter](4), current_buf.path[current_buf.counter](5), current_buf.path[current_buf.counter](6));
+             
+            } else {
+                // All way-points executed – finished path.
                 // RCLCPP_INFO(get_node()->get_logger(), "Reached end of path");
                 current_buf.flag = false;
-                current_buf.counter = current_buf.path.size();
-                start_time_ = this->get_node()->now();
+                
+                // Counter is already size() so keep it there for clarity
             }
         }
 
@@ -254,7 +274,7 @@ namespace franka_registration_controllers
 
         // if (is_new_path(current_buf.path, previous_buf.path, msg.path.size(), previous_buf.path.size()))
         {
-
+            print_waypoint=true;
             current_buf.flag = false;
             // RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");
             std::swap(previous_buf.path, current_buf.path);
