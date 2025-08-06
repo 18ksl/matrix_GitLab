@@ -25,7 +25,7 @@ public:
     Blaster2Voxel_Converter()
         : Node("b2v_converter")
     {
-        array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("Blaster_Ray", 10);
+        array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("Blaster_Voxels", 10);
 
         // static tf2 ros2 transform to broadcast start and end of grid as transforms (used for visualization in rviz)
         tf_stat_bcr_ =
@@ -130,18 +130,23 @@ private:
   
         const int pi_segments=10;
         //make cylinder
-        
-        for (int h = 0; h < 300; h++)
+        double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
+        for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
         {
-            for(int r=0;r<RADIUS;r++){
-                for(int i=0;i<10;i++){
-                    double t=2*M_PI*i/10;
-                    int idx=h*(RADIUS*pi_segments)+(r*pi_segments+i);
-
-                    ray_vals[idx].x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
-                    ray_vals[idx].y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
-                    ray_vals[idx].z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
-                    
+            for(int r=0;r<BLASTER_RADIUS;r++){
+                for(int i=0;i<BLASTER_PI_SEGMENTS;i++){
+                    double t=(2*M_PI*i/BLASTER_PI_SEGMENTS)+(((r%2)*M_PI)/2);
+                    int idx=(int)(h*(BLASTER_RADIUS*BLASTER_PI_SEGMENTS)+(r*BLASTER_PI_SEGMENTS+i));
+                    vector_t val;
+                    val.x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
+                    val.y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
+                    val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
+                    if ((val.x < -SIZE_X / 2) || (val.x > (SIZE_X / 2)-1) || (val.y < -SIZE_Y / 2) || (val.y > (SIZE_Y / 2)-1) || (val.z < 0) || (val.z > SIZE_Z-1)) continue;
+                    vector_t val_rounded = to_nearest_voxel(val);
+                    ray_vals[idx].x=val_rounded.x;
+                    ray_vals[idx].y=val_rounded.y;
+                    ray_vals[idx].z=val_rounded.z;
+                    // WIP TODO
                     
                 }
             }
@@ -219,6 +224,14 @@ private:
         // RCLCPP_INFO(this->get_logger(), "transformx %f", t.transform.translation.x);
         // RCLCPP_INFO(this->get_logger(), "transformy %f", t.transform.translation.y);
         // RCLCPP_INFO(this->get_logger(), "transformz %f", t.transform.translation.z);
+        
+        // Clear all previous markers by adding a delete action marker
+        visualization_msgs::msg::Marker delete_marker;
+        delete_marker.header.frame_id = "panda_link0";
+        delete_marker.header.stamp = this->get_clock()->now();
+        delete_marker.action = visualization_msgs::msg::Marker::DELETEALL;
+        list.markers.push_back(delete_marker);
+        
         int counter = 0;
         for (int i = 0; i < RAY_LEN; i++)
         {
@@ -254,8 +267,6 @@ private:
         }
 
         array_pub->publish(list);
-
-
     }
     // stores blaster information
     void blaster_callback()

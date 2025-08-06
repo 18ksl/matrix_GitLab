@@ -102,6 +102,12 @@ install(TARGETS rtpghpc_libcomm HPCcommon
   RUNTIME DESTINATION bin
 )
 
+# Install the libcomm headers
+install(DIRECTORY RTPGHPC/libcomm/include/
+  DESTINATION include/hpc_comm/
+  FILES_MATCHING PATTERN "*.h"
+)
+
 # Create an interface library that other packages can link against
 add_library(${PROJECT_NAME} INTERFACE)
 
@@ -109,8 +115,7 @@ add_library(${PROJECT_NAME} INTERFACE)
 target_include_directories(${PROJECT_NAME} INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/RTPGHPC/libcomm/include>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/RTPGHPC/hpc/include>
-  $<INSTALL_INTERFACE:include/hpc_comm/libcomm>
-  $<INSTALL_INTERFACE:include/hpc_comm/hpc>
+  $<INSTALL_INTERFACE:include/hpc_comm>
 )
 
 # Link libraries to the interface (only libcomm since hpc is MPI-dependent)
@@ -126,7 +131,7 @@ install(TARGETS ${PROJECT_NAME}
 
 # Export for other packages (only libcomm since hpc is MPI-dependent)
 ament_export_targets(${PROJECT_NAME}Targets HAS_LIBRARY_TARGET)
-ament_export_include_directories(include/hpc_comm/libcomm)
+ament_export_include_directories(include/hpc_comm)
 ament_export_libraries(rtpghpc_libcomm HPCcommon)
 
 # ---- Executables ----
@@ -162,12 +167,19 @@ target_include_directories(search_node PRIVATE
 )
 target_link_libraries(search_node HPCcommon rtpghpc_libcomm)
 
+add_executable(reset_position src/reset_position.cpp)
+ament_target_dependencies(reset_position rclcpp matrix_msgs tf2 tf2_ros geometry_msgs)
+target_include_directories(reset_position PRIVATE
+  ${tf2_ros_INCLUDE_DIRS}
+)
+
 # ---- Install targets ----
 install(TARGETS
   search_node
   test_client
   dart2voxel_conv
   blaster2voxel_conv
+  reset_position
   LIBRARY DESTINATION lib/${PROJECT_NAME}
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )

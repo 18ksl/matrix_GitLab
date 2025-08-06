@@ -10,7 +10,7 @@ BlasterPublisher::BlasterPublisher()
     subscription_ = this->create_subscription<ros2_vicon_cpp::msg::Objectros>(
         "/ViconSystem", 1,
         std::bind(&BlasterPublisher::handle_pose, this, std::placeholders::_1));
-    array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("blaster_loc", 1);
+    array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("blaster_line", 1);
 
     // transform_sub = this->create_subscription<geometry_msgs::msg::TransformStamped>(
     //     "ViconTransform", 10, std::bind(&BlasterPublisher::tf_callback, this, std::placeholders::_1));
@@ -125,9 +125,9 @@ void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
         line.id = 1;
         // line.header.stamp = this->get_clock()->now();
         line.type = visualization_msgs::msg::Marker::LINE_LIST;
-        line.scale.x = 0.1;
-        line.scale.y = 0.1;
-        line.scale.z = 0.1;
+        line.scale.x = 0.01;
+        line.scale.y = 0.01;
+        line.scale.z = 0.01;
         line.color.r = 0.0f;
         line.color.g = 1.0f;
         line.color.b = 1.0f;
