@@ -23,9 +23,9 @@ class PicoUDPNode(Node):
         self.publisher = self.create_publisher(Bool, 'pico_status', 10)
         
         # Initialize connection
-        self.get_logger().info("Waiting for handshake from Pico...")
-        self.wait_for_pico_handshake()
-        self.send_confirmation()
+        # self.get_logger().info("Waiting for handshake from Pico...")
+        # self.wait_for_pico_handshake()
+        # self.send_confirmation()
         
         # Start receiving messages
         self.create_timer(0.01, self.receive_callback)  # 100Hz timer for receiving
