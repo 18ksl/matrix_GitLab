@@ -108,38 +108,44 @@ void setup() {
 //        Serial.println(ipStr);  
 //    
 //  }
-    delay(100);
-  // Calculate threshold voltage
-  int count = 0;
-  float total = 0;
-  lcd.clear();
-  lcd.print("Measuring...");
-  while (count < 10) {
-    int sensorValue = analogRead(PIN_ADC);
-    float voltage = sensorValue * (3.33 / 1023.0);
-    total += voltage;
-    count++;
-    delay(100);
-  }
-  threshold = (total / count) * 0.87;
+//    delay(100);
+//  // Calculate threshold voltage
+//  int count = 0;
+//  float total = 0;
+//  lcd.clear();
+//  lcd.print("Measuring...");
+//  while (count < 10) {
+//    int sensorValue = analogRead(PIN_ADC);
+//    float voltage = sensorValue * (3.33 / 1023.0);
+//    total += voltage;
+//    count++;
+//    delay(100);
+//  }
+//  threshold = (total / count) * 0.87;
+//
+//  lcd.clear();
+//  lcd.setCursor(0, 0);
+//  lcd.print("Threshold:");
+//  dtostrf(threshold, 5, 3, voltage_msg);
+//  lcd.setCursor(0, 1);
+//  lcd.print(voltage_msg);
+//  delay(1500);
 
+//Set measurement threshold to 1.0V
   lcd.clear();
-  lcd.setCursor(0, 0);
-  lcd.print("Threshold:");
-  dtostrf(threshold, 5, 3, voltage_msg);
-  lcd.setCursor(0, 1);
-  lcd.print(voltage_msg);
-  delay(1500);
+  lcd.print("Threshold set to 1.0V");
+  threshold = 1.0;
+  delay(200);
   lcd.clear();
 }
 
 void loop() {
   int sensorValue = analogRead(PIN_ADC);
-  float voltage = sensorValue * (3.33 / 1023.0);
+  float voltage = sensorValue * (3.33 / 1023.0); //3.33 Ref voltage, 1023 = bits
 
-  notif_buffer = voltage <= threshold;
+  notif_buffer = voltage >= threshold;
   digitalWrite(LED_BUILTIN, notif_buffer);
-
+  Serial.printf("thresh: %0.3f voltage %0.3f\n",threshold,voltage);
   dtostrf(voltage, 5, 3, voltage_msg);
   lcd.setCursor(0, 0);
   lcd.print("Voltage:");
@@ -168,7 +174,7 @@ void loop() {
     Udp.beginPacket(ROBOT_IP, remotePort);
     Udp.write(notif_buffer);
     Udp.endPacket();
-    delay(500);
+    delay(500);//half second buffer
   }
 
 
