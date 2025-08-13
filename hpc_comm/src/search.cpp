@@ -79,11 +79,6 @@ using namespace Eigen;
 class SearchNode : public rclcpp::Node
 {
 public:
-    struct Line
-    {
-        Vector3d point;     // A point on the line
-        Vector3d direction; // Direction vector of the line
-    };
     SearchNode()
         : Node("search_node")
     {
@@ -182,93 +177,93 @@ public:
     }
 
 private:
-void pg_validate_all(struct pathgen *pPG, uint32_t idx) {
+// void pg_validate_all(struct pathgen *pPG, uint32_t idx) {
     
-    const int lg_elbows = 3;
-    const int n_elbows = 8;
-    const int variation = idx & (n_elbows - 1); 
-    const uint32_t base_idx = idx >> lg_elbows;
-    uint32_t adj_idx;
-    RCLCPP_INFO(this->get_logger(), "pPG->g_max: %d %d %d", pPG->g_max.x, pPG->g_max.y, pPG->g_max.z);
-    const vector_t loc = grid_index_to_robot_position(base_idx, pPG->g_max);
-    RCLCPP_INFO(this->get_logger(), "loc: %f %f %f", loc.x, loc.y, loc.z);
+//     const int lg_elbows = 3;
+//     const int n_elbows = 8;
+//     const int variation = idx & (n_elbows - 1); 
+//     const uint32_t base_idx = idx >> lg_elbows;
+//     uint32_t adj_idx;
+//     RCLCPP_INFO(this->get_logger(), "pPG->g_max: %d %d %d", pPG->g_max.x, pPG->g_max.y, pPG->g_max.z);
+//     const vector_t loc = grid_index_to_robot_position(base_idx, pPG->g_max);
+//     RCLCPP_INFO(this->get_logger(), "loc: %f %f %f", loc.x, loc.y, loc.z);
 
-    //befor ikin, print all bits of adj_idx
-    for (int i=0;i<n_elbows;i++){
-        adj_idx = (base_idx << lg_elbows ) | i;
-        RCLCPP_INFO(this->get_logger(), "pg_validate_all: before validate: %u check: %d inv: %d", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
-    }
+//     //befor ikin, print all bits of adj_idx
+//     for (int i=0;i<n_elbows;i++){
+//         adj_idx = (base_idx << lg_elbows ) | i;
+//         RCLCPP_INFO(this->get_logger(), "pg_validate_all: before validate: %u check: %d inv: %d", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
+//     }
     
 
-    get_ikin(loc, pPG->orientation, &pPG->ickin, &pPG->fs_nbt, 
-                                     pPG->u_vals, pPG->v_vals, pPG->v_vals0, pPG->v_vals1, 
-                                     variation, 8);
+//     get_ikin(loc, pPG->orientation, &pPG->ickin, &pPG->fs_nbt, 
+//                                      pPG->u_vals, pPG->v_vals, pPG->v_vals0, pPG->v_vals1, 
+//                                      variation, 8);
 
-    for (int i = 0; i < n_elbows; i++) {
-        adj_idx = (base_idx<< lg_elbows ) | i;
-        SET_BIT((pPG->checked), adj_idx);
-	    RCLCPP_INFO(this->get_logger(), "Setting checked %u check: %d inv: %d", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
-        if (isnan(pPG->ickin.ikin.J1[i])) {
-            RCLCPP_INFO(this->get_logger(), "pg_validate_all: ikin soln has NaN %u (%f %f %f %d)", idx, loc.x, loc.y, loc.z, i);
-            SET_BIT((pPG->invalids), adj_idx);
-	        RCLCPP_INFO(this->get_logger(), "Setting invalids %u check: %d inv: %d", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
-//            continue;
-        }
+//     for (int i = 0; i < n_elbows; i++) {
+//         adj_idx = (base_idx<< lg_elbows ) | i;
+//         SET_BIT((pPG->checked), adj_idx);
+// 	    RCLCPP_INFO(this->get_logger(), "Setting checked %u check: %d inv: %d", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
+//         if (isnan(pPG->ickin.ikin.J1[i])) {
+//             RCLCPP_INFO(this->get_logger(), "pg_validate_all: ikin soln has NaN %u (%f %f %f %d)", idx, loc.x, loc.y, loc.z, i);
+//             SET_BIT((pPG->invalids), adj_idx);
+// 	        RCLCPP_INFO(this->get_logger(), "Setting invalids %u check: %d inv: %d", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
+// //            continue;
+//         }
 
         
 
-        pPG->pPose->gimbals[0] = (vector_t){0, 0, 33.3};
-        pPG->pPose->gimbals[1] = pPG->ickin.ckin.P2[i];
-        pPG->pPose->gimbals[2] = pPG->ickin.ckin.P4[i];
-        pPG->pPose->gimbals[3] = pPG->ickin.ckin.P5[i];
-        pPG->pPose->gimbals[4] = pPG->ickin.ckin.P6;
-        pPG->pPose->gimbals[5] = pPG->ickin.ckin.P7;
+//         pPG->pPose->gimbals[0] = (vector_t){0, 0, 33.3};
+//         pPG->pPose->gimbals[1] = pPG->ickin.ckin.P2[i];
+//         pPG->pPose->gimbals[2] = pPG->ickin.ckin.P4[i];
+//         pPG->pPose->gimbals[3] = pPG->ickin.ckin.P5[i];
+//         pPG->pPose->gimbals[4] = pPG->ickin.ckin.P6;
+//         pPG->pPose->gimbals[5] = pPG->ickin.ckin.P7;
 
-        RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[0]: %f %f %f", pPG->pPose->gimbals[0].x, pPG->pPose->gimbals[0].y, pPG->pPose->gimbals[0].z);
-        RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[1]: %f %f %f", pPG->pPose->gimbals[1].x, pPG->pPose->gimbals[1].y, pPG->pPose->gimbals[1].z);
-        RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[2]: %f %f %f", pPG->pPose->gimbals[2].x, pPG->pPose->gimbals[2].y, pPG->pPose->gimbals[2].z);
-        RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[3]: %f %f %f", pPG->pPose->gimbals[3].x, pPG->pPose->gimbals[3].y, pPG->pPose->gimbals[3].z);
-        RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[4]: %f %f %f", pPG->pPose->gimbals[4].x, pPG->pPose->gimbals[4].y, pPG->pPose->gimbals[4].z);
-        RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[5]: %f %f %f", pPG->pPose->gimbals[5].x, pPG->pPose->gimbals[5].y, pPG->pPose->gimbals[5].z);
+//         RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[0]: %f %f %f", pPG->pPose->gimbals[0].x, pPG->pPose->gimbals[0].y, pPG->pPose->gimbals[0].z);
+//         RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[1]: %f %f %f", pPG->pPose->gimbals[1].x, pPG->pPose->gimbals[1].y, pPG->pPose->gimbals[1].z);
+//         RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[2]: %f %f %f", pPG->pPose->gimbals[2].x, pPG->pPose->gimbals[2].y, pPG->pPose->gimbals[2].z);
+//         RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[3]: %f %f %f", pPG->pPose->gimbals[3].x, pPG->pPose->gimbals[3].y, pPG->pPose->gimbals[3].z);
+//         RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[4]: %f %f %f", pPG->pPose->gimbals[4].x, pPG->pPose->gimbals[4].y, pPG->pPose->gimbals[4].z);
+//         RCLCPP_INFO(this->get_logger(), "pPG->pPose->gimbals[5]: %f %f %f", pPG->pPose->gimbals[5].x, pPG->pPose->gimbals[5].y, pPG->pPose->gimbals[5].z);
 	    
-        int n_cols = inArm(pPG->pPose);
+//         int n_cols = inArm(pPG->pPose);
         
-        RCLCPP_INFO(this->get_logger(), "pg_validate_all: inArm returned %d for %u elbow %d", n_cols,adj_idx, i);
+//         RCLCPP_INFO(this->get_logger(), "pg_validate_all: inArm returned %d for %u elbow %d", n_cols,adj_idx, i);
         
         
-        if (n_cols!=0) {
+//         if (n_cols!=0) {
             
-            RCLCPP_INFO(this->get_logger(), "pg_validate_all: collision detected %u (%f %f %f %d) in spline %d", adj_idx, loc.x, loc.y, loc.z, i, pPG->pPose->collision_location);
+//             RCLCPP_INFO(this->get_logger(), "pg_validate_all: collision detected %u (%f %f %f %d) in spline %d", adj_idx, loc.x, loc.y, loc.z, i, pPG->pPose->collision_location);
             
-            SET_BIT((pPG->invalids), adj_idx);
+//             SET_BIT((pPG->invalids), adj_idx);
            
-            RCLCPP_INFO(this->get_logger(), "pg_validate_all: SET_BIT invalids for adj_idx %u (elbow %d) due to collision check: %d inv: %d", adj_idx, i,TEST_BIT(pPG->checked,adj_idx),TEST_BIT(pPG->invalids,adj_idx));
+//             RCLCPP_INFO(this->get_logger(), "pg_validate_all: SET_BIT invalids for adj_idx %u (elbow %d) due to collision check: %d inv: %d", adj_idx, i,TEST_BIT(pPG->checked,adj_idx),TEST_BIT(pPG->invalids,adj_idx));
             
 
-        } else if (n_cols==0){
+//         } else if (n_cols==0){
 
-            RCLCPP_INFO(this->get_logger(), "pg_validate_all: no collision for %u elbow %d check: %d inv %d",adj_idx, i,TEST_BIT(pPG->checked,adj_idx),TEST_BIT(pPG->invalids,adj_idx));
-	        //RESET_BIT(pPG->invalids,adj_idx);
-	       // printf("pg_validate_all %d: RESETTING %u elbow %d check: %d inv %d\n",proc_id,adj_idx, i,TEST_BIT(pPG->checked,adj_idx),TEST_BIT(pPG->invalids,adj_idx));
+//             RCLCPP_INFO(this->get_logger(), "pg_validate_all: no collision for %u elbow %d check: %d inv %d",adj_idx, i,TEST_BIT(pPG->checked,adj_idx),TEST_BIT(pPG->invalids,adj_idx));
+// 	        //RESET_BIT(pPG->invalids,adj_idx);
+// 	       // printf("pg_validate_all %d: RESETTING %u elbow %d check: %d inv %d\n",proc_id,adj_idx, i,TEST_BIT(pPG->checked,adj_idx),TEST_BIT(pPG->invalids,adj_idx));
 
-        }else{
-		RCLCPP_INFO(this->get_logger(), "Unknown branch ERROR");
+//         }else{
+// 		RCLCPP_INFO(this->get_logger(), "Unknown branch ERROR");
 	
-	}
+// 	}
 
 	    
-        //after ikin, print all bits of adj_idx
-        //for (int i=0;i<n_elbows;i++){
-        //    adj_idx = ((base_idx<<lg_elbows ) ) | i;
-        //    printf("pg_validate_all: during validate: %u check: %d inv: %d\n", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
-        //}
+//         //after ikin, print all bits of adj_idx
+//         //for (int i=0;i<n_elbows;i++){
+//         //    adj_idx = ((base_idx<<lg_elbows ) ) | i;
+//         //    printf("pg_validate_all: during validate: %u check: %d inv: %d\n", adj_idx, TEST_BIT(pPG->checked,adj_idx), TEST_BIT(pPG->invalids,adj_idx));
+//         //}
     
 
 
-    }
+//     }
 
-}
-void ray_points(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t *pGrid, struct pathgen *pPathGen)
+// }
+    void ray_points(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t *pGrid)
     {
         //prepare writing to file
         FILE *f = fopen("/home/mithril/franka_ros2_ws/src/hpc_comm/src/blaster_voxels.txt", "w");
@@ -283,15 +278,13 @@ void ray_points(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t
         vector_t q_y=basis_quat.y_prime;
         vector_t q_z=basis_quat.z_prime;
 
-        int grid_count=0;
+
         const int pi_segments=10;
         //make cylinder
         //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
         // using the equation of a cylinder <r cost, r sint, h>
         // but we apply it along the quaternion y axis
         double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
-        pPathGen->pPose->n_invalid_points=0;
-        RCLCPP_INFO(this->get_logger(), "h_step: %f", h_step);
         for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
         {
             for(int r=0;r<BLASTER_RADIUS;r++){
@@ -303,29 +296,19 @@ void ray_points(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t
                     val.x=(q_x.x*r*cos(t))+(q_z.x*r*sin(t))+(q_y.x*h) + ray_og.x;
                     val.y=(q_x.y*r*cos(t))+(q_z.y*r*sin(t))+(q_y.y*h) + ray_og.y;
                     val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
-                    if ((val.x < -SIZE_X / 2 )|| (val.x > (SIZE_X / 2)-1) || (val.y < -SIZE_Y / 2 )|| (val.y > (SIZE_Y / 2)-1 )|| (val.z < 0) || (val.z > SIZE_Z-1)) continue;
+                    if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1) continue;
                     vector_t val_rounded = to_nearest_voxel(val);
-                    fprintf(f, "%0.1f,%0.1f,%0.1f\n", val_rounded.x, val_rounded.y, val_rounded.z);
+                    fprintf(f, "%0.1f %0.1f %0.1f\n", val_rounded.x, val_rounded.y, val_rounded.z);
                     pGrid->array[grid_robot_position_to_index(val_rounded,pGrid->max)] = 0;
-                    pPathGen->pPose->invalid_points[pPathGen->pPose->n_invalid_points++] = val_rounded;
-                    grid_count++;
+                    
                 }
             }
         }
-        // for (int i = 21-5; i < 21+5; i++){
-        //     for(int j = -5; j < 5; j++){
-        //         for(int k = 69-5; k < 69+5; k++){
-        //             RCLCPP_INFO(this->get_logger(), "setting %d %d %d to 0", i,j,k);
-        //             pGrid->array[grid_robot_position_to_index((vector_t){i,j,k},pGrid->max)] = 0;
-        //             fprintf(f, "%0.1f,%0.1f,%0.1f\n", i,j,k);
-        //         }
-        //     }
-        // }
-        RCLCPP_INFO(this->get_logger(), "Finished ray points");
         fclose(f);
         return;
     }
-int find_closest_elbow(const double q_now[7],   // current joint state
+
+static inline int find_closest_elbow(const double q_now[7],   // current joint state
                                      vector_t    ee_pos_cm,  // EE position in centimetres
                                      quaternion_t ee_quat)   // EE orientation (w,x,y,z)
 {
@@ -338,91 +321,74 @@ int find_closest_elbow(const double q_now[7],   // current joint state
                     *v_vals1  = nullptr;
     static unsigned int allocated_variations = 0;
 
-    struct pathgen *pPathGen = NULL;
-    pPathGen = (struct pathgen*)malloc(sizeof(struct pathgen));
+    if (allocated_variations != ELBOW_POSITIONS) {
+        /* (Re)allocate on first call or when ELBOW_POSITIONS changes */
+        if (allocated_variations) {
+            free(ickin.ikin.J1); free(ickin.ikin.J2); free(ickin.ikin.J3);
+            free(ickin.ikin.J4); free(ickin.ikin.J5); free(ickin.ikin.J6); free(ickin.ikin.J7);
 
-    pPathGen->ickin.ikin.J1 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->ickin.ikin.J2 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->ickin.ikin.J3 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->ickin.ikin.J4 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->ickin.ikin.J5 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->ickin.ikin.J6 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->ickin.ikin.J7 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+            /* free CKIN / fs_nbt memory */
+            free(ickin.ckin.P2); free(ickin.ckin.P3); free(ickin.ckin.P4); free(ickin.ckin.P5);
+            free(fs_nbt.NT); free(fs_nbt.NS); free(fs_nbt.T); free(fs_nbt.BS); free(fs_nbt.BT);
 
-    /* CKIN arrays (joint positions for each variation) */
-    pPathGen->ickin.ckin.P2 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->ickin.ckin.P3 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->ickin.ckin.P4 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->ickin.ckin.P5 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+            free(u_vals); free(v_vals); free(v_vals0); free(v_vals1);
+        }
 
-    /* fs_nbt basis vectors */
-    pPathGen->fs_nbt.NT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->fs_nbt.NS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->fs_nbt.T  = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->fs_nbt.BS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-    pPathGen->fs_nbt.BT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ikin.J1 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J2 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J3 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J4 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J5 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J6 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J7 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
 
-    pPathGen->u_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->v_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->v_vals0  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-    pPathGen->v_vals1  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        /* CKIN arrays (joint positions for each variation) */
+        ickin.ckin.P2 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P3 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P4 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P5 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
 
-    pPathGen->pGraph = (graph_t*)malloc(sizeof(graph_t));
-    RCLCPP_INFO(this->get_logger(), "1");
-    // Initialize pathgen struct
-    pPathGen->g_len = SIZE_X * SIZE_Y * SIZE_Z;
-    size_t n_verticies = ((size_t)VERTEX_LOCAL(pPathGen->g_len*ELBOW_POSITIONS)) ;
-    size_t n_packed = (n_verticies + ulong_bits -1) /ulong_bits;
-    pPathGen->n_packed = n_packed;
-    pPathGen->h1 = heap_new(n_verticies);
-    pPathGen->h2 = heap_new(n_verticies);
-    pPathGen->node_path = stack_new();
-    
-    pPathGen->invalids = (unsigned long*)malloc(n_packed*sizeof(unsigned long));
-    pPathGen->checked = (unsigned long*)malloc(n_packed*sizeof(unsigned long));
-    pPathGen->closed = (unsigned long*)malloc(n_packed*sizeof(unsigned long));
-    pPathGen->open = (unsigned long*)malloc(n_packed*sizeof(unsigned long));
-    pPathGen->distances = (double*)malloc(n_verticies*sizeof(double));
-    pPathGen->parents = (uint32_t*)malloc(n_verticies*sizeof(uint32_t));
-    pPathGen->pPose =(pose_t*) malloc(sizeof(pose_t));
+        /* fs_nbt basis vectors */
+        fs_nbt.NT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.NS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.T  = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.BS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.BT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
 
-    pPathGen->g_max = cartesian_t{SIZE_X, SIZE_Y, SIZE_Z};
+        u_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals0  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals1  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
 
-    pPathGen->pPose->invalid_points = (vector_t*)malloc(pPathGen->g_len*sizeof(vector_t));
-    pPathGen->pGraph->n_elbow_positions = ELBOW_POSITIONS;
-    pPathGen->pGraph->lg_elbow_positions = 3;//log2(ELBOW_POSITIONS);
-    memset(pPathGen->pPose->invalid_points, 0, pPathGen->g_len*sizeof(vector_t));
-    pPathGen->orientation = ee_quat;
-    ray_points(ray_orientation, ray_origin, ray_quat, pGrid, pPathGen);
+        allocated_variations = ELBOW_POSITIONS;
+    }
 
-        // pGrid->array[grid_robot_position_to_index(val_rounded,pGrid->max)] = 0;
-    
     double best_err = 1e9;
     int    best_idx = 0;
 
     for (unsigned int v = 0; v < ELBOW_POSITIONS; ++v) {
         /* get_ikin returns FALSE when the solution is valid */
         if ( get_ikin(ee_pos_cm, ee_quat,
-                       &pPathGen->ickin, &pPathGen->fs_nbt,
-                       pPathGen->u_vals, pPathGen->v_vals, pPathGen->v_vals0, pPathGen->v_vals1,
+                       &ickin, &fs_nbt,
+                       u_vals, v_vals, v_vals0, v_vals1,
                        v, ELBOW_POSITIONS) ) {
             printf("[closest_elbow] Variation %u: IK failed\n", v);
             continue;   // IK failed for this variation
         }
 
-        if (std::isnan(pPathGen->ickin.ikin.J1[v])) {
+        if (std::isnan(ickin.ikin.J1[v])) {
             printf("[closest_elbow] Variation %u: IK result is NaN\n", v);
             continue;   // Marked invalid inside get_ikin
         }
 
         double err = 0.0;
-        err += std::fabs(q_now[0] - pPathGen->ickin.ikin.J1[v]);
-        err += std::fabs(q_now[1] - pPathGen->ickin.ikin.J2[v]);
-        err += std::fabs(q_now[2] - pPathGen->ickin.ikin.J3[v]);
-        err += std::fabs(q_now[3] - pPathGen->ickin.ikin.J4[v]);
-        err += std::fabs(q_now[4] - pPathGen->ickin.ikin.J5[v]);
-        err += std::fabs(q_now[5] - pPathGen->ickin.ikin.J6[v]);
-        err += std::fabs(q_now[6] - pPathGen->ickin.ikin.J7[v]);
+        err += std::fabs(q_now[0] - ickin.ikin.J1[v]);
+        err += std::fabs(q_now[1] - ickin.ikin.J2[v]);
+        err += std::fabs(q_now[2] - ickin.ikin.J3[v]);
+        err += std::fabs(q_now[3] - ickin.ikin.J4[v]);
+        err += std::fabs(q_now[4] - ickin.ikin.J5[v]);
+        err += std::fabs(q_now[5] - ickin.ikin.J6[v]);
+        err += std::fabs(q_now[6] - ickin.ikin.J7[v]);
 
         // printf("[closest_elbow] Variation %u: error = %f\n", v, err);
 
@@ -432,66 +398,11 @@ int find_closest_elbow(const double q_now[7],   // current joint state
             // printf("[closest_elbow] Variation %u is new best (err = %f)\n", v, err);
         }
     }
-    //pg_validate_all
-    RCLCPP_INFO(this->get_logger(), "ROBOT POS: %f %f %f", ee_pos_cm.x, ee_pos_cm.y, ee_pos_cm.z);
-    RCLCPP_INFO(this->get_logger(), "GRID POS: %d", grid_robot_position_to_index(ee_pos_cm, pPathGen->g_max));
-    pg_validate_all(pPathGen, grid_robot_position_to_index(ee_pos_cm, pPathGen->g_max)<<pPathGen->pGraph->lg_elbow_positions);
 
     printf("[closest_elbow] Selected best_idx = %d with error = %f\n", best_idx, best_err);
-
-    // Free all dynamically allocated memory in pPathGen and its sub-structs
-        // Free ikin arrays
-        free(pPathGen->ickin.ikin.J1);
-        free(pPathGen->ickin.ikin.J2);
-        free(pPathGen->ickin.ikin.J3);
-        free(pPathGen->ickin.ikin.J4);
-        free(pPathGen->ickin.ikin.J5);
-        free(pPathGen->ickin.ikin.J6);
-        free(pPathGen->ickin.ikin.J7);
-
-        // Free ckin arrays
-        free(pPathGen->ickin.ckin.P2);
-        free(pPathGen->ickin.ckin.P3);
-        free(pPathGen->ickin.ckin.P4);
-        free(pPathGen->ickin.ckin.P5);
-
-        // Free fs_nbt basis vectors
-        free(pPathGen->fs_nbt.NT);
-        free(pPathGen->fs_nbt.NS);
-         free(pPathGen->fs_nbt.T);
-        free(pPathGen->fs_nbt.BS);
-        free(pPathGen->fs_nbt.BT);
-
-        // Free u/v arrays
-        free(pPathGen->u_vals);
-        free(pPathGen->v_vals);
-        free(pPathGen->v_vals0);
-        free(pPathGen->v_vals1);
-
-        // Free bitfields and arrays
-        free(pPathGen->invalids);
-        free(pPathGen->checked);
-        free(pPathGen->closed);
-        free(pPathGen->open);
-        free(pPathGen->distances);
-        free(pPathGen->parents);
-
-        // Free node_path stack and heaps if custom free functions exist
-        stack_free(pPathGen->node_path);
-        heap_free(pPathGen->h1);
-        heap_free(pPathGen->h2);
-
-        // Free pose
-        free(pPathGen->pPose->invalid_points);
-        free(pPathGen->pPose);
-
-        // Free graph
-        free(pPathGen->pGraph);
-
-        free(pPathGen);
-    
     return best_idx;   // 0 if every variation failed
 } 
+
 
     // function that rounds a vector
     vector_t to_nearest_voxel(vector_t point)
@@ -676,8 +587,9 @@ int find_closest_elbow(const double q_now[7],   // current joint state
 #ifdef ENABLE_ELBOW_TIMER
         RCLCPP_INFO(this->get_logger(), "Testing elbow position %d", counter);
 #endif
-
         auto start_time = std::chrono::high_resolution_clock::now();
+
+        
 
         /****************** BEGIN GRID INIT *********************/
         // Allocate memory for client side grid (test grid)
@@ -701,6 +613,10 @@ int find_closest_elbow(const double q_now[7],   // current joint state
         //assume base has radius of 10cm, and height of 35cm
         //assume a shell is enough
         ray_points_shell((vector_t){0,0,1},(vector_t){0,0,0},(quaternion_t){0,0,0,1}, pGrid);
+
+        ray_points(ray_orientation, ray_origin, ray_quat, pGrid);
+
+
 
 
 
@@ -814,12 +730,11 @@ int find_closest_elbow(const double q_now[7],   // current joint state
         // compress the grid
         size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
         size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
-
-        auto send_end_time = std::chrono::high_resolution_clock::now();
-        auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
-
+        
         msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
-
+        auto send_start_time = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Took %lld microseconds to send request", std::chrono::duration_cast<std::chrono::microseconds>(send_start_time - start_time).count());
+        RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to send request", std::chrono::duration_cast<std::chrono::milliseconds>(send_start_time - start_time).count());
         send(soc, &requestMsg, sizeof(msg_request_t), 0);
         send(soc, requestMsg.packed_grid, packed_size * sizeof(uint32_t), 0);
         sent_req_flag = true;
@@ -834,7 +749,12 @@ int find_closest_elbow(const double q_now[7],   // current joint state
 
         // Receive main message
         recv(soc, pResp, sizeof(msg_response_t), MSG_WAITALL);
-        RCLCPP_INFO(this->get_logger(), "Response received");
+        auto send_end_time = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Took %lld microseconds to receive response", std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - send_start_time).count());
+        RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to receive response", std::chrono::duration_cast<std::chrono::milliseconds>(send_end_time - send_start_time).count());
+        //print off current time
+        auto current_time = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Current time: %lld", current_time);
         // Allocate and receive the path
         pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
         ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
@@ -889,14 +809,20 @@ int find_closest_elbow(const double q_now[7],   // current joint state
             RCLCPP_INFO(this->get_logger(), "Response vector: %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f %0.5f", 
                         vec.q[0], vec.q[1], vec.q[2], vec.q[3], vec.q[4], vec.q[5], vec.q[6]);
         }
+        publisher_->publish(response);
+        RCLCPP_INFO(this->get_logger(),"--------------------------------");
+        auto send_duration = std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - start_time);
+        RCLCPP_INFO(this->get_logger(), "Time taken to get solution: %lld microseconds", send_duration.count());
+        //Time in milliseconds
+        auto send_duration_ms = std::chrono::duration_cast<std::chrono::milliseconds>(send_duration);
+        RCLCPP_INFO(this->get_logger(), "Time taken to get solution: %lld milliseconds", send_duration_ms.count());
         RCLCPP_INFO(this->get_logger(),"--------------------------------");
         sent_req_flag = false;
 
-        publisher_->publish(response);
         FREE(pResp->path);
         FREE(pResp);
 
-        auto end_time = std::chrono::high_resolution_clock::now();
+        // auto end_time = std::chrono::high_resolution_clock::now();
         // auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - send_end_time);
         // RCLCPP_INFO(this->get_logger(), "Time taken to get response: %lld microseconds", duration.count());
 
@@ -935,15 +861,6 @@ int find_closest_elbow(const double q_now[7],   // current joint state
             -x * x - y * y;
         R = Eigen::Matrix3d::Identity() + (2 / n2) * r;
         return R;
-    }
-    double shift(double num, int SIZE)
-    {
-        if (num < -1 * (double){SIZE} / 2)
-            return -1 * (double){SIZE} / 2;
-        else if (num > (double){SIZE} / 2)
-            return (double){SIZE} / 2;
-        else
-            return num;
     }
 
     rclcpp::Publisher<matrix_msgs::msg::Searchresp>::SharedPtr publisher_;
