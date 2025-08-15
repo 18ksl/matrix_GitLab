@@ -88,8 +88,8 @@ hpc_comm
 # add_executable(kalmanfilter src/kalmanfilter.cpp)
 # ament_target_dependencies(kalmanfilter rclcpp Eigen3 ros2_vicon_cpp visualization_msgs)
 
-add_executable(dart_detector src/dartdetection.cpp)
-ament_target_dependencies(dart_detector rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs matrix_msgs)
+# add_executable(dart_detector src/dartdetection.cpp)
+# ament_target_dependencies(dart_detector rclcpp Eigen3 ros2_vicon_cpp tf2 tf2_ros geometry_msgs visualization_msgs matrix_msgs)
 
 add_executable(dart_pub src/dart_pub.cpp)
 ament_target_dependencies(dart_pub rclcpp Eigen3 ros2_vicon_cpp geometry_msgs visualization_msgs matrix_msgs)
@@ -139,14 +139,14 @@ target_include_directories(
         ${tf2_ros_INCLUDE_DIRS} 
         ${hpc_comm_INCLUDE_DIRS}
 )
-target_include_directories(
-	dart_detector
-        PUBLIC
-        include
-        ${EIGEN3_INCLUDE_DIRS}
-        ${tf2_ros_INCLUDE_DIRS} 
-        ${hpc_comm_INCLUDE_DIRS}
-)
+# target_include_directories(
+# 	dart_detector
+#         PUBLIC
+#         include
+#         ${EIGEN3_INCLUDE_DIRS}
+#         ${tf2_ros_INCLUDE_DIRS} 
+#         ${hpc_comm_INCLUDE_DIRS}
+# )
 
 
 
@@ -192,7 +192,8 @@ target_include_directories(
 ament_export_include_directories(include)
 
 install(TARGETS
-  dart_detector dart_pub detector hpc_collision_detection test_p5_broadcaster spline_visualizer #kalmanfilter 
+  #dart_detector 
+  dart_pub detector hpc_collision_detection test_p5_broadcaster spline_visualizer #kalmanfilter 
   DESTINATION lib/${PROJECT_NAME}
   )
 

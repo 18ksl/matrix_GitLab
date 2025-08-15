@@ -96,6 +96,12 @@ namespace franka_registration_controllers
 
         if (result == Result::Working || result == Result::Finished)
         {
+            if(print_start_time){
+            auto now = this->get_node()->now();
+            auto current_time_ms = now.nanoseconds() / 1000000;
+            RCLCPP_INFO(get_node()->get_logger(), "OTG time: %lld", current_time_ms);
+            print_start_time=false;
+            }
             // Compute control torques based on the new position/velocity provided by Ruckig.
             Eigen::Map<Vector7d> eigen_new_position(output.new_position.data());
             Eigen::Map<Vector7d> eigen_new_velocity(output.new_velocity.data());
@@ -146,7 +152,10 @@ namespace franka_registration_controllers
             // next waypoint.  If that was the last waypoint we announce the end.   
 
             if(print_waypoint){
-            RCLCPP_INFO(get_node()->get_logger(), "RUCKIG FINISHED %zu: %f %f %f %f %f %f %f", 
+                auto now = this->get_node()->now();
+                auto current_time_ms = now.nanoseconds() / 1000000;
+            RCLCPP_INFO(get_node()->get_logger(), "RUCKIG FINISHED at %lld: %zu: %f %f %f %f %f %f %f", 
+                current_time_ms,
                 current_buf.counter, 
                 current_buf.path[current_buf.counter-1](0), 
                 current_buf.path[current_buf.counter-1](1), 
@@ -274,6 +283,7 @@ namespace franka_registration_controllers
 
         // if (is_new_path(current_buf.path, previous_buf.path, msg.path.size(), previous_buf.path.size()))
         {
+            print_start_time=true;
             print_waypoint=true;
             current_buf.flag = false;
             // RCLCPP_INFO(get_node()->get_logger(), "searchresp_callback");

@@ -68,9 +68,9 @@ extern "C"
 #define PORT 8085
 #endif
 
-#ifndef ELBOW_POSITIONS
-#define ELBOW_POSITIONS 8U
-#endif
+// #ifndef ELBOW_POSITIONS
+// #define ELBOW_POSITIONS 16U
+// #endif
 
 // #define ENABLE_ELBOW_TIMER 1 // Set to enable automatic elbow position testing timer
 
@@ -174,6 +174,57 @@ public:
         // save starting position and orientation of end effector
         start_pos = (vector_t){(saved_request.start.position.x), (saved_request.start.position.y), (saved_request.start.position.z)};
         start_ori = (quaternion_t){(saved_request.start.orientation.x), (saved_request.start.orientation.y), (saved_request.start.orientation.z), (saved_request.start.orientation.w)};
+
+        // initialize ickin and fs_nbt
+        ickin.ikin.J1 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J2 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J3 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J4 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J5 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J6 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        ickin.ikin.J7 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+
+        ickin.ckin.P2 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P3 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P4 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        ickin.ckin.P5 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+
+        fs_nbt.NT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.NS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.T  = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.BS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+        fs_nbt.BT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
+
+        u_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals0  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+        v_vals1  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
+
+
+
+    }
+
+    ~SearchNode() {
+        FREE(ickin.ikin.J1);
+        FREE(ickin.ikin.J2);
+        FREE(ickin.ikin.J3);
+        FREE(ickin.ikin.J4);
+        FREE(ickin.ikin.J5);
+        FREE(ickin.ikin.J6);
+        FREE(ickin.ikin.J7);
+        FREE(ickin.ckin.P2);
+        FREE(ickin.ckin.P3);
+        FREE(ickin.ckin.P4);
+        FREE(ickin.ckin.P5);
+        FREE(fs_nbt.NT);
+        FREE(fs_nbt.NS);
+        FREE(fs_nbt.T);
+        FREE(fs_nbt.BS);
+        FREE(fs_nbt.BT);
+        FREE(u_vals);
+        FREE(v_vals);
+        FREE(v_vals0);
+        FREE(v_vals1);
     }
 
 private:
@@ -263,14 +314,27 @@ private:
 //     }
 
 // }
+// size_t grid_pack_array(const matrix_msgs::msg::Searchreq &msg, uint32_t **outBuffer){
+//     size_t packed_size = ((size_t)msg.len+31)/32;
+//     *outBuffer = (uint32_t*)calloc(packed_size, sizeof(uint32_t));
+//     // memset(*outBuffer, 0, packed_size*sizeof(uint32_t));
+
+//     for(size_t i = 0; i < (size_t)msg.len; i++){
+//         (*outBuffer)[i/32] |= (uint32_t)((msg.array[i] > 0) << (i % 32));
+//     }
+//     return packed_size;
+// }
+
     void ray_points(vector_t ray_ort, vector_t ray_og, quaternion_t ray_quat, grid_t *pGrid)
     {
+        #ifdef LOG_BLASTER
         //prepare writing to file
         FILE *f = fopen("/home/mithril/franka_ros2_ws/src/hpc_comm/src/blaster_voxels.txt", "w");
         if (!f) {
             perror("Failed to open file");
             return;
         }
+        #endif
         
         // vector_t spherical = to_spherical(ray_ort);
         matrix_t basis_quat=get_rotation_matrix(ray_quat);
@@ -278,8 +342,6 @@ private:
         vector_t q_y=basis_quat.y_prime;
         vector_t q_z=basis_quat.z_prime;
 
-
-        const int pi_segments=10;
         //make cylinder
         //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
         // using the equation of a cylinder <r cost, r sint, h>
@@ -287,7 +349,7 @@ private:
         double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
         for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
         {
-            for(int r=0;r<BLASTER_RADIUS;r++){
+            for(int r=0;r<BLASTER_RADIUS;r+=2){
                 for(int i=0;i<BLASTER_PI_SEGMENTS;i++){
                     double t=(2*M_PI*i/BLASTER_PI_SEGMENTS)+(((r%2)*M_PI)/2);
                     
@@ -298,109 +360,61 @@ private:
                     val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
                     if (val.x < -SIZE_X / 2 || val.x > (SIZE_X / 2)-1 || val.y < -SIZE_Y / 2 || val.y > (SIZE_Y / 2)-1 || val.z < 0 || val.z > SIZE_Z-1) continue;
                     vector_t val_rounded = to_nearest_voxel(val);
+                    #ifdef LOG_BLASTER
                     fprintf(f, "%0.1f %0.1f %0.1f\n", val_rounded.x, val_rounded.y, val_rounded.z);
+                    #endif
                     pGrid->array[grid_robot_position_to_index(val_rounded,pGrid->max)] = 0;
                     
                 }
             }
         }
+        #ifdef LOG_BLASTER
         fclose(f);
+        #endif
         return;
     }
 
-static inline int find_closest_elbow(const double q_now[7],   // current joint state
-                                     vector_t    ee_pos_cm,  // EE position in centimetres
-                                     quaternion_t ee_quat)   // EE orientation (w,x,y,z)
+static inline int find_closest_elbow(const double q_now[7],
+                                   vector_t ee_pos_cm,
+                                   quaternion_t ee_quat,
+                                   ickin_t* ickin,
+                                   fs_nbt_t* fs_nbt,
+                                   double* u_vals,
+                                   double* v_vals,
+                                   double* v_vals0,
+                                   double* v_vals1)
 {
-    /* Allocate scratch buffers only once to avoid heap churn */
-    static ickin_t  ickin  = {0};
-    static fs_nbt_t fs_nbt = {0};
-    static double  *u_vals   = nullptr,
-                    *v_vals   = nullptr,
-                    *v_vals0  = nullptr,
-                    *v_vals1  = nullptr;
-    static unsigned int allocated_variations = 0;
-
-    if (allocated_variations != ELBOW_POSITIONS) {
-        /* (Re)allocate on first call or when ELBOW_POSITIONS changes */
-        if (allocated_variations) {
-            free(ickin.ikin.J1); free(ickin.ikin.J2); free(ickin.ikin.J3);
-            free(ickin.ikin.J4); free(ickin.ikin.J5); free(ickin.ikin.J6); free(ickin.ikin.J7);
-
-            /* free CKIN / fs_nbt memory */
-            free(ickin.ckin.P2); free(ickin.ckin.P3); free(ickin.ckin.P4); free(ickin.ckin.P5);
-            free(fs_nbt.NT); free(fs_nbt.NS); free(fs_nbt.T); free(fs_nbt.BS); free(fs_nbt.BT);
-
-            free(u_vals); free(v_vals); free(v_vals0); free(v_vals1);
-        }
-
-        ickin.ikin.J1 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        ickin.ikin.J2 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        ickin.ikin.J3 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        ickin.ikin.J4 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        ickin.ikin.J5 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        ickin.ikin.J6 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        ickin.ikin.J7 = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-
-        /* CKIN arrays (joint positions for each variation) */
-        ickin.ckin.P2 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        ickin.ckin.P3 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        ickin.ckin.P4 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        ickin.ckin.P5 = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-
-        /* fs_nbt basis vectors */
-        fs_nbt.NT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        fs_nbt.NS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        fs_nbt.T  = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        fs_nbt.BS = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-        fs_nbt.BT = (vector_t*)malloc(ELBOW_POSITIONS * sizeof(vector_t));
-
-        u_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        v_vals   = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        v_vals0  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-        v_vals1  = (double*)malloc(ELBOW_POSITIONS * sizeof(double));
-
-        allocated_variations = ELBOW_POSITIONS;
-    }
-
     double best_err = 1e9;
-    int    best_idx = 0;
+    int best_idx = 0;
 
     for (unsigned int v = 0; v < ELBOW_POSITIONS; ++v) {
-        /* get_ikin returns FALSE when the solution is valid */
-        if ( get_ikin(ee_pos_cm, ee_quat,
-                       &ickin, &fs_nbt,
-                       u_vals, v_vals, v_vals0, v_vals1,
-                       v, ELBOW_POSITIONS) ) {
-            printf("[closest_elbow] Variation %u: IK failed\n", v);
-            continue;   // IK failed for this variation
+        if (get_ikin(ee_pos_cm, ee_quat,
+                    ickin, fs_nbt,
+                    u_vals, v_vals, v_vals0, v_vals1,
+                    v, ELBOW_POSITIONS)) {
+            continue;
         }
 
-        if (std::isnan(ickin.ikin.J1[v])) {
-            printf("[closest_elbow] Variation %u: IK result is NaN\n", v);
-            continue;   // Marked invalid inside get_ikin
+        if (std::isnan(ickin->ikin.J1[v])) {
+            continue;
         }
 
         double err = 0.0;
-        err += std::fabs(q_now[0] - ickin.ikin.J1[v]);
-        err += std::fabs(q_now[1] - ickin.ikin.J2[v]);
-        err += std::fabs(q_now[2] - ickin.ikin.J3[v]);
-        err += std::fabs(q_now[3] - ickin.ikin.J4[v]);
-        err += std::fabs(q_now[4] - ickin.ikin.J5[v]);
-        err += std::fabs(q_now[5] - ickin.ikin.J6[v]);
-        err += std::fabs(q_now[6] - ickin.ikin.J7[v]);
-
-        // printf("[closest_elbow] Variation %u: error = %f\n", v, err);
+        err += std::fabs(q_now[0] - ickin->ikin.J1[v]);
+        err += std::fabs(q_now[1] - ickin->ikin.J2[v]);
+        err += std::fabs(q_now[2] - ickin->ikin.J3[v]);
+        err += std::fabs(q_now[3] - ickin->ikin.J4[v]);
+        err += std::fabs(q_now[4] - ickin->ikin.J5[v]);
+        err += std::fabs(q_now[5] - ickin->ikin.J6[v]);
+        err += std::fabs(q_now[6] - ickin->ikin.J7[v]);
 
         if (err < best_err) {
             best_err = err;
             best_idx = static_cast<int>(v);
-            // printf("[closest_elbow] Variation %u is new best (err = %f)\n", v, err);
         }
     }
 
-    printf("[closest_elbow] Selected best_idx = %d with error = %f\n", best_idx, best_err);
-    return best_idx;   // 0 if every variation failed
+    return best_idx;
 } 
 
 
@@ -421,7 +435,6 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         vector_t q_z=basis_quat.z_prime;
 
         const int r=10;//cm
-        const int pi_segments=10;
         //make cylinder
         //apply dot product to the quaternion basis to create a cylinder along the ray_ort vector
         // using the equation of a cylinder <r cost, r sint, h>
@@ -596,7 +609,11 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         // grid_t *pGrid =
         //     grid_new(((cartesian_t){SIZE_X, SIZE_Y, SIZE_Z}));
         //reset pGrid to 1s
+        //time the memset
+        auto start_time_memset = std::chrono::high_resolution_clock::now();
         memset((pGrid)->array, 1, (pGrid)->len * sizeof(uint32_t));
+        auto end_time_memset = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to memset", std::chrono::duration_cast<std::chrono::milliseconds>(end_time_memset - start_time_memset).count());
 
         /****************** END GRID INIT *********************/
 
@@ -608,14 +625,17 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         //     perror("Failed to open file");
         //     return;
         // }
-        vector_t ray_values[RAY_LEN]; // 3 metres
+        // vector_t ray_values[RAY_LEN]; // 3 metres
         //add in constant points for base of robot
         //assume base has radius of 10cm, and height of 35cm
         //assume a shell is enough
+
+        // auto start_time_ray_points = std::chrono::high_resolution_clock::now();
         ray_points_shell((vector_t){0,0,1},(vector_t){0,0,0},(quaternion_t){0,0,0,1}, pGrid);
 
         ray_points(ray_orientation, ray_origin, ray_quat, pGrid);
-
+        // auto end_time_ray_points = std::chrono::high_resolution_clock::now();
+        // RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to ray points", std::chrono::duration_cast<std::chrono::milliseconds>(end_time_ray_points - start_time_ray_points).count());
 
 
 
@@ -668,15 +688,13 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         saved_request.start.position.x = t.transform.translation.x * 100; // to convert to cm
         saved_request.start.position.y = t.transform.translation.y * 100; // to convert to cm
         saved_request.start.position.z = t.transform.translation.z * 100; // to convert to cm
-#endif
 
-
-#ifdef ENABLE_ELBOW_TIMER
         requestMsg.target = (vector_t){30,0,60};  // Fixed target position
         requestMsg.start = (vector_t){30,0,60};  // Fixed start position
         // requestMsg.target = (vector_t){-6.1273,-45.045,40.107};  // Fixed target position
         // requestMsg.start = (vector_t){-6.1273,-45.045,40.107};  // Fixed start position
 #else
+        auto start_time_transform = std::chrono::high_resolution_clock::now();
         geometry_msgs::msg::TransformStamped t;
                 try
         {
@@ -687,6 +705,8 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
             RCLCPP_INFO(this->get_logger(), "Could not transform: %s",
                         ex.what());
         }
+        auto end_time_transform = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to transform", std::chrono::duration_cast<std::chrono::milliseconds>(end_time_transform - start_time_transform).count());
         saved_request.start.position.x = t.transform.translation.x * 100; // to convert to cm
         saved_request.start.position.y = t.transform.translation.y * 100; // to convert to cm
         saved_request.start.position.z = t.transform.translation.z * 100; // to convert to cm
@@ -697,19 +717,27 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         RCLCPP_INFO(this->get_logger(), "target: %0.5f %0.5f %0.5f", requestMsg.target.x, requestMsg.target.y, requestMsg.target.z);
 #endif
         
-        double q_now[7];
-        std::copy(joints.position.begin(), joints.position.begin()+7, q_now);
+        // double q_now[7];
+        // std::copy(joints.position.begin(), joints.position.begin()+7, q_now);
 
         /* EE pose comes from TF you already look up */
         vector_t      ee_pos_cm = { saved_request.start.position.x, saved_request.start.position.y, saved_request.start.position.z };   // analytic_ikin expects cm
         quaternion_t  ee_quat   = { saved_request.start.orientation.x, saved_request.start.orientation.y, saved_request.start.orientation.z, saved_request.start.orientation.w };
         // quaternion_t  ee_quat   = { -0.48456,0.81054,0.30369,-0.12647 };
 #ifndef ENABLE_ELBOW_TIMER
-        int elbow = find_closest_elbow(q_now, ee_pos_cm, ee_quat);   
+        // double q_now[7];
+        // std::copy(joints.position.begin(), joints.position.begin()+7, q_now);
+        //time the find_closest_elbow
+        auto start_time_find_closest_elbow = std::chrono::high_resolution_clock::now();
+        int elbow = find_closest_elbow(joints.position.data(), ee_pos_cm, ee_quat, 
+                                 &ickin, &fs_nbt, 
+                                 u_vals, v_vals, v_vals0, v_vals1);
+        auto end_time_find_closest_elbow = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to find closest elbow", std::chrono::duration_cast<std::chrono::milliseconds>(end_time_find_closest_elbow - start_time_find_closest_elbow).count());
         RCLCPP_INFO(this->get_logger(), "Closest elbow variation = %d", elbow);
 #endif
-        memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
-        requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
+        // memcpy(requestMsg.q, joints.position.data(), 7 * sizeof(double));
+        // requestMsg.q[0] = std::max(-3 * M_PI_4, std::min(requestMsg.q[0], 3 * M_PI_4));
 
 #ifdef ENABLE_ELBOW_TIMER
         requestMsg.elbow_shift = counter;
@@ -728,9 +756,14 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         requestMsg.orientation = (quaternion_t){t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w};
         #endif
         // compress the grid
+        auto start_time_grid_pack = std::chrono::high_resolution_clock::now();
+        // size_t packed_size = grid_pack_array(saved_request, &requestMsg.packed_grid);
         size_t packed_size = grid_pack(pGrid, &requestMsg.packed_grid);
+        // RCLCPP_INFO(this->get_logger(), "saved_request.len: %d", saved_request.len);
+        //grid_pack(ray_orientation, ray_origin, ray_quat, pGrid, &requestMsg.packed_grid);
         size_t msg_size = MSG_SIZE(msg_request_t) + packed_size * sizeof(uint32_t);
-        
+        auto end_time_grid_pack = std::chrono::high_resolution_clock::now();
+        RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to pack grid", std::chrono::duration_cast<std::chrono::milliseconds>(end_time_grid_pack - start_time_grid_pack).count());
         msg_response_t *pResp = (msg_response_t *)malloc(sizeof(msg_response_t));
         auto send_start_time = std::chrono::high_resolution_clock::now();
         RCLCPP_INFO(this->get_logger(), "Took %lld microseconds to send request", std::chrono::duration_cast<std::chrono::microseconds>(send_start_time - start_time).count());
@@ -753,8 +786,9 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
         RCLCPP_INFO(this->get_logger(), "Took %lld microseconds to receive response", std::chrono::duration_cast<std::chrono::microseconds>(send_end_time - send_start_time).count());
         RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to receive response", std::chrono::duration_cast<std::chrono::milliseconds>(send_end_time - send_start_time).count());
         //print off current time
-        auto current_time = std::chrono::high_resolution_clock::now();
-        RCLCPP_INFO(this->get_logger(), "Current time: %lld", current_time);
+        auto now = this->now();
+        auto current_time_ms = now.nanoseconds() / 1000000;
+        RCLCPP_INFO(this->get_logger(), "Current time: %lld", current_time_ms);
         // Allocate and receive the path
         pResp->path = (rpose_t *)malloc(pResp->n_path * sizeof(rpose_t));
         ssize_t receive = recv(soc, pResp->path, pResp->n_path * sizeof(rpose_t), MSG_WAITALL);
@@ -892,6 +926,13 @@ static inline int find_closest_elbow(const double q_now[7],   // current joint s
     vector_t ray_origin;
     quaternion_t ray_quat;
     grid_t *pGrid;
+    ickin_t ickin = {0};
+    fs_nbt_t fs_nbt = {0};
+    double *u_vals = nullptr;
+    double *v_vals = nullptr;
+    double *v_vals0 = nullptr;
+    double *v_vals1 = nullptr;
+    unsigned int allocated_variations = 0;
 };
 
 

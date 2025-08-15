@@ -19,6 +19,8 @@ extern "C"
 {
 #include "hpc_comm/hpc/pathgen.h"
 #include "libcomm/util/linalg.h"
+#include "libcomm/structs/grid.h"
+
     // #include "libcomm/util/linalg.h"
 
 // #include "libcomm/structs/grid.h"
@@ -50,20 +52,25 @@ public:
         //     "ViconSystem", 1, std::bind(&HPCCollisionDetection::blaster_callback, this, std::placeholders::_1));
 
         col_pub = this->create_publisher<matrix_msgs::msg::Searchreq>("Search_Request", 1);
-
+        // request.array.resize(SIZE_X*SIZE_Y*SIZE_Z*ELBOW_POSITIONS,1);
+        // request.len=SIZE_X*SIZE_Y*SIZE_Z*ELBOW_POSITIONS;    
 
     }
 
 private:
 
+    // void ray_points(vector_t ray_og, quaternion_t ray_quat, pose_t *pPose, matrix_msgs::msg::Searchreq &request)
     void ray_points(vector_t ray_og, quaternion_t ray_quat, pose_t *pPose)
+
     {
+        #ifdef LOGGING
         //prepare writing to file
         FILE *f = fopen("/home/mithril/franka_ros2_ws/src/coldet_cpp/src/hpc_coldet_blaster_voxels.txt", "w");
         if (!f) {
             perror("Failed to open file");
             return;
         }
+        #endif
         // vector_t spherical = to_spherical(ray_ort);
         matrix_t basis_quat=get_rotation_matrix(ray_quat);
         vector_t q_x=basis_quat.x_prime;
@@ -78,6 +85,7 @@ private:
         // using the equation of a cylinder <r cost, r sint, h>
         // but we apply it along the quaternion y axis
         double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
+        cartesian_t max = {SIZE_X, SIZE_Y, SIZE_Z};
         for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
         {
             for(int r=0;r<BLASTER_RADIUS;r++){
@@ -91,19 +99,26 @@ private:
                     val.z=(q_x.z*r*cos(t))+(q_z.z*r*sin(t))+(q_y.z*h) + ray_og.z;
                     if ((val.x < -SIZE_X / 2 )|| (val.x > (SIZE_X / 2)-1) || (val.y < -SIZE_Y / 2 )|| (val.y > (SIZE_Y / 2)-1 )|| (val.z < 0) || (val.z > SIZE_Z-1)) continue;
                     val_rounded = (vector_t){round(val.x), round(val.y), round(val.z)};
-                    pPose->invalid_points[pPose->n_invalid_points++] = val_rounded;
+
                     if(val_rounded.x == val_prev.x && val_rounded.y == val_prev.y && val_rounded.z == val_prev.z){
                         continue;
                     }
+                    pPose->invalid_points[pPose->n_invalid_points++] = val_rounded;
+                    // request.array[grid_robot_position_to_index(val_rounded, max)] = 0;
                     // RCLCPP_INFO(this->get_logger(), "Point %f %f %f", val_rounded.x, val_rounded.y, val_rounded.z);
+                    #ifdef LOGGING
                     fprintf(f, "%0.1f, %0.1f, %0.1f\n", val_rounded.x, val_rounded.y, val_rounded.z);
+                    #endif
                     val_prev = val_rounded;
+                    
                     
                 }
             }
             
         }
+        #ifdef LOGGING
         fclose(f);
+        #endif
         return;
     }
     // New callback for Pico status messages
@@ -116,6 +131,7 @@ private:
 
     void check_collisions()
     {
+        auto start_time = std::chrono::high_resolution_clock::now();
         geometry_msgs::msg::TransformStamped t;
 
         auto lookup_transform = [&](const std::string &target_frame, const std::string &source_frame) -> bool
@@ -194,8 +210,9 @@ private:
             // RCLCPP_INFO(this->get_logger(), "Gimbal %d: %f %f %f", i, pPose->gimbals[i].x, pPose->gimbals[i].y, pPose->gimbals[i].z);
         // }
         //assign voxels to pose struct
+        // ray_points(blasterPos, blasterQuat, pPose, request);
         ray_points(blasterPos, blasterQuat, pPose);
-        // RCLCPP_INFO(this->get_logger(), "Number of invalid points: %d", pPose->n_invalid_points);
+        RCLCPP_INFO(this->get_logger(), "Number of invalid points: %d", pPose->n_invalid_points);
 
         // map_to_origin(pPose);
         
@@ -227,6 +244,10 @@ private:
     // }
 
         if(n_cols!=0){
+            request.len = (int16_t)pPose->n_invalid_points;
+            auto end_time = std::chrono::high_resolution_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+            RCLCPP_INFO(this->get_logger(), "Took %lld milliseconds to check collisions", duration.count());
             RCLCPP_INFO(this->get_logger(), "Collision detected");
             request.effector= (pPose->collision_location==4);
             col_pub->publish(request);
@@ -277,26 +298,26 @@ private:
         return R;
     }
 
-    void tf_callback(const geometry_msgs::msg::TransformStamped &msg)
-    {
-        // Get the registration transform and store in T
-        double x = msg.transform.rotation.x;
-        double y = msg.transform.rotation.y;
-        double z = msg.transform.rotation.z;
-        double w = msg.transform.rotation.w;
-        Tq << x, y, z, w;
-        Eigen::Matrix3d R = q2R(x, y, z, w);
+    // void tf_callback(const geometry_msgs::msg::TransformStamped &msg)
+    // {
+    //     // Get the registration transform and store in T
+    //     double x = msg.transform.rotation.x;
+    //     double y = msg.transform.rotation.y;
+    //     double z = msg.transform.rotation.z;
+    //     double w = msg.transform.rotation.w;
+    //     Tq << x, y, z, w;
+    //     Eigen::Matrix3d R = q2R(x, y, z, w);
 
-        x = msg.transform.translation.x;
-        y = msg.transform.translation.y;
-        z = msg.transform.translation.z;
-        Eigen::Vector3d p;
-        p << x, y, z;
-        T.block(0, 0, 3, 3) = R;
-        T.block(0, 3, 3, 1) = p;
-        T.block(3, 0, 1, 4) << 0, 0, 0, 1;
-        // RCLCPP_INFO(this->get_logger(), "%f %f %f", x, y, z);
-    }
+    //     x = msg.transform.translation.x;
+    //     y = msg.transform.translation.y;
+    //     z = msg.transform.translation.z;
+    //     Eigen::Vector3d p;
+    //     p << x, y, z;
+    //     T.block(0, 0, 3, 3) = R;
+    //     T.block(0, 3, 3, 1) = p;
+    //     T.block(3, 0, 1, 4) << 0, 0, 0, 1;
+    //     // RCLCPP_INFO(this->get_logger(), "%f %f %f", x, y, z);
+    // }
     const Eigen::Vector3d qv(double x, double y, double z, double w, const Eigen::Vector3d &vin)
     {
         Eigen::Vector3d vout, q, a, b;
@@ -346,7 +367,7 @@ private:
     rclcpp::Publisher<matrix_msgs::msg::Searchreq>::SharedPtr col_pub;
 
     // rclcpp::Subscription<ros2_vicon_cpp::msg::Objectros>::SharedPtr blaster_sub;
-    Eigen::Matrix4d T;
+    // Eigen::Matrix4d T;
     vector_t blasterPos;
     quaternion_t blasterQuat;
     Eigen::Vector4d Tq;

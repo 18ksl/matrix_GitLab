@@ -17,15 +17,15 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
-
+#include "constants.hpp"
 // extern "C" {
 #include "libcomm/util/analytic_ikin.h"   // provides get_ikin & kinematic types
 // }
 
 
-#ifndef ELBOW_POSITIONS
-#define ELBOW_POSITIONS 8U
-#endif
+// #ifndef ELBOW_POSITIONS
+// #define ELBOW_POSITIONS 8U
+// #endif
 
 // -------------------------------------------------------------------------------------------------
 static inline int find_closest_elbow(const double q_now[7],   // current joint state

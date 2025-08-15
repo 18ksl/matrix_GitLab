@@ -167,11 +167,11 @@ target_include_directories(search_node PRIVATE
 )
 target_link_libraries(search_node HPCcommon rtpghpc_libcomm)
 
-add_executable(reset_position src/reset_position.cpp)
-ament_target_dependencies(reset_position rclcpp matrix_msgs tf2 tf2_ros geometry_msgs)
-target_include_directories(reset_position PRIVATE
-  ${tf2_ros_INCLUDE_DIRS}
-)
+# add_executable(reset_position src/reset_position.cpp)
+# ament_target_dependencies(reset_position rclcpp matrix_msgs tf2 tf2_ros geometry_msgs)
+# target_include_directories(reset_position PRIVATE
+#   ${tf2_ros_INCLUDE_DIRS}
+# )
 
 # ---- Install targets ----
 install(TARGETS
@@ -179,7 +179,7 @@ install(TARGETS
   test_client
   dart2voxel_conv
   blaster2voxel_conv
-  reset_position
+  # reset_position
   LIBRARY DESTINATION lib/${PROJECT_NAME}
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
