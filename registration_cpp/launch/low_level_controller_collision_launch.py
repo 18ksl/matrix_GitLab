@@ -44,7 +44,7 @@ def generate_launch_description():
          ' fake_sensor_commands:=', fake_sensor_commands])
 
     rviz_file = os.path.join(get_package_share_directory('franka_description'), 'rviz',
-                             'visualize_franka.rviz')
+                             'blaster_pov.rviz')
 
     franka_controllers = PathJoinSubstitution(
         [

@@ -97,7 +97,7 @@ namespace franka_registration_controllers
         Vector7d tau_d_calculated;
         rclcpp::Time start_time_;
         double speed_factor = 1.0; //formerly 1.0
-        double vel_factor = 0.95; //formerly 0.80
+        double vel_factor = 0.9; //formerly 0.80
         bool print_waypoint=true;
         bool print_start_time=true;
         std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};

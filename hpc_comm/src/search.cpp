@@ -347,7 +347,7 @@ private:
         // using the equation of a cylinder <r cost, r sint, h>
         // but we apply it along the quaternion y axis
         double h_step = 1.0/(std::max(fabs(q_y.x),std::max(fabs(q_y.y),fabs(q_y.z))));
-        for (int h = 0; h < BLASTER_LENGTH; h+=h_step)
+        for (int h = 0; h < BLASTER_LENGTH; h+=h_step*2)
         {
             for(int r=0;r<BLASTER_RADIUS;r+=2){
                 for(int i=0;i<BLASTER_PI_SEGMENTS;i++){

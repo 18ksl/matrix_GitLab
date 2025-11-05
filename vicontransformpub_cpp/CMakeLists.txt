@@ -22,6 +22,7 @@ find_package(ros2_vicon_cpp REQUIRED)
 find_package(matrix_msgs REQUIRED)
 find_package(hpc_comm REQUIRED)
 find_package(ruckig REQUIRED)
+find_package(std_msgs REQUIRED)
 
 
 add_executable(gridtransform src/gridtransform_bcr.cpp)
@@ -35,10 +36,10 @@ add_executable(cyl_pub src/cyl_pub.cpp)
 ament_target_dependencies(cyl_pub rclcpp geometry_msgs tf2_ros visualization_msgs ros2_vicon_cpp matrix_msgs)
 
 add_library(libblasterpub src/blasterpub.cpp)
-ament_target_dependencies(libblasterpub Eigen3 rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros visualization_msgs)
+ament_target_dependencies(libblasterpub Eigen3 rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros visualization_msgs std_msgs)
 include_directories(libblasterpub include)
 add_executable(blasterpub src/blasterpub_node.cpp)
-ament_target_dependencies(blasterpub Eigen3 rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros visualization_msgs)
+ament_target_dependencies(blasterpub Eigen3 rclcpp geometry_msgs ros2_vicon_cpp matrix_msgs tf2 tf2_ros visualization_msgs std_msgs)
 target_link_libraries(blasterpub libblasterpub)
 
 add_executable(mocaptransform_bcr src/mocaptransform_bcr.cpp)

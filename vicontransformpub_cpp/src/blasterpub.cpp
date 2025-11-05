@@ -12,6 +12,10 @@ BlasterPublisher::BlasterPublisher()
         std::bind(&BlasterPublisher::handle_pose, this, std::placeholders::_1));
     array_pub = this->create_publisher<visualization_msgs::msg::MarkerArray>("blaster_line", 1);
 
+    pico_sub = this->create_subscription<std_msgs::msg::Bool>(
+        "pico_status", 1, std::bind(&BlasterPublisher::pico_callback, this, std::placeholders::_1));
+
+
     // transform_sub = this->create_subscription<geometry_msgs::msg::TransformStamped>(
     //     "ViconTransform", 10, std::bind(&BlasterPublisher::tf_callback, this, std::placeholders::_1));
     // tf_buffer_ =
@@ -48,6 +52,16 @@ BlasterPublisher::BlasterPublisher()
     // T_ER.block(0, 3, 3, 1) = p_ER;
     // RCLCPP_INFO(this->get_logger(), "done");
 }
+
+void BlasterPublisher::pico_callback(const std_msgs::msg::Bool::SharedPtr msg){
+    if (msg->data){
+        line_colour = 1.0f;
+    }
+    else{
+        line_colour = 0.0f;
+    }
+}
+
 // TODO: MAKE A Broadcaster that broadcasts
 void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
 {
@@ -56,43 +70,6 @@ void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
 
     if (msg.name == "blaster")
     {
-
-        // Take blaster data and transform it to rviz (robot)
-        // Eigen::Vector3f p;
-        // p << msg.x, msg.y, msg.z;
-        // Eigen::Matrix3f R;
-        // R = q2R(msg.qw, msg.qx, msg.qy, msg.qz);
-
-        // RCLCPP_INFO(this->get_logger(), "%.2f %.2f %.2f", msg.x, msg.y, msg.z);
-        // RCLCPP_INFO(this->get_logger(), "%.2f %.2f %.2f %.2f", msg.qx, msg.qy, msg.qz, msg.qw);
-
-        // Eigen::Matrix4f T_MB, T_RB, T_EM, T_RE;
-        // Need T from Robot to Blaster T_RB
-        // Have T_ME, T_ER, T_MB
-        // T_RB=T_RE*T_EM*T_MB
-        // Invert T_ER and T_ME
-
-        // T_MB.block(0, 0, 3, 3) = R;
-        // T_MB.block(0, 3, 3, 1) = p;
-        // T_MB.block(3, 0, 1, 4) << 0, 0, 0, 1;
-
-        // T_EM.block(0, 0, 3, 3) = T_ME.block(0, 0, 3, 3).transpose(); // transpose rotation matrix
-        // R = T_EM.block(0, 0, 3, 3);                                  // R is now transpose
-        // T_EM.block(0, 3, 3, 1) = -1 * T_EM.block(0, 3, 3, 1);        // invert translation vector
-        // T_EM.block(0, 3, 3, 1) = R * T_ME.block(0, 3, 3, 1);         // multiply transpose rotation by translation vector
-        // T_EM.block(3, 0, 1, 4) << 0, 0, 0, 1;
-
-        // T_RE.block(0, 0, 3, 3) = T_ER.block(0, 0, 3, 3).transpose();
-        // R = T_RE.block(0, 0, 3, 3);
-        // T_RE.block(0, 3, 3, 1) = -1 * T_RE.block(0, 3, 3, 1);
-        // T_RE.block(0, 3, 3, 1) = R * T_ER.block(0, 3, 3, 1);
-        // T_RE.block(3, 0, 1, 4) << 0, 0, 0, 1;
-
-        // T_RB = T_RE * T_EM * T_MB;
-
-        // R = T_RB.block(0, 0, 3, 3);
-        // p = T_RB.block(0, 3, 3, 1);
-        // Eigen::Vector4f q = R2q(R);
 
         // Read message content and assign it to
         // corresponding tf variables
@@ -128,9 +105,9 @@ void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
         line.scale.x = 0.01;
         line.scale.y = 0.01;
         line.scale.z = 0.01;
-        line.color.r = 0.0f;
+        line.color.r = line_colour;
         line.color.g = 1.0f;
-        line.color.b = 1.0f;
+        line.color.b = 0.0f;
         line.color.a = 1.0;
         line.pose.orientation.x = 0;
         line.pose.orientation.y = 0;
@@ -147,7 +124,7 @@ void BlasterPublisher::handle_pose(const ros2_vicon_cpp::msg::Objectros &msg)
 
         // Second point of the line
         p2.x = 0;
-        p2.y = 100;
+        p2.y = 10;
         p2.z = 0;
 
         line.points.push_back(p1);

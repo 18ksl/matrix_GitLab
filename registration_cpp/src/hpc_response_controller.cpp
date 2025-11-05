@@ -128,7 +128,7 @@ namespace franka_registration_controllers
         // For all but the last waypoint, switch to the next when halfway through
         if (result == Result::Working && current_buf.counter < current_buf.path.size())
         {
-            if (traj_duration > 0.0 && elapsed > 0.5 * traj_duration) // switch later for smoother movement
+            if (traj_duration > 0.0 && elapsed > 0.2 * traj_duration) // switch later for smoother movement
             {
                 RCLCPP_INFO(get_node()->get_logger(), "Switching to next waypoint (halfway): %zu/%zu", current_buf.counter + 1, current_buf.path.size());
                 RCLCPP_INFO(get_node()->get_logger(), "Waypoint %zu: %f %f %f %f %f %f %f", current_buf.counter, current_buf.path[current_buf.counter](0), current_buf.path[current_buf.counter](1), current_buf.path[current_buf.counter](2), current_buf.path[current_buf.counter](3), current_buf.path[current_buf.counter](4), current_buf.path[current_buf.counter](5), current_buf.path[current_buf.counter](6));

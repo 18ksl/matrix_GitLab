@@ -124,7 +124,8 @@ class PicoUDPNode(Node):
                 msg = Bool()
                 msg.data = bool(data[0]) if len(data) > 0 else False
                 self.publisher.publish(msg)
-                self.get_logger().info(f"Received UDP: {data}")
+                if msg.data:
+                    self.get_logger().info(f"Received UDP: {data}")
         except socket.error:
             pass  # No data available
     
