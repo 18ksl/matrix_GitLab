@@ -1,93 +1,196 @@
-# matrix
+🧠 matrix_GitLab (staticV2)
+
+A multi-module robotics and communication software suite integrating ROS2, motion capture bridging, high-performance computing communication, low-level UDP communication, and data analysis tools.
+
+This repository contains a set of interoperable modules used for robotics research, motion capture integration, high-performance communication, and real-time data processing. Each module targets a specific function in robotic control, sensor integration, or communication infrastructure.
+
+🚀 Contents
+Directory	Purpose
+coldet_cpp	Collision detection utilities and spatial algorithms
+data_analysis	Scripts & tools for analyzing recorded robotics/experiment data
+franka_ros2	ROS2 support and drivers for Franka Emika robots
+hpc_comm	ROS2 package exposing HPC communication layer (RTPGHPC)
+matrix-ros-2-vicon-bridge	Bridge between Vicon motion capture system and ROS2
+matrix_msgs	Custom ROS2 message definitions used across modules
+pico_udp_comm	UDP communication interface for Raspberry Pi Pico devices
+registration_cpp	3D registration algorithms (e.g., point cloud alignment)
+vicontransformpub_cpp	Publish transforms from Vicon into ROS2 TF frames
+📦 Prerequisites
+
+Before building or using this repository, ensure you have the following installed:
+
+Ubuntu 20.04+ / 22.04+
+
+ROS2 (Humble / Iron / later)
+
+Colcon build tools
+
+sudo apt update
+sudo apt install python3-colcon-common-extensions
 
 
+C++17 compatible compiler
 
-## Getting started
+System dependencies for modules (e.g., Eigen, Boost)
+(Install via apt as needed)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+🛠️ Building the Workspace
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+This repository is intended to be built as part of a ROS2 workspace.
 
-## Add your files
+Clone the repository
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+mkdir -p ~/matrix_ws/src
+cd ~/matrix_ws/src
+git clone https://github.com/18ksl/matrix_GitLab.git --branch staticV2
 
-```
-cd existing_repo
-git remote add origin https://code.engineering.queensu.ca/mithril/robot-panda/matrix.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+Install ROS2 and dependencies
 
-- [ ] [Set up project integrations](https://code.engineering.queensu.ca/mithril/robot-panda/matrix/-/settings/integrations)
+cd ~/matrix_ws
+rosdep update
+rosdep install --from-paths src --ignore-src -r -y
 
-## Collaborate with your team
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+Build with Colcon
 
-## Test and Deploy
+colcon build --symlink-install
 
-Use the built-in continuous integration in GitLab.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Source the workspace
 
-***
+source install/setup.bash
 
-# Editing this README
+📘 Module Overviews & Usage
+🔹 coldet_cpp — Collision Detection
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Contains algorithms and utilities to perform collision checks between geometric primitives.
 
-## Suggestions for a good README
+Example usage:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+#include "coldet_cpp/collision.hpp"
 
-## Name
-Choose a self-explaining name for your project.
+bool collision = coldet::checkSphereBox(sphere, box);
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+🔹 data_analysis — Data Tools
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Python and C++ scripts for analyzing logged data from experiments.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Common scripts:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+plot_results.py — visualize performance/time-series
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+evaluate_errors.py — statistical analysis of sensor measurements
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Run example:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+python3 analysis_scripts/plot_results.py --input logs/data.csv
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+🔹 franka_ros2 — Franka ROS2 Interface
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Provides ROS2 nodes and launch files to control Franka Emika robots using ROS2.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Launch example:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+ros2 launch franka_ros2 franka_control.launch.py
 
-## License
-For open source projects, say how it is licensed.
+🔹 hpc_comm — High Performance Communication
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This package wraps the RTPGHPC library to expose communication primitives for ROS2.
+
+Example:
+
+#include "hpc_comm/hpc_comm.hpp"
+
+auto client = std::make_shared<HpcClient>("topic");
+client->send(data);
+
+🔹 matrix-ros-2-vicon-bridge
+
+Bridges Vicon motion capture data into ROS2 topics and TF frames.
+
+Usage:
+
+ros2 launch matrix-ros-2-vicon-bridge vicon_bridge.launch.py
+
+🔹 matrix_msgs — ROS2 Message Definitions
+
+Contains custom ROS2 message types used across modules.
+
+Build and generate messages automatically via colcon.
+
+🔹 pico_udp_comm — Pico UDP Communication
+
+Lightweight UDP communication interfaces for Raspberry Pi Pico or similar MCUs.
+
+Example (host):
+
+./udp_server --port 8000
+
+🔹 registration_cpp — 3D Registration
+
+Implementations of 3D model alignment and registration (e.g., ICP).
+
+Example:
+
+Registration reg;
+reg.align(source_cloud, target_cloud);
+
+🔹 vicontransformpub_cpp — Vicon TF Publisher
+
+Publishes transform frames from Vicon into the ROS2 TF tree.
+
+Usage:
+
+ros2 run vicontransformpub_cpp vicon_tf_pub
+
+📦 Testing
+
+To run any available tests:
+
+colcon test --packages-select <package_name>
+
+
+Check test results:
+
+colcon test-result --all
+
+📜 Contributing
+
+We welcome contributions! If you make improvements:
+
+Fork the repo
+
+Create a feature branch
+
+Commit & push changes
+
+Open a Pull Request
+
+Please follow the ROS2 C++ style standards and include documentation for new functionality.
+
+📛 License
+
+This project is licensed under the terms specified in the repository (check the LICENSE file for details).
+If no license exists, you should add one (e.g., MIT, Apache-2.0) to clarify usage rights.
+
+❓ Need Help?
+
+For support or questions:
+
+Open an issue in Issues
+
+Provide clear steps to reproduce
+
+Include expected vs actual behavior
+
+Add logs or screenshots if relevant
+
+✨ Roadmap (Optional)
+
+Consider expanding with:
+
+✅ Unit tests for data analysis
+✅ Docker build for reproducible environments
+✅ CI/CD integration (GitHub Actions / GitLab CI/CD)
+✅ Documentation site (Doxygen/RTD)
